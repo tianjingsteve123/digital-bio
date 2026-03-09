@@ -1,0 +1,22 @@
+# DualBind Environment
+# Protein-Ligand Binding Affinity Prediction
+name: dualbind
+channels:
+  - conda-forge
+  - pytorch
+  - nvidia
+dependencies:
+  - python=3.10
+  - pip
+  - pytorch=1.13.0
+  - torchvision=0.14.0
+  - torchaudio=0.13.0
+  - pytorch-cuda=11.7
+  - lightning
+  - rdkit
+  - pip:
+      - biopython
+      - chemprop
+      - hydra-core
+      - omegaconf
+      - biotite

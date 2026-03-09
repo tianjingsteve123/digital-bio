@@ -1,0 +1,30 @@
+# la-proteina Environment
+# All-Atom Protein Structure Generation with Partially Latent Flow Matching
+# Reference: https://research.nvidia.com/labs/dbr/la-proteina
+name: laproteina
+channels:
+  - conda-forge
+  - pytorch
+  - nvidia
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      # Core ML (install PyTorch for CUDA 11.8)
+      - torch==2.7.0
+      - torchvision
+      - torchaudio
+      # PyTorch Geometric (install separately with wheel URL)
+      - torch_geometric
+      # Biology
+      - biopython>=1.80
+      # Utilities
+      - hydra-core>=1.3
+      - omegaconf>=2.3
+      - numpy
+      - scipy
+      - pandas
+      - einops
+      - tqdm
+      - wandb
+      - pyyaml

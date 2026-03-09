@@ -1,0 +1,24 @@
+# KERMT Environment
+# Molecular Property Prediction with Pre-trained GNN
+name: kermt
+channels:
+  - rmg
+  - conda-forge
+  - nvidia
+  - rdkit
+  - pytorch
+  - defaults
+dependencies:
+  - python=3.11
+  - pytorch-gpu=2.7.1
+  - rdkit=2025.03.2
+  - descriptastorus>2.2.0
+  - optuna
+  - scikit-learn
+  - tensorboard
+  - setuptools>=80.0.0
+  - protobuf>=5.29.5
+  - pip:
+      # cuik-molmaker from NVIDIA PyPI (optional, for acceleration)
+      # pip install cuik_molmaker --index-url https://pypi.nvidia.com/rdkit-2025.03.2_torch-2.7.1/
+      - chemprop>=2.0.0

@@ -1,0 +1,16 @@
+# nvMolKit Environment
+# GPU-Accelerated Molecular Computing Library
+# Documentation: https://nvidia-digital-bio.github.io/nvMolKit/
+name: nvmolkit
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - cuda-version>=12.6,<13.1
+  - nvmolkit=0.4.0
+  - rdkit
+  - pytorch
+  - numpy
+  - pandas
+  - pip:
+      - pytest

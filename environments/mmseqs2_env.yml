@@ -1,0 +1,16 @@
+# MMseqs2 Environment
+# Ultra Fast and Sensitive Sequence Search and Clustering
+# Source: https://github.com/soedinglab/MMseqs2 (2k stars, MIT)
+name: mmseqs2
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - mmseqs2
+  - pip
+  - pip:
+      - biopython
+      - pandas
+      - matplotlib
+      - numpy

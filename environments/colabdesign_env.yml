@@ -1,0 +1,18 @@
+# ColabDesign Environment
+# Protein Design with AlphaFold, RoseTTAFold, ProteinMPNN
+# Source: https://github.com/sokrypton/ColabDesign (880 stars)
+name: colabdesign
+channels:
+  - conda-forge
+  - pytorch
+  - nvidia
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - colabdesign
+      - jax[cuda12_pip]>=0.4.0
+      - jaxlib
+      - numpy
+      - matplotlib
+      - biopython

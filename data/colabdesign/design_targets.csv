@@ -1,0 +1,7 @@
+name,sequence,design_type,description
+trp_cage,NLYIQWLKDGGPSSGRPPPS,hallucination,20-residue miniprotein for de novo design benchmark
+villin_hp35,LSDEDFKAVFGMTRSAFANLPLWKQQNLKKEKGLF,fixed_backbone,35-residue fast-folding protein
+chignolin,GYDPETGTWG,hallucination,10-residue beta-hairpin for minimal design
+protein_g_b1,MTYKLILNGKTLKGETTTEAVDAATAEKVFKQYANDNGVDGEWTYDDATKTFTVTE,fixed_backbone,56-residue immunoglobulin binding domain
+ww_domain,KLPPGWEKRMSRDGRVYYFNHITNASQWERPSG,binder_design,32-residue WW domain for protein-protein interaction
+insulin_b,FVNQHLCGSHLVEALYLVCGERGFFYTPKT,fixed_backbone,30-residue insulin B chain for therapeutic design

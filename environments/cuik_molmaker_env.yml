@@ -1,0 +1,17 @@
+# cuik-molmaker Environment
+# High-Performance Molecular Featurization (CPU-based)
+name: cuik_molmaker
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - rdkit=2025.03.2
+  - pybind11=2.13.6
+  - libboost-devel=1.86.0
+  - libboost-python-devel=1.86.0
+  - pip
+  - pip:
+      # Install cuik_molmaker from NVIDIA PyPI
+      # Run: python scripts/check_and_install_cuik_molmaker.py
+      - numpy
+      - pytest

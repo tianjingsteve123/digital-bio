@@ -1,0 +1,7 @@
+pdb_id,ligand_smiles,ligand_name,binding_affinity_pKd,protein_name
+1a4k,CC(=O)Oc1ccccc1C(=O)O,aspirin,5.2,cyclooxygenase-2
+1err,OC1=CC=C2C(=C1)OC(=O)C(=C2O)C3=CC=C(O)C=C3,genistein,8.1,estrogen_receptor
+2bm2,CC12CCC3C(CCC4=CC(=O)CCC34C)C1CCC2O,testosterone,8.5,androgen_receptor
+3eml,C1CN(CCN1)C2=CC=CC=C2,phenylpiperazine,6.3,dopamine_d3
+4djh,CC(C)CC1=CC=C(C=C1)C(C)C(=O)O,ibuprofen,4.8,cyclooxygenase-1
+5nnt,CN1C=NC2=C1C(=O)N(C(=O)N2C)C,caffeine,5.1,adenosine_a2a
