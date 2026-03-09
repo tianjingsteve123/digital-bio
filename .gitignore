@@ -51,3 +51,4 @@ checkpoints/
 .pytest_cache/
 .coverage
 htmlcov/
+digital_bio/.publish_repo/
