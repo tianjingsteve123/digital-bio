@@ -2866,7 +2866,6 @@ run yourself). The folders that appear only after running are listed further dow
 | `scripts/handover_pictures.sha256` | 批准随项目外传的图片清单（路径加 SHA-256）：要外传的每一张图都得在这里有一行，`docs/img/` 下的两张也一样；`make_handover.sh` 拒绝打包不在其中的图片 / the list of pictures approved to leave with the project (path and SHA-256): every picture that is to leave needs a line here, the two under `docs/img/` included, and `make_handover.sh` refuses a picture that is not on it |
 | `scripts/scrub_check/README.md` | 核对"许可清理没有改动逻辑"的说明 / how the claim "the licence scrub changed no logic" is checked |
 | `scripts/scrub_check/ast_logic_equiv.py` | 核对工具：比较一个 Python 文件的两个版本，除字符串文字之外的语法树必须相同 / the checker: compares two versions of a Python file, whose syntax trees have to be identical apart from the text of string literals |
-| `scripts/scrub_check/pre_scrub_snapshot.sha256`, `ast_check_20261127.txt`, `words_scrub_snapshot.sha256`, `ast_check_words_20261127.txt`, `fingerprints_20261127.txt` | 两次许可清理各自的快照校验值和核对工具的输出，以及第二次清理前后八个模块的指纹对照 / for each of the two licence scrubs the checksums of the snapshot taken before it and the output of the checker, plus the fingerprints of the eight modules before and after the second scrub |
 
 **`docs/` —— 本文用的图片 / the pictures this document uses**
 

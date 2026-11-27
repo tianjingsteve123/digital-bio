@@ -1,8 +1,0 @@
-check_env.py                       logic identical; 3 of 466 string literals changed their text
-cupo_alchemy.py                    logic identical; 2 of 140 string literals changed their text
-cupo_common.py                     logic identical; 9 of 683 string literals changed their text
-cupo_sim.py                        logic identical; 0 of 70 string literals changed their text
-cupo_targets.py                    logic identical; 0 of 189 string literals changed their text
-demo1_simple_md.py                 logic identical; 1 of 439 string literals changed their text
-demo2_md_on_off.py                 logic identical; 4 of 789 string literals changed their text
-demo3_fep_on_off.py                logic identical; 5 of 2056 string literals changed their text

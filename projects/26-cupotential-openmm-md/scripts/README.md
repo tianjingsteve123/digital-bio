@@ -3,7 +3,7 @@
 这里放的是管理这个项目本身用的脚本，不是测量代码：`make_handover.sh` 把项目打成一个可以交给合作方的压缩包，
 里面只有 git 跟踪的或会跟踪的文件，不带任何测量结果、日志或没有登记过的图片；`handover_pictures.sha256` 是
 批准外传的图片清单（要随项目外传的每一张图都得在里面，主 README 用的那两张也一样）；`scrub_check/` 是一小套
-核对工具，证明两次许可清理（2026-11-26 拿掉注释里的实测数字，2026-11-27 拿掉用文字写的结果）都没有碰任何逻辑。这几样都不用 GPU，也不需要
+核对工具，证明两次许可清理（第一次拿掉注释里的实测数字，第二次拿掉用文字写的结果）都没有碰任何逻辑。这几样都不用 GPU，也不需要
 conda 环境。三个 demo、体检和建环境的脚本都在项目根目录，不在这里。
 
 This folder holds helpers for managing the project itself, not measurement code: `make_handover.sh` packs the
@@ -11,7 +11,7 @@ project into one archive that can be handed to a partner, holding only the files
 no measurement, no log and no picture that was not registered; `handover_pictures.sha256` is the list of
 pictures approved to leave (every picture that is to leave with the project has to be on it, the two the main
 README uses included); `scrub_check/` is a small verification kit which shows that the two licence scrubs
-(2026-11-26: measured numbers taken out of the comments; 2026-11-27: results stated in words taken out)
+(the first took the measured numbers out of the comments, the second the results stated in words)
 touched no logic. None of them needs a GPU or the conda
 environment. The three demos, the environment check and the environment set-up live in the project root, not
 here.
