@@ -1,0 +1,639 @@
+/*
+ * Styles of the REPORT and the STORY (owner: "report"). Everything is scoped under .rp, the root
+ * class of both, so that these rules neither leak into the workbench nor depend on what the
+ * application's own stylesheet does with the same class names. Colours are the tokens of
+ * src/index.css (--page, --surface, --ink, --rule, --off, --on, ...): nothing here defines one.
+ *
+ * The look is a metrology datasheet: hairline rules, squared corners, one sans (Archivo) and one
+ * mono (Chivo Mono), tabular figures. Colour is reserved for data: --off stock OpenMM, --on
+ * cuPotential, ink for derived ratios and references, status colours only with an icon and a label.
+ */
+
+/* the default border colour, at zero specificity: a utility such as border-ink always wins */
+:where(.rp, .rp *) {
+  border-color: var(--rule);
+}
+
+.rp {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---- text roles ---------------------------------------------------------------------------- */
+.rp .label {
+  font-family: "Chivo Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+/* Chinese labels: no tracking and no forced case, a hair larger, so the glyphs do not look spaced out */
+.rp:lang(zh) .label,
+.rp [lang^="zh"] .label {
+  letter-spacing: 0.02em;
+  font-size: 11px;
+}
+.rp .colhead {
+  font-family: "Chivo Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--ink-3);
+}
+.rp .num {
+  font-family: "Chivo Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.rp .display {
+  font-stretch: 118%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.rp .panel {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+.rp .ruler {
+  height: 7px;
+  background-image:
+    repeating-linear-gradient(to right, var(--ink-3) 0 1px, transparent 1px 100px),
+    repeating-linear-gradient(to right, var(--axis) 0 1px, transparent 1px 10px);
+  background-size:
+    100% 7px,
+    100% 4px;
+  background-repeat: no-repeat;
+  border-top: 1px solid var(--ink);
+}
+.rp .registered {
+  position: relative;
+}
+.rp .registered::before,
+.rp .registered::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 0 solid var(--ink);
+  pointer-events: none;
+}
+.rp .registered::before {
+  top: -1px;
+  left: -1px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+.rp .registered::after {
+  right: -1px;
+  bottom: -1px;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+}
+.rp .prose-note {
+  max-width: 72ch;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.rp .prose-note strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.rp .prose-note code,
+.rp .code {
+  border-radius: 1px;
+  background: var(--surface-2);
+  padding: 1px 4px;
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  color: var(--ink);
+}
+.rp .finding {
+  font-stretch: 104%;
+  font-weight: 600;
+  line-height: 1.38;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.rp .readout {
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/*
+ * The rules above are scoped (.rp .label), so they outrank a utility class on the same element.
+ * These are the few utilities the components combine with them on purpose: stated here, they hold
+ * whatever order the stylesheets are bundled in.
+ */
+.rp .label.text-ink {
+  color: var(--ink);
+}
+.rp .label.leading-tight {
+  line-height: 1.25;
+}
+.rp .label.leading-snug {
+  line-height: 1.375;
+}
+.rp .label.leading-relaxed {
+  line-height: 1.625;
+}
+.rp .panel.border-dashed {
+  border-style: dashed;
+}
+.rp .prose-note.max-w-none {
+  max-width: none;
+}
+
+/* ---- chart text and marks ------------------------------------------------------------------ */
+.rp .axis-text {
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink-3);
+}
+.rp .axis-title {
+  font-family: "Chivo Mono Variable", ui-monospace, "Microsoft YaHei UI", Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  fill: var(--ink-2);
+}
+.rp .mark-label {
+  font-family: "Archivo Variable", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+.rp .mark-value {
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink);
+}
+.rp .row-wash {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.rp .group:hover > .row-wash {
+  opacity: 0.05;
+}
+.rp .row-focus {
+  fill: none;
+  stroke: var(--focus);
+  stroke-width: 2;
+  opacity: 0;
+}
+.rp .group:focus-visible > .row-focus {
+  opacity: 1;
+}
+.rp .seg:hover > .seg-shape {
+  filter: brightness(1.08);
+}
+.rp .seg:focus-visible > .seg-shape {
+  stroke: var(--focus);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+.rp svg.chart:focus-visible,
+.rp .player:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ---- data-quality marks -------------------------------------------------------------------- */
+.rp .flag-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  background: var(--warn-wash);
+  color: var(--ink);
+  box-shadow: inset 2px 0 0 var(--warn-ink);
+}
+.rp .flag-tag > svg {
+  color: var(--warn-ink);
+}
+.rp .flag-tag-crit {
+  background: var(--crit-wash);
+  box-shadow: inset 2px 0 0 var(--crit);
+}
+.rp .flag-tag-crit > svg {
+  color: var(--crit);
+}
+/* a note: a condition the run records, not a blemish; quieter than a flag and never yellow */
+.rp .note-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  font-size: 11.5px;
+  line-height: 1.25;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  box-shadow: inset 2px 0 0 var(--ink-3);
+}
+.rp .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 5px;
+  border: 1px solid var(--rule);
+  font-family: "Chivo Mono Variable", ui-monospace, "Microsoft YaHei UI", Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.rp .chip-warn {
+  border-color: var(--warn-ink);
+  background: var(--warn-wash);
+  color: var(--ink);
+}
+.rp .chip-good {
+  color: var(--ink);
+}
+.rp .flag-tag.flag-sm {
+  padding: 2px 5px;
+  font-size: 11px;
+}
+.rp .hero-hollow {
+  color: var(--ink-3);
+}
+@supports (-webkit-text-stroke: 1px black) {
+  .rp .hero-hollow {
+    color: transparent;
+    -webkit-text-stroke: 0.018em var(--ink-2);
+  }
+}
+.rp .notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  border-bottom: 1px solid var(--rule);
+  padding: 6px 20px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.rp .notice-crit {
+  background: var(--crit-wash);
+  box-shadow: inset 4px 0 0 var(--crit);
+}
+.rp .notice-warn {
+  background: var(--warn-wash);
+  box-shadow: inset 4px 0 0 var(--warn-ink);
+}
+.rp .notice-info {
+  background: var(--surface-2);
+  box-shadow: inset 4px 0 0 var(--ink-3);
+}
+.rp .banner {
+  border-bottom: 1px solid var(--ink);
+  background: var(--warn);
+  padding: 6px 20px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #14181a;
+}
+
+/* ---- controls ------------------------------------------------------------------------------ */
+.rp .btn {
+  display: inline-flex;
+  height: 32px;
+  flex-shrink: 0;
+  user-select: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  padding: 0 10px;
+  font-family: "Chivo Mono Variable", ui-monospace, "Microsoft YaHei UI", Consolas, monospace;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition:
+    background-color 0.12s,
+    color 0.12s,
+    border-color 0.12s;
+}
+.rp .btn:hover {
+  background: var(--surface-2);
+  border-color: var(--ink-3);
+}
+.rp .btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.rp .btn-primary,
+.rp .btn[aria-pressed="true"],
+.rp .btn[aria-checked="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--page);
+}
+.rp .btn-primary:hover,
+.rp .btn[aria-pressed="true"]:hover,
+.rp .btn[aria-checked="true"]:hover {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+}
+.rp .btn.h-7 {
+  height: 28px;
+}
+.rp .btn.px-2 {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.rp .btn-group > .btn + .btn {
+  margin-left: -1px;
+}
+.rp :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.rp .slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.rp .slider::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--axis);
+}
+.rp .slider::-moz-range-track {
+  height: 4px;
+  background: var(--axis);
+}
+.rp .slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 22px;
+  margin-top: -9px;
+  border: 2px solid var(--surface);
+  border-radius: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.rp .slider::-moz-range-thumb {
+  width: 10px;
+  height: 18px;
+  border: 2px solid var(--surface);
+  border-radius: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+/* keyboard focus is drawn on the thumb: a ring around the whole input would run through the tick marks under the track */
+.rp .slider:focus-visible {
+  outline: none;
+}
+.rp .slider:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 1px var(--ink),
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--focus);
+}
+.rp .slider:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 1px var(--ink),
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--focus);
+}
+
+/* ---- 2D depictions of ligands (RDKit SVG documents shown as images) ---------------------------
+   The drawing is black on white. multiply lets the white vanish on the light surface; on the dark
+   one the image is inverted first (hue-rotate brings the highlight colours back) and screened.
+   data-dark is set on the scope by useDark() in kit.tsx. */
+.rp .depiction {
+  display: block;
+  mix-blend-mode: multiply;
+}
+.rp[data-dark="true"] .depiction {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
+}
+
+.rp .at-finish {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.rp .at-finish[data-shown="true"] {
+  opacity: 1;
+}
+
+/* ---- the story: one scene at a time ----------------------------------------------------------
+   .rp-story fills its positioned parent (or the viewport with [data-overlay]). The stage inside
+   it is one design canvas of fixed size in its own pixels, magnified as a whole to the box (the
+   transform is set by demo/Story.tsx), so a scene never reflows and never scrolls. A view the
+   application hands in (WebGL) is NOT magnified: it sits in .rp-slot-layer, above the stage, in
+   real pixels, exactly over the slot the scene leaves for it. */
+.rp.rp-story {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--page);
+}
+.rp.rp-story[data-overlay="true"] {
+  position: fixed;
+  z-index: 60;
+}
+.rp .rp-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--page);
+  background-image: radial-gradient(circle at 1px 1px, var(--dot, transparent) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+.rp .rp-slot-layer {
+  position: absolute;
+  overflow: hidden;
+  background: var(--page);
+}
+.rp .scene-enter {
+  animation: rp-scene 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes rp-scene {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rp-draw {
+  from {
+    stroke-dashoffset: var(--len, 400);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.rp .draw {
+  stroke-dasharray: var(--len, 400);
+  animation: rp-draw 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  animation-delay: calc(250ms + var(--i, 0) * 60ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp .draw,
+  .rp .scene-enter {
+    animation: none;
+  }
+  .rp .at-finish {
+    transition: none;
+  }
+}
+
+/*
+ * Print: always the light sheet (whatever theme is on screen), colours kept, no controls, no
+ * entrance animation, and no figure split across two pages. A chart is an SVG with a viewBox, so
+ * on paper narrower than the screen it shrinks as a whole instead of being cut off.
+ */
+/*
+ * The sheet. The report is laid out 1000 px wide for print and scaled to the paper, so a line of
+ * text and a chart keep the proportions they have on screen. The Print button of the report sets
+ * html.printing first (Report.tsx), which gives the page that width on screen for a moment: every
+ * chart is then measured at the printed width before the dialog opens. Ctrl+P skips that step; the
+ * rules below (drawings never wider than their column, rows of drawings stacked, tables wrapped)
+ * keep everything on the sheet all the same.
+ */
+html.printing .app-report > .rp {
+  width: 1000px;
+}
+@media print {
+  .app-report > .rp {
+    width: 1000px;
+    zoom: 0.72;
+  }
+}
+@media print {
+  .rp {
+    color-scheme: light;
+    --page: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f3f1e9;
+    --ink: #14181a;
+    --ink-2: #454b4e;
+    --ink-3: #596064;
+    --rule: rgba(20, 24, 26, 0.22);
+    --grid: #e4e1d7;
+    --axis: #bdb9ad;
+    --dot: transparent;
+    --context: rgba(20, 24, 26, 0.07);
+    --context-edge: rgba(20, 24, 26, 0.3);
+    --off: #3a6fc4;
+    --off-soft: #8fb0e6;
+    --on: #5b9300;
+    --on-soft: #8fb637;
+    --good: #0b8a0b;
+    --warn-ink: #8f5600;
+    --warn-wash: #fdf0cf;
+    --crit: #c92f2f;
+    --crit-wash: #fbe3e0;
+    --focus: #14181a;
+    --heat-lo: #f1efe7;
+    --heat-hi: #1c2b33;
+    --fill-ink: #ffffff;
+    --soft-ink: #14181a;
+    background: #fff;
+    font-size: 12px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .rp[data-dark="true"] .depiction {
+    filter: none;
+    mix-blend-mode: multiply;
+  }
+  .rp .no-print {
+    display: none !important;
+  }
+
+  .rp .draw {
+    animation: none !important;
+  }
+  /*
+   * Only a short block is kept on one page. A figure or a panel taller than about half a sheet may
+   * break: holding it together would push it whole to the next page and leave the page before it
+   * nearly empty. (.print-keep is set by Report.tsx on the blocks it has measured as short.)
+   */
+  .rp .print-keep {
+    break-inside: avoid;
+  }
+  .rp table tr,
+  .rp svg {
+    break-inside: avoid;
+  }
+  /* nothing keeps its on-screen scroll box on paper: a list or a table prints in full */
+  .rp .print-open,
+  .rp .overflow-auto,
+  .rp .overflow-x-auto,
+  .rp .overflow-y-auto {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .rp pre {
+    white-space: pre-wrap !important;
+    overflow: visible !important;
+    overflow-wrap: anywhere;
+  }
+  /* rows of several drawings stack; a grid child may shrink below what it holds; a table takes the sheet's width and wraps */
+  .rp .print-stack {
+    display: block !important;
+  }
+  .rp .print-stack > * + * {
+    margin-top: 12px;
+  }
+  .rp .grid > *,
+  .rp .flex > * {
+    min-width: 0;
+  }
+  .rp table {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .rp td,
+  .rp th {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  .rp .sticky {
+    position: static !important;
+  }
+  .rp h2,
+  .rp h3 {
+    break-after: avoid;
+  }
+  .rp svg.chart {
+    max-width: 100%;
+    height: auto;
+  }
+  .rp details > summary ~ * {
+    display: block;
+  }
+  .rp.rp-story {
+    display: none !important;
+  }
+}

@@ -1,0 +1,36 @@
+{
+  // ============================================================================================
+  // .vscode/extensions.json -- 打开本目录时推荐安装的扩展 / extensions recommended for this folder
+  // ============================================================================================
+  // [中文]
+  // 这只是推荐：打开本目录时编辑器会提示安装，不装也不影响命令行下的任何运行。
+  // 方式 (a)（Cursor 连到 WSL 再打开本目录）需要全部这些扩展；方式 (b)（直接打开 Windows 上的目录，
+  // 只用 tasks.json 里的任务）一个都不需要。两种方式的说明见 settings.json 开头。
+  //   ms-python.python      运行脚本、选择解释器、测试面板
+  //   ms-python.debugpy     launch.json 里 "type": "debugpy" 的配置
+  //   charliermarsh.ruff    格式化（行宽 100，见 settings.json）
+  //   WSL 扩展              Cursor 里叫 anysphere.remote-wsl，VS Code 里叫
+  //                         ms-vscode-remote.remote-wsl。两个都列出来；编辑器会忽略自己的扩展市场里
+  //                         没有的那个。
+  //
+  // [English]
+  // A recommendation only: the editor offers to install these when the folder is opened, and no
+  // run from the command line depends on them.
+  // Mode (a) (Cursor attached to WSL with this folder open) needs all of them; mode (b) (the Windows
+  // folder opened directly, using the tasks of tasks.json only) needs none. Both modes are
+  // described at the top of settings.json.
+  //   ms-python.python      running scripts, interpreter selection, the Testing panel
+  //   ms-python.debugpy     the "type": "debugpy" configurations of launch.json
+  //   charliermarsh.ruff    the formatter (line length 100, see settings.json)
+  //   the WSL extension     called anysphere.remote-wsl in Cursor and
+  //                         ms-vscode-remote.remote-wsl in VS Code. Both are listed; an editor
+  //                         ignores the one its marketplace does not have.
+  // ============================================================================================
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.debugpy",
+    "charliermarsh.ruff",
+    "anysphere.remote-wsl",
+    "ms-vscode-remote.remote-wsl"
+  ]
+}

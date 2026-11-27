@@ -1,9 +1,10 @@
 # NVIDIA Digital Biology Research
 
 Reproducing, benchmarking, and extending deep learning models from NVIDIA's
-Digital Biology Research team.  This repository covers 11 projects spanning
-computational chemistry, structural biology, and genomics -- each with a
-runnable example script, sample data, and an isolated conda environment.
+Digital Biology Research team.  This repository covers 12 projects spanning
+computational chemistry, structural biology, genomics, and GPU molecular
+dynamics -- each with a runnable example script, sample data, and an isolated
+conda environment.
 
 ## Purpose
 
@@ -45,6 +46,12 @@ autoresearch loop drive development.
 | **CodonFM** | Codon-resolution language models | Transformer (80M-1B params) | Variant effect prediction, codon optimization |
 | **RFD4-Proteina** | De novo protein design reproduced on one 16 GB laptop GPU | Dual-modality flow matching (denoiser + autoencoder) | De novo backbone design, denoising-trajectory visualization |
 
+### Molecular Dynamics and Free Energy
+
+| Project | Description | Architecture | Key Application |
+|---------|-------------|--------------|-----------------|
+| **cuPotential + OpenMM** | ON/OFF reproduction harness: stock OpenMM against the NVIDIA cuPotential OpenMM plugin (v0.3.5); code and a synthetic sample only, no measured results | OpenMM 8.4 CUDA platform + `nv-openmm-plugin` | MD throughput benchmark (JACS / FEP+ set), relative binding free energy (TYK2), interactive result page |
+
 ## Architecture
 
 ```
@@ -70,6 +77,7 @@ digital_bio/
 │   ├── colabdesign/
 │   └── ...                      # 12 subdirectories
 ├── projects/                    # Self-contained reproduction projects
+│   ├── 26-cupotential-openmm-md/ # Demos, tests, page and its own README (zh + EN)
 │   └── 26-rfd4-proteina/        # Own src/, tests/, benchmarks/, viz/ and pyproject
 └── scripts/                     # Build and test helpers
     └── build/
@@ -180,6 +188,20 @@ lengths, and downstream applications for each file.
 - **Method**: Transformer-based codon-resolution modeling
 - **Checkpoints**: 80M, 600M, 1B, 1B-Cdwt
 
+### cuPotential + OpenMM -- GPU Molecular Dynamics and FEP, ON vs OFF
+- **What it is**: a self-contained project that runs stock OpenMM ("OFF") and the NVIDIA
+  cuPotential OpenMM plugin v0.3.5 ("ON") through the same three demos -- same physics on
+  TYK2, MD throughput on the JACS / FEP+ benchmark set, one relative binding free energy edge
+  (TYK2 ejm_31 -> ejm_42) -- and draws figures, a report and an interactive page from your
+  own runs
+- **Where**: `projects/26-cupotential-openmm-md/`; start with its README (Chinese and
+  English). It sets up its own environment with `setup_env.sh`
+- **Results**: none are published here. cuPotential is early-access software, and section
+  2.12 of its licence does not allow its performance, benchmark, accuracy or functionality
+  data to be distributed or disclosed to third parties without NVIDIA's prior written
+  permission. The page ships with a synthetic sample; what you measure stays on your machine
+- **Reference**: [NVIDIA/cuPotential](https://github.com/NVIDIA/cuPotential)
+
 ## Technical Stack
 
 - **Deep Learning**: PyTorch 2.0+, PyTorch Lightning, PyTorch Geometric, JAX (avgflow), NeMo (CodonFM)
@@ -251,6 +273,9 @@ full workflow documentation.
 - **Model Weights**: [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/)
 
 See individual project LICENSE files for details.
+`projects/26-cupotential-openmm-md/` states its licences in section 14 of its README: its own
+code, the vendored input data, and the separately licensed cuPotential runtime that you
+install yourself.
 
 ## Links
 

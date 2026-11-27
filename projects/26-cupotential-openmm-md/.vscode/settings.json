@@ -1,0 +1,87 @@
+{
+  // ============================================================================================
+  // .vscode/settings.json -- 在 Cursor / VS Code 里打开"本目录"时的设置
+  //                          settings used when THIS folder is opened in Cursor / VS Code
+  // ============================================================================================
+  // [中文] 这个文件只管编辑器：选哪个解释器、怎么找测试、换行符、格式化。它不影响任何测量；命令行
+  // 下运行（bash in_env.sh ...）完全不读它。.vscode/ 里的四个文件都是"带注释的 JSON"：编辑器认得
+  // 注释，严格的 JSON 解析器要先把注释去掉。
+  //
+  // 打开本目录有两种方式，两种都能用：
+  //   (a) Cursor 连到 WSL（Remote-WSL，窗口左下角显示 "WSL: ..."），再打开项目目录在 WSL 里的
+  //       路径，例如 /mnt/c/work/26-cupotential-openmm-md。
+  //       Python 扩展直接用 WSL 里的 conda 环境 cupotential：按 F5 运行 launch.json 里的配置，
+  //       测试面板运行 tests/。本文件里 python.* 的设置就是给这种方式用的。
+  //   (b) Cursor 直接打开 Windows 上的目录（例如 C:\work\26-cupotential-openmm-md）。cuPotential
+  //       只支持 Linux，Windows 上没有这个环境，所以下面的解释器路径在这种方式下不存在 —— 这是
+  //       预期的，不用理会。这时请用 tasks.json 里的任务（Terminal > Run Task... >
+  //       "cuPotential: ..."），它们经由 wsl.exe 在 WSL 里运行同样的命令。
+  //   两种方式下 tasks.json 的任务都能用；launch.json（调试）只在方式 (a) 下能用。
+  //
+  // [English] This file concerns the editor only: which interpreter, how tests are found, line
+  // endings, formatting. It affects no measurement, and a run from the command line
+  // (bash in_env.sh ...) never reads it. The four files in .vscode/ are JSON with comments: the
+  // editor understands the comments, a strict JSON parser needs them stripped first.
+  //
+  // There are two ways to open this folder, and both work:
+  //   (a) Cursor attached to WSL (Remote-WSL, the lower-left corner shows "WSL: ..."), then open
+  //       the project folder by its path inside WSL, e.g. /mnt/c/work/26-cupotential-openmm-md.
+  //       The Python extension uses the conda environment cupotential inside WSL directly: F5 runs
+  //       the configurations of launch.json and the Testing panel runs tests/. The python.* settings
+  //       of this file are for this way.
+  //   (b) Cursor opened on the Windows folder (e.g. C:\work\26-cupotential-openmm-md). cuPotential
+  //       supports Linux only and the environment does not exist on Windows, so the interpreter
+  //       path below does not exist in this mode -- that is expected and can be ignored. Use the
+  //       tasks of tasks.json instead (Terminal > Run Task... > "cuPotential: ..."); they run the
+  //       same commands inside WSL through wsl.exe.
+  //   The tasks of tasks.json work in both modes; launch.json (debugging) works in mode (a) only.
+  // ============================================================================================
+
+  // ---- 解释器 / the interpreter ----
+  // 本机的环境在 ~/miniconda3/envs/cupotential（python 3.12.16）。${env:HOME} 在方式 (a) 下是 WSL
+  // 的家目录。环境建在别处的机器上（setup_env.sh 会把准确位置写进 .cupo_env 的第一行），这个路径
+  // 就不对了：请用 "Python: Select Interpreter" 选一次。这个设置本来也只在还没有给本目录选过
+  // 解释器时起作用。launch.json 里每个配置自己写明了同一个路径，不依赖这里。
+  // On this machine the environment is ~/miniconda3/envs/cupotential (python 3.12.16).
+  // ${env:HOME} is the WSL home directory in mode (a). On a machine whose environment lives
+  // elsewhere (setup_env.sh writes the exact place to the first line of .cupo_env) this path is
+  // wrong: pick the interpreter once with "Python: Select Interpreter". The setting is used only
+  // as long as no interpreter has been selected for this folder anyway. Every configuration of
+  // launch.json states the same path itself and does not depend on this one.
+  "python.defaultInterpreterPath": "${env:HOME}/miniconda3/envs/cupotential/bin/python",
+
+  // 新开的终端自动激活这个环境：AmberTools（配体的 AM1-BCC 电荷）需要激活脚本设置的 AMBERHOME。
+  // New terminals activate the environment: AmberTools (AM1-BCC ligand charges) needs the AMBERHOME
+  // that the activation scripts set.
+  "python.terminal.activateEnvironment": true,
+
+  // ---- 测试 / tests ----
+  // 测试面板用 pytest（本项目没有 unittest 的测试），只收集 tests/：纯 CPU，用到 OpenMM 的地方只用
+  // Reference / CPU 平台，输入是测试里现造的或 data/ 里随项目提供的文件，不创建 CUDA Context。
+  // upstream/ 里是上游仓库自己的 GPU 测试，pytest.ini 把它排除在外。
+  // The Testing panel uses pytest (this project has no unittest tests) and collects tests/ only:
+  // CPU only, OpenMM's Reference / CPU platforms where OpenMM is used at all, inputs built inside
+  // the test or shipped with the project in data/, no CUDA Context. upstream/ holds the upstream
+  // repository's own GPU tests; pytest.ini keeps them out.
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestArgs": ["tests"],
+
+  // ---- 换行符 / line endings ----
+  // 脚本在 WSL（Linux）里运行；CRLF 会让 bash 报 $'\r': command not found。.gitattributes 管的是
+  // git 检出，这一项管的是编辑器里新建的文件。
+  // The scripts run inside WSL (Linux); CRLF makes bash fail with $'\r': command not found.
+  // .gitattributes covers git checkouts, this setting covers files created in the editor.
+  "files.eol": "\n",
+
+  // ---- 格式化 / formatting ----
+  // 本项目的 Python 格式是 ruff format，行宽 100（上层 digital_bio/pyproject.toml 的设置）。
+  // 100 列处的标尺只是给眼睛看的。
+  // The Python format of this project is ruff format at line length 100 (the setting of the
+  // enclosing digital_bio/pyproject.toml). The ruler at column 100 is a visual aid only.
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff"
+  },
+  "ruff.lineLength": 100,
+  "editor.rulers": [100]
+}

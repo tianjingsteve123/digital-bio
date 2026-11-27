@@ -1,0 +1,10 @@
+# pnpm 10+ refuses to run dependency build scripts unless they are listed here, and exits with
+# an error for every unlisted one. Four of these ship prebuilt binaries as optional packages, so
+# their build scripts are not needed; @scarf/scarf (a dependency of a dependency of Mol*) only
+# reports the install to an analytics service. Deny them all to keep `pnpm install` at exit 0.
+allowBuilds:
+  "@parcel/watcher": false
+  "@scarf/scarf": false
+  "@swc/core": false
+  lmdb: false
+  msgpackr-extract: false

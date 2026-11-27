@@ -1,0 +1,10 @@
+# Shell and Python sources run inside WSL (Linux). Windows git has core.autocrlf=true, which would
+# rewrite them with CRLF on checkout and make bash fail with "$'\r': command not found".
+# Force LF for every text file in this project, whatever the client setting.
+* text=auto eol=lf
+*.sh  text eol=lf
+*.py  text eol=lf
+*.md  text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.png binary

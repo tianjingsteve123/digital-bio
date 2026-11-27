@@ -1,0 +1,32 @@
+# Read-only clone of NVIDIA/cuPotential (tag v0.3.5), kept for API reference only.
+upstream/
+
+# Measurements. The cuPotential runtime licence (section 2.12) says that its performance,
+# benchmark, accuracy or functionality data must not be distributed or disclosed to third parties
+# without NVIDIA's prior written permission, so real results never go into git.
+results/
+results_simulated/
+# Measured values taken out of comments and docstrings: same licence reason, they stay local.
+notes_measured/
+# Local workflow scripts: they quote measured values and local paths, so they stay out of git.
+plans/
+# The results report of report_results.py, copied to the project root: measured values, local only.
+RESULTS.local.md
+# Earlier measurement runs kept on this machine (one folder per run): measured values, local only.
+results_archive/
+
+# Python / tool caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# A --quick run on the real plugin: control-flow check only, not a measurement.
+results_quick/
+
+# The one line setup_env.sh writes into the project: the conda environment directory of this machine.
+.cupo_env
+
+# The parent repository ignores every .vscode/ folder; this project ships its Cursor launch and task
+# configuration, so re-include it here.
+!.vscode/

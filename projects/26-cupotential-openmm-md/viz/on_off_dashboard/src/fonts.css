@@ -1,0 +1,24 @@
+/*
+ * Fonts are embedded, not linked: the page must open from file:// with no network.
+ * "data-url:" is Parcel's inline pipeline (the font becomes a base64 data URI in the CSS);
+ * vite.config.ts strips that prefix so `pnpm dev` serves the same files normally.
+ * Latin subsets only. CJK subtitles and Greek letters fall back to the system fonts.
+ */
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("data-url:../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2")
+    format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Chivo Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("data-url:../node_modules/@fontsource-variable/chivo-mono/files/chivo-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+}

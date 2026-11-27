@@ -1,0 +1,2526 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design tokens. The look is a metrology datasheet: paper and graphite surfaces, hairline rules,
+ * squared corners, one sans (Archivo) and one mono (Chivo Mono). Colour is reserved for data:
+ *   --off   stock OpenMM          --on    cuPotential
+ *   ink     derived ratios (ON / OFF) and reference marks
+ *   status  good / warn / crit, always with an icon and a label
+ * The series pairs were checked with the dataviz skill's validate_palette.js against the chart
+ * surface of each theme (lightness band, chroma floor, colour-vision separation, contrast):
+ *   light  #3a6fc4, #5b9300 on #fbfaf6      dark  #5b8fe0, #6aa800 on #161817
+ * The "-soft" steps are the second shade of the same hue (validated with --ordinal).
+ * Status colours come in two roles: the fill (--warn, a sign or a banner) and the ink that
+ * carries an icon or a rule on the page surface (--warn-ink: the yellow itself has a contrast of
+ * under 2:1 on paper, so the light theme takes a dark amber there; --on-warn is text on the fill).
+ */
+@layer base {
+  :root {
+    color-scheme: light;
+    --page: #f0eee6;
+    --surface: #fbfaf6;
+    --surface-2: #f3f1e9;
+    --ink: #14181a;
+    --ink-2: #454b4e;
+    --ink-3: #596064;
+    --rule: rgba(20, 24, 26, 0.16);
+    --grid: #e4e1d7;
+    --axis: #bdb9ad;
+    --dot: rgba(20, 24, 26, 0.09);
+    --context: rgba(20, 24, 26, 0.07);
+    --context-edge: rgba(20, 24, 26, 0.3);
+    --off: #3a6fc4;
+    --off-soft: #8fb0e6;
+    --on: #5b9300;
+    --on-soft: #8fb637;
+    --good: #0b8a0b;
+    --warn: #fab219;
+    --warn-ink: #8f5600;
+    --warn-wash: #fdf0cf;
+    --on-warn: #14181a;
+    --crit: #c92f2f;
+    --crit-wash: #fbe3e0;
+    --focus: #14181a;
+    --heat-lo: #f1efe7;
+    --heat-hi: #1c2b33;
+    --fill-ink: #ffffff;
+    --soft-ink: #14181a;
+    --tip: #14181a;
+    --tip-ink: #f4f3ee;
+    --tip-ink-2: #b4b8b3;
+    --radius: 2px;
+
+    /* shadcn/ui roles, kept in step with the tokens above */
+    --background: 48 25% 92%;
+    --foreground: 200 13% 9%;
+    --popover: 48 38% 97%;
+    --popover-foreground: 200 13% 9%;
+    --muted: 48 22% 93%;
+    --muted-foreground: 200 5% 29%;
+    --accent: 48 20% 88%;
+    --accent-foreground: 200 13% 9%;
+    --border: 48 10% 78%;
+    --input: 48 10% 72%;
+    --ring: 83 100% 29%;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --page: #0b0d0c;
+    --surface: #161817;
+    --surface-2: #1d201e;
+    --ink: #eef0ea;
+    --ink-2: #b7bcb4;
+    --ink-3: #8d938c;
+    --rule: rgba(238, 240, 234, 0.15);
+    --grid: #262927;
+    --axis: #40443f;
+    --dot: rgba(238, 240, 234, 0.07);
+    --context: rgba(238, 240, 234, 0.07);
+    --context-edge: rgba(238, 240, 234, 0.32);
+    --off: #5b8fe0;
+    --off-soft: #2f558f;
+    --on: #6aa800;
+    --on-soft: #3d6400;
+    --good: #2fb52f;
+    --warn-ink: #fab219;
+    --warn-wash: #33290f;
+    --crit: #e86a63;
+    --crit-wash: #3a1a18;
+    --focus: #eef0ea;
+    --heat-lo: #1b1e1c;
+    --heat-hi: #e9ece4;
+    --fill-ink: #0b0d0c;
+    --soft-ink: #ffffff;
+    --tip: #eef0ea;
+    --tip-ink: #14181a;
+    --tip-ink-2: #555b5d;
+
+    --background: 120 8% 5%;
+    --foreground: 80 17% 93%;
+    --popover: 150 4% 9%;
+    --popover-foreground: 80 17% 93%;
+    --muted: 140 5% 12%;
+    --muted-foreground: 98 5% 72%;
+    --accent: 140 5% 17%;
+    --accent-foreground: 80 17% 93%;
+    --border: 110 3% 26%;
+    --input: 110 3% 30%;
+    --ring: 82 100% 33%;
+  }
+
+  * {
+    @apply border-rule;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 112px;
+  }
+
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+    font-size: 14px;
+    line-height: 1.5;
+    /* dot paper: the gutters between panels carry a measurement-sheet grid */
+    background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
+    background-size: 20px 20px;
+  }
+
+  /* one focus ring everywhere, in ink: the strongest contrast both themes have */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--on);
+    color: #fff;
+  }
+}
+
+@layer components {
+  /* small uppercase mono label: datasheet field names, axis titles, overlines */
+  .label {
+    @apply font-mono text-[11px] uppercase leading-none tracking-[0.08em] text-ink-3;
+  }
+
+  /* column heads of data tables: mono, but in the case the unit is written in (kJ/mol, ns/day) */
+  .colhead {
+    @apply font-mono text-[11px] font-normal leading-tight text-ink-3;
+  }
+
+  /* numbers that line up in columns */
+  .num {
+    @apply font-mono tabular-nums;
+  }
+
+  /* expanded heavy grotesque for titles */
+  .display {
+    font-stretch: 118%;
+    @apply font-extrabold tracking-[-0.01em];
+  }
+
+  .panel {
+    @apply border border-rule bg-surface;
+  }
+
+  /* a ruler edge: fine ticks along the top of every section */
+  .ruler {
+    height: 7px;
+    background-image:
+      repeating-linear-gradient(to right, var(--ink-3) 0 1px, transparent 1px 100px),
+      repeating-linear-gradient(to right, var(--axis) 0 1px, transparent 1px 10px);
+    background-size:
+      100% 7px,
+      100% 4px;
+    background-repeat: no-repeat;
+    border-top: 1px solid var(--ink);
+  }
+
+  /* registration marks on the hero panel */
+  .registered {
+    position: relative;
+  }
+  .registered::before,
+  .registered::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: 0 solid var(--ink);
+    pointer-events: none;
+  }
+  .registered::before {
+    top: -1px;
+    left: -1px;
+    border-top-width: 2px;
+    border-left-width: 2px;
+  }
+  .registered::after {
+    right: -1px;
+    bottom: -1px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+  }
+
+  .prose-note {
+    @apply max-w-[68ch] text-[13.5px] leading-relaxed text-ink-2;
+  }
+  .prose-note strong {
+    @apply font-semibold text-ink;
+  }
+  .prose-note code,
+  .code {
+    @apply rounded-sm bg-surface-2 px-1 py-px font-mono text-[12px] text-ink;
+  }
+
+  .axis-text {
+    font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    fill: var(--ink-3);
+  }
+  .axis-title {
+    font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    fill: var(--ink-2);
+  }
+  .mark-label {
+    font-family: "Archivo Variable", system-ui, sans-serif;
+    font-size: 12px;
+    fill: var(--ink-2);
+  }
+  .mark-value {
+    font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    fill: var(--ink);
+  }
+
+  /* a chart row or bar part as hover and keyboard-focus target: a wash on hover, an ink frame on focus */
+  .row-wash {
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .group:hover > .row-wash {
+    opacity: 0.05;
+  }
+  .row-focus {
+    fill: none;
+    stroke: var(--focus);
+    stroke-width: 2;
+    opacity: 0;
+  }
+  .group:focus-visible > .row-focus {
+    opacity: 1;
+  }
+  .seg:hover > .seg-shape {
+    filter: brightness(1.08);
+  }
+  .seg:focus-visible > .seg-shape {
+    stroke: var(--focus);
+    stroke-width: 2;
+    paint-order: stroke;
+  }
+
+  /* the mark of a flagged number: a filled sign that stays legible without its colour */
+  .flag-tag {
+    @apply inline-flex items-center gap-1.5 px-1.5 py-[3px] text-[11.5px] font-semibold leading-tight;
+    background: var(--warn-wash);
+    color: var(--ink);
+    box-shadow: inset 2px 0 0 var(--warn-ink);
+  }
+  .flag-tag > svg {
+    color: var(--warn-ink);
+  }
+  .flag-tag-crit {
+    background: var(--crit-wash);
+    box-shadow: inset 2px 0 0 var(--crit);
+  }
+  .flag-tag-crit > svg {
+    color: var(--crit);
+  }
+
+  /* the length slider of the break-even explorer: a native range input, restyled in both engines */
+  .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 4px;
+    background: var(--axis);
+  }
+  .slider::-moz-range-track {
+    height: 4px;
+    background: var(--axis);
+  }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 22px;
+    margin-top: -9px;
+    border: 2px solid var(--surface);
+    border-radius: 2px;
+    background: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  .slider::-moz-range-thumb {
+    width: 10px;
+    height: 18px;
+    border: 2px solid var(--surface);
+    border-radius: 2px;
+    background: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  .slider:hover::-webkit-slider-thumb {
+    transform: scaleY(1.1);
+  }
+  /* keyboard focus is drawn on the thumb, not around the whole input: a ring around the input would run through the tick marks and captions under the track */
+  .slider:focus-visible {
+    outline: none;
+  }
+  .slider:focus-visible::-webkit-slider-thumb {
+    box-shadow:
+      0 0 0 1px var(--ink),
+      0 0 0 3px var(--surface),
+      0 0 0 5px var(--focus);
+  }
+  .slider:focus-visible::-moz-range-thumb {
+    box-shadow:
+      0 0 0 1px var(--ink),
+      0 0 0 3px var(--surface),
+      0 0 0 5px var(--focus);
+  }
+
+  /* the bar at the top of the page: opaque enough that nothing scrolling under it shows through the controls; the blur is decoration only */
+  .top-bar {
+    background: var(--page);
+    background: color-mix(in srgb, var(--page) 95%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  /*
+   * The verdict number when it is not a clean result (no run without a flag, an unfinished or
+   * quick run, a simulated run, the sample): hollow digits, so that the number alone, cropped out
+   * of the page, does not read as a result.
+   */
+  .hero-hollow {
+    color: var(--ink-3);
+  }
+  @supports (-webkit-text-stroke: 1px black) {
+    .hero-hollow {
+      color: transparent;
+      -webkit-text-stroke: 0.018em var(--ink-2);
+    }
+  }
+}
+
+/* Controls every mode shares: buttons, segmented choices, sliders. Squared corners, mono labels, real focus states. */
+@layer components {
+  /* buttons of the demo: squared, one height, ink when they are the main action */
+  .btn {
+    @apply inline-flex h-8 shrink-0 select-none items-center justify-center gap-1.5 whitespace-nowrap border border-rule bg-surface px-2.5 font-mono text-[11px] uppercase leading-none tracking-[0.07em] text-ink;
+    transition:
+      background-color 0.12s,
+      color 0.12s,
+      border-color 0.12s;
+  }
+  .btn:hover {
+    background: var(--surface-2);
+    border-color: var(--ink-3);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .btn-primary,
+  .btn[aria-pressed="true"],
+  .btn[aria-checked="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--page);
+  }
+  .btn-primary:hover,
+  .btn[aria-pressed="true"]:hover,
+  .btn[aria-checked="true"]:hover {
+    background: var(--ink-2);
+    border-color: var(--ink-2);
+  }
+
+  .btn-group > .btn + .btn {
+    margin-left: -1px;
+  }
+
+  /* the big mono read-outs of the demo (wall clock, counters) */
+  .readout {
+    font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  /* the one sentence a demo panel or a presenter scene states */
+  .finding {
+    font-stretch: 104%;
+    @apply font-semibold leading-snug tracking-[-0.005em] text-ink;
+    text-wrap: pretty;
+  }
+
+  /* a notice strip at the very top of the page: unfinished run, wait budget, older format */
+  .notice {
+    @apply flex items-baseline gap-x-3 gap-y-0.5 border-b border-rule px-5 py-1.5 text-[12.5px] leading-snug text-ink;
+    flex-wrap: wrap;
+  }
+  .notice-crit {
+    background: var(--crit-wash);
+    box-shadow: inset 4px 0 0 var(--crit);
+  }
+  .notice-warn {
+    background: var(--warn-wash);
+    box-shadow: inset 4px 0 0 var(--warn-ink);
+  }
+  .notice-info {
+    background: var(--surface-2);
+    box-shadow: inset 4px 0 0 var(--ink-3);
+  }
+
+  /* the presenter: one scene at a time, above the page */
+  .presenter {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    overflow: hidden;
+    background: var(--page);
+    background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
+    background-size: 20px 20px;
+  }
+  /*
+   * The stage: the design canvas of a scene. It has a fixed size in its own pixels and is
+   * magnified as a whole to the viewport (the transform is set by demo/Presenter.tsx), so a
+   * scene never reflows and never scrolls, whatever the screen.
+   */
+  .stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--page);
+    background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
+    background-size: 20px 20px;
+    box-shadow: 0 0 0 1px var(--rule);
+  }
+  .scene-enter {
+    animation: scene 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* what a demo player shows while it has keyboard focus: an ink frame, drawn inside so nothing shifts */
+  .player:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  /* results that the lanes write at the finish: not there at all before it, so that nothing gives the result away */
+  .at-finish {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .at-finish[data-shown="true"] {
+    opacity: 1;
+  }
+}
+
+@keyframes scene {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* one orchestrated entrance: sections rise in sequence, dumbbell connectors draw from OFF to ON */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--len, 400);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.rise {
+  animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.draw {
+  stroke-dasharray: var(--len, 400);
+  animation: draw 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  animation-delay: calc(250ms + var(--i, 0) * 60ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .draw,
+  .scene-enter {
+    animation: none;
+  }
+  .at-finish {
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/*
+ * Print: always the light sheet (whatever theme is on screen), colours kept, no page furniture,
+ * no entrance animation, and no figure split across two pages. A chart is an SVG with a viewBox,
+ * so on paper narrower than the screen it shrinks as a whole instead of being cut off.
+ */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  :root,
+  .dark {
+    color-scheme: light;
+    --page: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f3f1e9;
+    --ink: #14181a;
+    --ink-2: #454b4e;
+    --ink-3: #596064;
+    --rule: rgba(20, 24, 26, 0.22);
+    --grid: #e4e1d7;
+    --axis: #bdb9ad;
+    --dot: transparent;
+    --context: rgba(20, 24, 26, 0.07);
+    --context-edge: rgba(20, 24, 26, 0.3);
+    --off: #3a6fc4;
+    --off-soft: #8fb0e6;
+    --on: #5b9300;
+    --on-soft: #8fb637;
+    --good: #0b8a0b;
+    --warn-ink: #8f5600;
+    --warn-wash: #fdf0cf;
+    --crit: #c92f2f;
+    --crit-wash: #fbe3e0;
+    --focus: #14181a;
+    --heat-lo: #f1efe7;
+    --heat-hi: #1c2b33;
+    --fill-ink: #ffffff;
+    --soft-ink: #14181a;
+  }
+  html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body {
+    background: #fff;
+    background-image: none;
+    font-size: 12px;
+  }
+  .no-print {
+    display: none !important;
+  }
+
+  .rise,
+  .draw {
+    animation: none !important;
+  }
+
+  .presenter {
+    display: none !important;
+  }
+  .notice {
+    border: 1px solid var(--rule);
+  }
+  figure,
+  .panel {
+    break-inside: avoid;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  svg.chart {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/*
+ * ---------------------------------------------------------------------------------------------
+ * The workbench: an application, not a page. Three panes that fill the window and never scroll
+ * it; the rails scroll inside. Its own surfaces sit one step apart from the page tokens above:
+ * the stage is the molecular workspace (the darkest surface in the dark theme, paper in the
+ * light one), the rails are one step lighter, the bars one step again. Everything else (ink,
+ * rules, the arm colours, the status colours) comes from the page tokens.
+ * ---------------------------------------------------------------------------------------------
+ */
+:root {
+  --wb-stage: #fbfaf6;
+  --wb-rail: #f3f1e9;
+  --wb-bar: #ebe8de;
+  --wb-select: rgba(20, 24, 26, 0.07);
+}
+.dark {
+  --wb-stage: #0b0d0c;
+  --wb-rail: #121413;
+  --wb-bar: #181b19;
+  --wb-select: rgba(238, 240, 234, 0.08);
+}
+
+/* no mode scrolls the page: the workbench has rails that scroll, the report scrolls inside its own area under the bar.
+   The shell is pinned to the window, so nothing (a focused control below the fold of a rail, a long
+   notice) can scroll the document under it. */
+html[data-mode],
+html[data-mode] body {
+  overflow: hidden;
+  overflow: clip;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--wb-stage);
+}
+/* the story fills the area under the bar; it positions its own stage inside */
+.app-story {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--page);
+}
+/* a stage lent to the story: the views and their transport, filling the box they are given */
+.wb-bare {
+  width: 100%;
+  height: 100%;
+  background: var(--wb-stage);
+  container-type: inline-size;
+}
+.app-report {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background-color: var(--page);
+  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+.app-banner {
+  flex: none;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--ink);
+  background: var(--warn);
+  color: #14181a;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.app-notices {
+  flex: none;
+}
+
+/* ---- the bar at the top ---- */
+.app-bar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--wb-bar);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand-mark {
+  display: inline-grid;
+  grid-template-columns: 7px 7px;
+  gap: 2px;
+}
+.brand-mark > span {
+  height: 16px;
+  border-radius: 1px;
+}
+.brand-mark > span:first-child {
+  height: 10px;
+  align-self: end;
+}
+.brand-name {
+  font-stretch: 118%;
+  font-weight: 800;
+  font-size: 14.5px;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.brand-name-2 {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.maturity {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 7px;
+  background: var(--warn-wash);
+  box-shadow: inset 2px 0 0 var(--warn-ink);
+  color: var(--ink);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.maturity > svg {
+  color: var(--warn-ink);
+}
+.run-stamp {
+  /* it takes the room the bar has left and is cut before the bar wraps: the modes never drop to a second row for it */
+  flex: 1000 1 0;
+  max-width: max-content;
+  font-size: 11px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+@media (max-width: 1340px) {
+  /* no room for the whole stamp: the GPU is named in the inspector and the date in the footer */
+  .run-stamp {
+    display: none;
+  }
+}
+@media (max-width: 1180px) {
+  .maturity-more {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .maturity {
+    display: none;
+  }
+}
+.mode-tabs {
+  display: flex;
+  align-self: stretch;
+  gap: 2px;
+  min-height: 44px;
+}
+.mode-tab {
+  position: relative;
+  padding: 0 13px;
+  color: var(--ink-2);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.mode-tab::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 2px;
+  background: transparent;
+}
+.mode-tab:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--wb-select);
+}
+.mode-tab[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 650;
+}
+.mode-tab[aria-current="page"]::after {
+  background: var(--ink);
+}
+.mode-tab:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.mode-tab:focus-visible,
+.seg-item:focus-visible,
+.pl-row:focus-visible {
+  outline-offset: -2px;
+}
+
+/* a choice out of a few: squared, joined, the chosen one in ink */
+.seg {
+  display: inline-flex;
+  flex: none;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+.seg.w-full {
+  display: flex;
+}
+.seg.w-full > .seg-item {
+  flex: 1;
+}
+.seg-item {
+  height: 24px;
+  padding: 0 8px;
+  color: var(--ink-2);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.seg-item + .seg-item {
+  border-left: 1px solid var(--rule);
+}
+.seg-item:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--wb-select);
+}
+.seg-item[aria-checked="true"],
+.seg-item[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--page);
+}
+.seg-item[aria-checked="true"]:hover,
+.seg-item[aria-pressed="true"]:hover {
+  background: var(--ink-2);
+  color: var(--page);
+}
+.seg-item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* the selectors are doubled on purpose: these modifiers must win over a scoped restyling of .btn in another part of the page */
+.btn.btn-icon,
+.wb-transport .btn.btn-icon,
+.app-bar .btn.btn-icon {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+.btn.btn-xs,
+.repro .btn.btn-xs {
+  height: 22px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+.kbd {
+  display: inline-block;
+  min-width: 16px;
+  padding: 0 4px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  line-height: 15px;
+  text-align: center;
+}
+
+/* ---- the three panes ---- */
+.wb {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr) 348px;
+}
+@media (min-width: 1700px) {
+  .wb {
+    grid-template-columns: 300px minmax(0, 1fr) 392px;
+  }
+}
+.wb-rail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--wb-rail);
+}
+.wb-rail-left {
+  border-right: 1px solid var(--rule);
+}
+.wb-rail-right {
+  border-left: 1px solid var(--rule);
+}
+.wb-rail-title {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.wb-rail-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--axis) transparent;
+}
+.wb-panel {
+  border-top: 1px solid var(--rule);
+}
+.wb-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+}
+.wb-panel-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.wb-panel-toggle > svg {
+  color: var(--ink-3);
+  transition: transform 0.12s;
+}
+.wb-panel-aside {
+  color: var(--ink-3);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.wb-panel-body {
+  padding: 0 12px 12px;
+}
+
+/* ---- the project list ---- */
+.pl-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 62px;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px 0 12px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-3);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pl > [role="group"]:first-child > .pl-head {
+  border-top: 0;
+}
+.pl-head > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.pl-head > span + span {
+  text-align: right;
+}
+.pl-row {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) 44px 62px;
+  align-items: center;
+  gap: 6px;
+  height: 27px;
+  padding: 0 10px 0 10px;
+  border-left: 2px solid transparent;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  cursor: pointer;
+  user-select: none;
+}
+.pl-row:hover {
+  background: var(--wb-select);
+  color: var(--ink);
+}
+.pl-row[aria-selected="true"] {
+  border-left-color: var(--ink);
+  background: var(--wb-select);
+  color: var(--ink);
+  font-weight: 650;
+}
+.pl-caption {
+  padding: 2px 10px 3px 12px;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-row-child {
+  padding-left: 20px;
+}
+.pl-mark {
+  display: inline-flex;
+}
+.pl-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-atoms,
+.pl-value {
+  text-align: right;
+  font-size: 11px;
+  font-weight: 400;
+}
+.pl-atoms {
+  color: var(--ink-3);
+}
+.pl-value {
+  position: relative;
+  color: var(--ink);
+}
+/* ON ÷ OFF once more as a mark: a thin bar from zero on the scale all rows share, the envelope as a line through its end, a tick at 1x.
+   Neutral ink, not an arm's colour: it is a ratio of the two arms. The number above it stays the value. */
+.pl-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 3px;
+  background: var(--grid);
+}
+.pl-bar > i {
+  position: absolute;
+  display: block;
+}
+.pl-bar-fill {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--ink-3);
+}
+.pl-bar-envelope {
+  top: 1px;
+  height: 1px;
+  background: var(--ink);
+}
+.pl-bar-one {
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--ink-2);
+}
+
+/* ---- display controls ---- */
+.ctl-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+.ctl-select {
+  width: 100%;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+}
+.ctl-select:disabled {
+  opacity: 0.45;
+}
+.ctl-hint {
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.chk {
+  /* the hidden input is positioned against its own label: focusing it can never scroll anything but the rail */
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.chk > input {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+.chk-box {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--ink-3);
+  background: var(--surface);
+  color: var(--page);
+}
+.chk > input:checked + .chk-box {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.chk > input:focus-visible + .chk-box {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.chk:hover {
+  color: var(--ink);
+}
+.chk-disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* ---- the stage ---- */
+.wb-centre {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--wb-stage);
+}
+.wb-stage-frame {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.wb-stage-head {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  min-height: 54px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.wb-stage-over {
+  color: var(--ink-3);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.wb-stage-title {
+  margin-top: 6px;
+  font-stretch: 114%;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.wb-stage-sentence {
+  /* never squeezed into a column of single words: below its basis it takes a line of its own */
+  flex: 1 1 320px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+.wb-view {
+  position: relative;
+  flex: 1;
+  min-height: 140px;
+  overflow: hidden;
+  background: var(--wb-stage);
+}
+.wb-view-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+  background: var(--rule);
+}
+.wb-view-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--wb-stage);
+}
+.wb-view-plain {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 10px 8px 6px;
+}
+.wb-view-why {
+  max-width: calc(100% - 230px);
+  min-height: 74px;
+  padding-left: 8px;
+}
+.wb-view-why > p {
+  margin-top: 6px;
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.wb-view-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 28px;
+}
+.mol-tip {
+  position: absolute;
+  z-index: 5;
+  padding: 3px 7px;
+  background: var(--tip);
+  color: var(--tip-ink);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* read-outs over a 3D view: text with a halo in the colour of the workspace, so that it stays legible where atoms pass behind it */
+.wb-view .hud {
+  position: absolute;
+  z-index: 2;
+  max-width: 62%;
+  pointer-events: none;
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  /* a plate, not a halo: sticks and ribbons pass right behind these words in both themes */
+  padding: 3px 6px;
+  background: color-mix(in srgb, var(--wb-stage) 78%, transparent);
+}
+.wb-view .hud-tl {
+  left: 8px;
+  top: 8px;
+}
+.wb-view .hud-tr {
+  right: 8px;
+  top: 8px;
+}
+.wb-view .hud-bl {
+  left: 8px;
+  bottom: 8px;
+}
+.wb-view .hud-br {
+  right: 8px;
+  bottom: 8px;
+}
+.wb-view .hud-label {
+  color: var(--ink-2);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+.wb-view .hud-name {
+  color: var(--ink);
+  font-family: "Archivo Variable", system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.wb-view .hud-sub {
+  margin-top: 3px;
+  color: var(--ink-2);
+  font-family: "Archivo Variable", system-ui, sans-serif;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.wb-view .hud-big {
+  color: var(--ink);
+  font-family: "Archivo Variable", system-ui, sans-serif;
+  font-stretch: 112%;
+  font-weight: 760;
+  font-size: 36px;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+}
+.wb-view .hud-rate {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.wb-view .hud-unit {
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 400;
+}
+.wb-view .hud-flag {
+  margin-top: 3px;
+  color: var(--warn-ink);
+  font-size: 11px;
+}
+.wb-view .hud-finished {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border: 1px solid;
+  color: var(--ink);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.wb-view .hud-groups {
+  display: grid;
+  gap: 1px;
+}
+.wb-view .hud-groups b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.wb-view .hud-br {
+  transition: opacity 0.25s;
+}
+/* what the dashed lines of the binding site mean, in the colours the engine dashes them with */
+.wb-view .hud-legend {
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 6px 9px 7px;
+  /* a plate, not a halo: the ribbons pass right behind this corner */
+  border: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--wb-stage) 84%, transparent);
+  color: var(--ink-2);
+  font-family: "Archivo Variable", system-ui, sans-serif;
+  font-size: 11px;
+  text-shadow: none;
+}
+.wb-view .hud-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wb-view .hud-legend i {
+  width: 18px;
+  border-top: 2px dashed;
+}
+.wb-view .hud-legend-head {
+  color: var(--ink-3);
+}
+.quality {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  color: var(--ink);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: none;
+}
+.quality-clean {
+  border: 1px solid var(--good);
+  background: var(--wb-stage);
+}
+.quality-clean > svg {
+  color: var(--good);
+}
+.quality-flagged {
+  background: var(--warn-wash);
+  box-shadow: inset 2px 0 0 var(--warn-ink);
+}
+.quality-flagged > svg {
+  color: var(--warn-ink);
+}
+
+/* the two lanes of the race, with the finish line at the end of both tracks */
+.wb-lanes {
+  position: relative;
+  flex: none;
+  display: grid;
+  gap: 4px;
+  padding: 7px 14px;
+  border-top: 1px solid var(--rule);
+}
+.wb-lane {
+  display: grid;
+  /* the last column holds the heading "simulated time" on one line */
+  grid-template-columns: 30px minmax(0, 1fr) 100px;
+  align-items: center;
+  gap: 8px;
+}
+.wb-lane-label {
+  color: var(--ink);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+}
+.wb-lane-track {
+  height: 7px;
+  background: var(--context);
+  box-shadow: 2px 0 0 var(--ink);
+}
+.wb-lane-fill {
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.wb-lane-text {
+  color: var(--ink-2);
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+}
+.wb-lane-head {
+  color: var(--ink-3);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  line-height: 11px;
+}
+.wb-lane-head > span:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.wb-lane-finish {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--ink);
+}
+
+.strip {
+  flex: none;
+  padding: 6px 14px 3px;
+  border-top: 1px solid var(--rule);
+}
+.strip svg {
+  cursor: crosshair;
+}
+.strip-readout {
+  height: 17px;
+  padding-left: 78px;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  line-height: 17px;
+  white-space: nowrap;
+}
+.wb-ratebar {
+  flex: none;
+  padding: 5px 2px 2px;
+  border-top: 1px solid var(--rule);
+}
+.wb-ratebar-note {
+  display: block;
+  padding: 0 14px 3px 78px;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.wb-transport {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  min-height: 42px;
+  padding: 5px 14px 4px;
+  border-top: 1px solid var(--rule);
+}
+.wb-scrub {
+  position: relative;
+  flex: 1;
+  min-width: 90px;
+}
+.wb-scrub-marks {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 3px;
+  height: 4px;
+  pointer-events: none;
+}
+.wb-scrub-marks > span {
+  position: absolute;
+  width: 1px;
+  height: 4px;
+  background: var(--ink-3);
+}
+.slider-fill::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--ink) var(--fill, 0%), var(--axis) var(--fill, 0%));
+}
+.slider-fill::-moz-range-track {
+  background: linear-gradient(to right, var(--ink) var(--fill, 0%), var(--axis) var(--fill, 0%));
+}
+.wb-transport-position {
+  flex: none;
+  min-width: 86px;
+  color: var(--ink);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.wb-clock {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.wb-clock-value {
+  min-width: 4.4ch;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: right;
+}
+.wb-lapse {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+/* under the controls: the clock, the playback factor and the keys. Its words change while a player runs; the scrubber above keeps its width */
+.wb-transport-under {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-width: 0;
+  min-height: 18px;
+}
+.wb-keys {
+  flex: none;
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.wb-show-narrow {
+  display: none;
+}
+@container (max-width: 980px) {
+  .wb-hide-narrow {
+    display: none;
+  }
+  .wb-show-narrow {
+    display: inline;
+  }
+}
+.wb-legend {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 30px;
+  padding: 3px 14px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.wb-legend > .text-ink-3 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wb-charts {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* taller on a taller window, so the charts keep a readable shape while the 3D view takes the rest */
+  height: clamp(132px, 19vh, 340px);
+  padding: 0 6px 6px;
+}
+.mini {
+  min-width: 0;
+  padding: 2px 8px 0;
+}
+.mini-fill {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.mini + .mini {
+  border-left: 1px solid var(--rule);
+}
+.mini-head {
+  display: grid;
+  grid-template-rows: 17px 29px;
+  height: 46px;
+  overflow: hidden;
+}
+.mini-title {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.mini-readout {
+  /* up to two lines: a read-out is never cut where its number is */
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  line-height: 14px;
+  overflow-wrap: anywhere;
+}
+.mini-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border: 1px dashed var(--rule);
+  color: var(--ink-3);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+/* ---- the inspector ---- */
+.card {
+  padding: 11px 12px 13px;
+}
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.card-title {
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.card-sub {
+  margin-top: 3px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.card-hero {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 10px;
+}
+.card-hero-number {
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.card-hero-what {
+  color: var(--ink);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.card-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 10px;
+  margin-top: 9px;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.card-facts dt {
+  padding-top: 1px;
+  color: var(--ink-3);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.card-facts dd {
+  color: var(--ink);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.card-facts dd > span {
+  font-family: "Archivo Variable", system-ui, sans-serif;
+}
+.card-section {
+  margin: 12px 0 5px;
+  padding-top: 9px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.card-note {
+  margin-top: 6px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.card-caveat {
+  display: grid;
+  grid-template-columns: 13px minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 9px;
+  padding: 6px 8px;
+  background: var(--warn-wash);
+  box-shadow: inset 2px 0 0 var(--warn-ink);
+  color: var(--ink);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.card-caveat > svg {
+  margin-top: 2px;
+  color: var(--warn-ink);
+}
+.arm-table {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.arm-table thead th {
+  padding-bottom: 3px;
+  color: var(--ink-2);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: right;
+}
+.arm-table tbody tr {
+  border-top: 1px solid var(--rule);
+}
+.arm-table tbody th {
+  padding: 3px 6px 3px 0;
+  color: var(--ink-2);
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: left;
+}
+.arm-table td {
+  padding: 3px 0 3px 6px;
+  color: var(--ink);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.marks {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  line-height: 1.38;
+}
+.marks li {
+  display: grid;
+  grid-template-columns: 13px minmax(0, 1fr);
+  gap: 6px;
+  color: var(--ink);
+}
+.marks li > svg {
+  margin-top: 2px;
+}
+.marks .mark-flag > svg {
+  color: var(--warn-ink);
+}
+.marks .mark-note {
+  color: var(--ink-2);
+}
+.marks .mark-note > svg {
+  color: var(--ink-3);
+}
+.marks b {
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+}
+.ligands {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.ligand {
+  flex: 1;
+  min-width: 0;
+}
+/* a 2D depiction is black on white: multiplied onto the light surface, inverted and screened onto the dark one, as in the report */
+.ligand-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 360 / 250;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+.wb .depiction {
+  display: block;
+  mix-blend-mode: multiply;
+}
+.dark .wb .depiction {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
+}
+.ligand-change {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: var(--ink);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.ligand-chip > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ligand figcaption {
+  /* the name, and under it the experimental value with its unit: side by side they do not fit a chip */
+  display: grid;
+  gap: 1px;
+  margin-top: 4px;
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.ligand-name {
+  color: var(--ink);
+  font-weight: 600;
+}
+.ligand-exp {
+  /* "exp. ΔG" and the value with its unit: on one line where the chip is wide enough, else the value goes under it, whole */
+  color: var(--ink-3);
+  white-space: normal;
+}
+.cycle-leg {
+  cursor: pointer;
+}
+.cycle-leg:hover line {
+  stroke-width: 2.4;
+}
+.cycle-leg:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.val-list {
+  display: grid;
+}
+.val-row {
+  padding: 6px 0 6px;
+  border-top: 1px solid var(--rule);
+}
+.val-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.val-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.val-name,
+.val-name-plain {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+}
+.val-name {
+  text-decoration: underline dotted var(--ink-3);
+  text-underline-offset: 3px;
+}
+.val-name:hover {
+  text-decoration-color: var(--ink);
+}
+.val-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1px 12px;
+  margin-top: 3px;
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+.val-value {
+  color: var(--ink);
+}
+.val-limit {
+  color: var(--ink-3);
+}
+.val-detail {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  padding: 0 5px;
+  color: var(--ink);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.verdict-pass {
+  box-shadow: inset 0 0 0 1px var(--good);
+}
+.verdict-pass > svg {
+  color: var(--good);
+}
+.verdict-flag {
+  background: var(--warn-wash);
+  box-shadow: inset 2px 0 0 var(--warn-ink);
+}
+.verdict-flag > svg {
+  color: var(--warn-ink);
+}
+.verdict-fail {
+  background: var(--crit-wash);
+  box-shadow: inset 2px 0 0 var(--crit);
+}
+.verdict-fail > svg {
+  color: var(--crit);
+}
+.verdict-note {
+  box-shadow: inset 0 0 0 1px var(--rule);
+  color: var(--ink-2);
+}
+.verdict-none {
+  box-shadow: none;
+  border: 1px dashed var(--ink-3);
+  color: var(--ink-3);
+}
+.not-checked li {
+  display: grid;
+  gap: 2px;
+  padding: 6px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.not-checked li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.not-checked b {
+  color: var(--ink);
+  font-weight: 650;
+}
+.not-checked span {
+  color: var(--ink-2);
+}
+.kv {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  font-size: 11.5px;
+}
+.kv dt {
+  padding: 3px 10px 3px 0;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-3);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+}
+.kv dd {
+  min-width: 0;
+  padding: 3px 0;
+  border-top: 1px solid var(--rule);
+  color: var(--ink);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.kv > div:first-child > dt,
+.kv > div:first-child > dd {
+  border-top: 0;
+}
+.repro {
+  position: relative;
+}
+.repro > pre {
+  max-height: 132px;
+  margin: 0;
+  padding: 7px 8px 7px;
+  overflow: auto;
+  border: 1px solid var(--rule);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+/* the copy button stands in the corner of the command: the text flows round the room it takes, so no word of the command is under it */
+.repro > pre::before {
+  content: "";
+  float: right;
+  width: 66px;
+  height: 21px;
+}
+.repro > .btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+.dl-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* ---- the line at the bottom ---- */
+.app-status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 24px;
+  padding: 0 12px;
+  border-top: 1px solid var(--rule);
+  background: var(--wb-bar);
+  color: var(--ink-3);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-view .hud-br,
+  .wb-panel-toggle > svg {
+    transition: none;
+  }
+}
+
+/* ---- pieces added with the review of the page ------------------------------------------------- */
+
+/* the foot of the inspector: the downloads and the reproduce command are always on screen */
+.wb-rail-foot {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--rule);
+  background: var(--wb-bar);
+}
+.wb-rail-foot-label {
+  margin-right: 2px;
+  color: var(--ink-3);
+  font-family: "Chivo Mono Variable", ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: help;
+}
+.wb-rail-foot-note {
+  flex: 1 0 100%;
+  color: var(--ink-2);
+  font-size: 11px;
+}
+
+/* the interactions of the binding site as a list */
+.contact-table {
+  width: 100%;
+  margin-top: 4px;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.contact-table tr {
+  border-top: 1px solid var(--rule);
+}
+.contact-table tr:first-child {
+  border-top: 0;
+}
+.contact-table td {
+  padding: 3px 0 3px 6px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.contact-table td:first-child {
+  padding-left: 0;
+  color: var(--ink-2);
+}
+.contact-table td:last-child {
+  text-align: right;
+}
+.contact-table i {
+  display: inline-block;
+  width: 16px;
+  margin-right: 6px;
+  border-top: 2px dashed;
+  vertical-align: middle;
+}
+
+/* the value of a validation row against its limit */
+.val-gauge {
+  position: relative;
+  height: 3px;
+  margin-top: 4px;
+  background: var(--context);
+}
+.val-gauge > span {
+  display: block;
+  height: 100%;
+  background: var(--ink-2);
+}
+.val-gauge[data-over="true"] > span {
+  background: var(--warn-ink);
+}
+.val-gauge > i {
+  position: absolute;
+  left: calc(100% / 1.5);
+  top: -2px;
+  width: 1px;
+  height: 7px;
+  background: var(--ink);
+}
+
+/* the thermodynamic cycle: the identity and how to read the arrows, under the drawing */
+.cycle-identity {
+  margin-top: 4px;
+  color: var(--ink);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.cycle-reading {
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.cycle-leg {
+  cursor: pointer;
+}
+.cycle-leg:hover line {
+  stroke-width: 2.8;
+}
+
+.kv-protocol dd[data-verbatim] {
+  font-family: "Archivo Variable", system-ui, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+/* the swatch of an alchemical group beside its words, in the colour the 3D view paints its carbons with */
+.wb-view .hud-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+/* the value column of the FEP rows holds a number with its sigma */
+.pl-head.pl-wide {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.pl-row.pl-wide {
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+}
+
+/* a view too small for all its read-outs keeps the ones that carry the number */
+.wb-view,
+.wb-view-cell {
+  container-type: size;
+}
+@container (max-width: 360px) {
+  .wb-view .hud-sub,
+  .wb-view .hud-legend {
+    display: none;
+  }
+}
+@container (max-height: 300px) {
+  /* the lanes under the views show the same picoseconds: the big counter gives its room to the protein */
+  .wb-view-cell .hud-bl {
+    display: none;
+  }
+}
+
+/* ---- narrow windows: the rails become drawers over the stage ---------------------------------- */
+.wb {
+  position: relative;
+}
+.wb-inspector-open,
+.wb-drawer-close,
+.wb-select-bar,
+.wb-scrim,
+.wb-narrow-note {
+  display: none;
+}
+@media (max-width: 1179px) {
+  .wb {
+    grid-template-columns: 248px minmax(0, 1fr);
+  }
+  .wb-rail-right {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 30;
+    display: none;
+    width: min(360px, 100%);
+    box-shadow: -12px 0 28px rgba(0, 0, 0, 0.28);
+  }
+  .wb-rail-right[data-open="true"] {
+    display: flex;
+  }
+  .wb-rail-right .wb-drawer-close,
+  .wb-inspector-open {
+    display: inline-flex;
+  }
+  .wb[data-drawer] > .wb-scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    border: 0;
+    background: rgba(0, 0, 0, 0.36);
+    cursor: default;
+  }
+}
+@media (max-width: 899px) {
+  .wb {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wb-rail-left {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    display: none;
+    width: min(300px, 100%);
+    box-shadow: 12px 0 28px rgba(0, 0, 0, 0.28);
+  }
+  .wb-rail-left[data-open="true"] {
+    display: flex;
+  }
+  .wb-rail-left .wb-drawer-close {
+    display: inline-flex;
+  }
+  .wb-select-bar {
+    flex: none;
+    display: flex;
+    gap: 8px;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--wb-rail);
+  }
+  .wb-select-bar > select {
+    flex: 1;
+    min-width: 0;
+  }
+  .wb-charts {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .wb-charts > .mini-fill {
+    height: 150px;
+  }
+  .wb-charts > .mini + .mini {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .wb-centre {
+    overflow-y: auto;
+  }
+  .wb-view {
+    flex: none;
+    height: max(240px, 42vh);
+  }
+  /* the top bar only: a flag tag of the report or the story keeps its words (and its numbers) at every width */
+  .brand-name-2,
+  .top-bar .flag-tag > span {
+    display: none;
+  }
+}
+@media (max-width: 519px) {
+  /* too narrow to work in: the page says so, and names the modes that adapt */
+  .wb-narrow-note {
+    display: block;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--warn-wash);
+    color: var(--ink);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+}
+
+/* ---- a large screen or a projector: the rails and the furniture of the stage grow with it ------ */
+@media (min-width: 1900px) and (min-height: 1000px) {
+  .wb {
+    grid-template-columns: 345px minmax(0, 1fr) 451px;
+  }
+  .wb-rail,
+  .wb-stage-head,
+  .wb-lanes,
+  .strip,
+  .wb-ratebar,
+  .wb-transport,
+  .wb-legend,
+  .wb-view .hud {
+    zoom: 1.15;
+  }
+}
+@media (min-width: 2500px) and (min-height: 1300px) {
+  .wb {
+    grid-template-columns: 420px minmax(0, 1fr) 550px;
+  }
+  .wb-rail,
+  .wb-stage-head,
+  .wb-lanes,
+  .strip,
+  .wb-ratebar,
+  .wb-transport,
+  .wb-legend,
+  .wb-view .hud {
+    zoom: 1.4;
+  }
+  .mini-title,
+  .mini-readout {
+    font-size: 13px;
+  }
+}
+
+/* the 3D view of the workbench is never squeezed under 200 px: when the window cannot hold the stage, the stage scrolls inside itself */
+.wb-stage-frame:not(.wb-bare) {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.wb-stage-frame:not(.wb-bare) > .wb-view {
+  min-height: 200px;
+}
+
+/* a short window (a laptop at 720 px, an editor's built-in browser): the furniture of the stage gives its slack to the 3D view */
+@media (max-height: 780px) {
+  /* a notice that is not critical folds to one line above the workbench; its head stays whole, a click or Enter unfolds it */
+  .app[data-mode="workbench"] .notice[data-open="false"] {
+    flex-wrap: nowrap;
+    cursor: pointer;
+  }
+  .app[data-mode="workbench"] .notice[data-open="false"] > strong {
+    flex: none;
+    white-space: nowrap;
+  }
+  .app[data-mode="workbench"] .notice[data-open="false"] > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app[data-mode="workbench"] .notice[data-open="false"]::after {
+    content: "⋯";
+    flex: none;
+    color: var(--ink-3);
+  }
+  .wb-stage-head {
+    min-height: 46px;
+    padding: 4px 14px;
+  }
+  .wb-lanes {
+    gap: 2px;
+    padding: 4px 14px;
+  }
+  .wb-transport {
+    min-height: 36px;
+    padding: 3px 14px 2px;
+  }
+  .wb-legend {
+    min-height: 24px;
+    padding: 1px 14px;
+  }
+}
+
+/* a mode that does not print says which one does */
+.print-note {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-view .hud-br,
+  .wb-panel-toggle > svg {
+    transition: none;
+  }
+}
+
+/* ---- print: the report is the printable form of the page --------------------------------------- */
+@media print {
+  html[data-mode],
+  html[data-mode] body {
+    overflow: visible !important;
+    height: auto;
+  }
+  .app {
+    position: static;
+    display: block;
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+  .app-report {
+    flex: none;
+    min-height: 0;
+    overflow: visible;
+    background: #fff;
+  }
+  .app-bar,
+  .app-notices .no-print {
+    display: none !important;
+  }
+  /* the footer follows the content, in the colours of the printed sheet */
+  .app-status {
+    position: static;
+    display: block;
+    height: auto;
+    padding: 8px 0 0;
+    border-top: 1px solid #bdb9ad;
+    background: #fff;
+    color: #454b4e;
+    white-space: normal;
+  }
+  .app-status > * {
+    display: block;
+    overflow: visible;
+    white-space: normal;
+  }
+  /* the workbench and the story are things to use, not to print */
+  .app:not([data-mode="report"]) > .wb,
+  .app:not([data-mode="report"]) > .app-story {
+    display: none !important;
+  }
+  .app:not([data-mode="report"]) > .print-note {
+    display: block;
+    padding: 24px 0;
+    color: #14181a;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}

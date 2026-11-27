@@ -1,0 +1,23 @@
+# dependencies and build output
+node_modules/
+dist/
+.parcel-cache/
+*.tsbuildinfo
+*.log
+
+# Measured numbers never go into git: under the cuPotential runtime licence (section 2.12), its
+# performance, benchmark, accuracy or functionality data must not be distributed or disclosed to
+# third parties without NVIDIA's prior written permission. That covers the collected results and
+# the page built from them.
+# The synthetic src/data/sample.json (invented numbers) is committed instead.
+src/data/results.json
+bundle.html
+bundle.html.tmp
+
+# pictures the page check saves when asked to (node scripts/check_page.mjs --shots shots)
+shots/
+
+# Python caches of scripts/
+__pycache__/
+*.pyc
+.ruff_cache/

@@ -1,0 +1,449 @@
+{
+  // ============================================================================================
+  // .vscode/tasks.json -- Terminal > Run Task... 里的 "cuPotential: ..." 任务
+  //                       the "cuPotential: ..." tasks of Terminal > Run Task...
+  // ============================================================================================
+  // [中文]
+  // 这些任务在两种打开方式下都能用（两种方式的说明见 settings.json 开头）：
+  //   (a) Cursor 连到 WSL（Remote-WSL）：任务就在 WSL 里运行，用的是每个任务最上面的
+  //       "command": "bash" 和 "args"。
+  //   (b) Cursor 直接打开 Windows 上的目录：VS Code 改用任务里 "windows" 这一段，
+  //       即  wsl.exe --cd <本目录> -- bash in_env.sh ...  ，命令还是在 WSL 里运行。
+  //       用的是默认的 WSL 发行版。本机的默认发行版叫 "Ubuntu"（Ubuntu 24.04），另外还装着
+  //       Ubuntu-22.04 和 docker-desktop；如果默认发行版被改掉了，或者环境建在别的发行版里，
+  //       就在 "--cd" 前面加上 "-d", "<发行版名>"。
+  // 两种方式最后执行的是同一条命令：bash in_env.sh <命令>。in_env.sh 找到并激活 conda 环境 cupotential，
+  // 切到本目录，再执行命令，所以任务不需要事先激活任何环境，命令里的相对路径（check_env.py、
+  // results/...）也总是对的。两个任务例外，它们不需要这个环境，所以不经过 in_env.sh：
+  // "set up the environment"（环境这时可能还不存在）和 "open the demo page"（只要 node 和任意一个
+  // python）。
+  //
+  // 哪些任务用 GPU：
+  //   用   "set up the environment"（它的最后一步运行 check_env.py）、"check environment"、
+  //        "demo1"、"demo2"、"demo3"（包括 demo3 带选项的三个任务）、"run all"。这些都在真实 GPU
+  //        上用真实的 cuPotential 插件运行。GPU 上有别的任务时，demo 会在每次测量前等它空下来：
+  //        一次最多 15 分钟（--wait-quiet-s 的默认值 900 s），一个 demo 进程合计最多 30 分钟
+  //        （--max-total-wait-s 的默认值 1800 s）。所以看起来像"卡住"的开头不一定是出了问题。
+  //   不用 "run tests"（纯 CPU）、"redraw ..."（只读 results/ 里的 JSON）、"open the demo page"
+  //        （运行交互页面自己的构建脚本，见 viz/on_off_dashboard/）。
+  // 这里没有 --simulate 或 --quick 的任务：本项目只要真实 GPU 上的运行。
+  //
+  // 结果文件都在 results/ 里（文件里各个键的含义见写它的 demo 的文件开头）：
+  //   demo1   demo1_simple_md.json，以及给演示页面用的 demo1_frames.json
+  //   demo2   demo2_md_on_off.json
+  //   demo3   每条腿一个：demo3_fep_complex.json、demo3_fep_solvent.json；两条腿都完成时再加
+  //           结合自由能的汇总 demo3_fep_binding.json。以前的 demo3_fep_on_off.json 已经不再写了。
+  //   "run all" 最后的状态表读的就是这六个文件。
+  //
+  // 用时：默认设置下整套流程（"run all"）的总用时还没有在本机上量过。demo2 开始时会打印它自己的
+  // 用时估计；"run all" 在最后的状态表里把那一行重复一遍，并列出它量到的每一步的墙上时间。
+  //
+  // demo 和 "run all" 的退出码（任务结束时终端里显示的那个数）：0 = 完成；3 = 跑完了，但记录了
+  // 错误或拒绝，磁盘上的结果是最终的；其他 = 崩溃。详见 run_all.sh 开头。
+  //
+  // 每个任务里反复出现的几个键：
+  //   "type": "process"   而不是 "shell"：process 把参数原样逐个交给程序，不经过 PowerShell / cmd /
+  //                       bash 再解析一遍，所以同一份参数在两种方式下含义相同。出于同样的原因，
+  //                       每个任务只有一条命令，不写 "a && b"（wsl.exe 会把命令行再交给一层
+  //                       shell，引号和 $ 变量在那里会被改掉）。
+  //   "windows"           方式 (b) 下取代最上面的 "command" 和 "args"。
+  //   "presentation"      每个任务用自己专用的终端面板，开始前清屏，并且总是把面板显示出来：
+  //                       两次运行的输出不会混在一起。
+  //   "problemMatcher": [] 这些命令的输出不是编译器的报错格式；空列表让编辑器不去解析输出，
+  //                       也不弹出"选择 problem matcher"的提示。
+  //   "group"             "run all" 是默认的 build 任务（Ctrl+Shift+B），"run tests" 是默认的
+  //                       test 任务。
+  //
+  // [English]
+  // These tasks work in both ways of opening the folder (described at the top of settings.json):
+  //   (a) Cursor attached to WSL (Remote-WSL): the task runs right there in WSL, using the
+  //       top-level "command": "bash" and "args" of each task.
+  //   (b) Cursor opened on the Windows folder: VS Code takes the "windows" block of the task
+  //       instead, i.e.  wsl.exe --cd <this folder> -- bash in_env.sh ...  , so the command still
+  //       runs inside WSL. The default WSL distribution is used. On this machine the default is
+  //       called "Ubuntu" (Ubuntu 24.04), and Ubuntu-22.04 and docker-desktop are installed as
+  //       well; if the default has been changed, or the environment lives in another distribution,
+  //       put "-d", "<distribution>" before "--cd".
+  // Either way the same command is executed in the end: bash in_env.sh <command>. in_env.sh finds
+  // and activates the conda environment cupotential, changes into this folder and runs the
+  // command, so no task needs an environment activated beforehand and the relative paths in the
+  // commands (check_env.py, results/...) are always right. Two tasks are the exception; they do
+  // not need the environment and therefore do not go through in_env.sh: "set up the environment"
+  // (the environment may not exist yet) and "open the demo page" (node and any python suffice).
+  //
+  // Which tasks use the GPU:
+  //   yes  "set up the environment" (its last step runs check_env.py), "check environment",
+  //        "demo1", "demo2", "demo3" (the three tasks of demo3 with options included) and "run
+  //        all". These run on the real GPU with the real cuPotential plugin. While another job is
+  //        on the GPU a demo waits for it to leave before every measurement: up to 15 minutes at a
+  //        time (900 s, the default of --wait-quiet-s) and up to 30 minutes per demo process in
+  //        total (1800 s, the default of --max-total-wait-s). A start that looks stuck is
+  //        therefore not necessarily a problem.
+  //   no   "run tests" (CPU only), "redraw ..." (read the JSON in results/ only) and "open the
+  //        demo page" (runs the dashboard's own build script, see viz/on_off_dashboard/).
+  // There is no --simulate or --quick task here: this project wants runs on the real GPU only.
+  //
+  // The result files are all in results/ (what the keys of a file mean is in the header of the
+  // demo that writes it):
+  //   demo1   demo1_simple_md.json, and demo1_frames.json for the demo page
+  //   demo2   demo2_md_on_off.json
+  //   demo3   one per leg, demo3_fep_complex.json and demo3_fep_solvent.json; with both legs
+  //           finished also the binding summary demo3_fep_binding.json. The former
+  //           demo3_fep_on_off.json is no longer written.
+  //   These six files are what the status table at the end of "run all" reads.
+  //
+  // Duration: the total run time of the whole sequence ("run all") with the default settings has
+  // not been measured on this machine yet. demo2 prints an estimate of its own duration when it
+  // starts; "run all" repeats that line in its final status table and lists the wall time it
+  // measured for every step.
+  //
+  // The exit status of the demos and of "run all" (the number the terminal shows when the task
+  // ends): 0 = complete; 3 = completed, but an error or refusal was recorded and the results on
+  // disk are final; anything else = a crash. The top of run_all.sh has the details.
+  //
+  // The keys that recur in every task:
+  //   "type": "process"   and not "shell": process hands each argument to the program as it is,
+  //                       without PowerShell / cmd / bash parsing it once more, so one argument
+  //                       list means the same in both modes. For the same reason every task is a
+  //                       single command, never "a && b" (wsl.exe passes its command line to one
+  //                       more shell, which would rewrite quotes and $ variables).
+  //   "windows"           replaces the top-level "command" and "args" in mode (b).
+  //   "presentation"      every task has a terminal panel of its own, clears it before starting
+  //                       and always reveals it: the output of two runs never mixes.
+  //   "problemMatcher": [] the output of these commands is not in a compiler's error format; the
+  //                       empty list tells the editor not to parse it and not to ask for a
+  //                       problem matcher.
+  //   "group"             "run all" is the default build task (Ctrl+Shift+B), "run tests" the
+  //                       default test task.
+  // ============================================================================================
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // 建环境（可重复运行；全新安装时本机实测下载约 3.4 GB 的 conda 包和约 0.86 GB 的 wheel）。
+      // 它不经过 in_env.sh：环境这时可能还不存在。最后一步会运行 check_env.py，那一步用 GPU。
+      // Create the environment (safe to re-run; a fresh install downloaded about 3.4 GB of conda
+      // packages and about 0.86 GB of wheels on this machine). It does not go through in_env.sh:
+      // the environment may not exist yet. Its last step runs check_env.py, which uses the GPU.
+      "label": "cuPotential: set up the environment",
+      "detail": "bash setup_env.sh -- 建 conda 环境 cupotential / create the conda environment cupotential",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/setup_env.sh"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": ["--cd", "${workspaceFolder}", "--", "bash", "setup_env.sh"]
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      // 运行任何 demo 之前先跑它：退出码 0 才说明真实的 ON/OFF 对比可以做。
+      // Run it before any demo: only exit status 0 means that a real ON/OFF comparison can be made.
+      "label": "cuPotential: check environment",
+      "detail": "python check_env.py -- 体检：驱动、CUDA、插件功能测试 / driver, CUDA, functional test of the plugin",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/in_env.sh", "python", "check_env.py"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": ["--cd", "${workspaceFolder}", "--", "bash", "in_env.sh", "python", "check_env.py"]
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      // 三个 demo 各一个任务，都不带选项（各脚本的默认设置），结果写到 results/：demo1 是水里的
+      // TYK2，一条路径一条轨迹；demo2 是速度基准，体系列表里有 JACS / FEP+ 基准集的八个蛋白；demo3
+      // 是 TYK2 上 ejm_31 -> ejm_42 这条边的相对结合自由能，复合物和溶剂两条腿。demo3 另有三个带
+      // 选项的任务，排在它后面。要换别的设置（例如 demo2 的 --repeats、demo3 的 --prod-ps）请在
+      // 终端里运行：bash in_env.sh python demoN_*.py <选项>。
+      // One task per demo, each without options (the defaults of the script), writing to results/:
+      // demo1 is TYK2 in water, one trajectory per arm; demo2 is the throughput benchmark, whose
+      // system list holds the eight proteins of the JACS / FEP+ benchmark set; demo3 is the
+      // relative binding free energy of the edge ejm_31 -> ejm_42 of TYK2, with the complex and
+      // the solvent leg. demo3 has three more tasks with options, right after it. For other
+      // settings (--repeats of demo2, --prod-ps of demo3, ...) use a terminal:
+      // bash in_env.sh python demoN_*.py <options>.
+      "label": "cuPotential: demo1 (simple MD, ON vs OFF)",
+      "detail": "python demo1_simple_md.py -- 真实 GPU / real GPU",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/in_env.sh", "python", "demo1_simple_md.py"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": ["--cd", "${workspaceFolder}", "--", "bash", "in_env.sh", "python", "demo1_simple_md.py"]
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "cuPotential: demo2 (MD ON/OFF benchmark)",
+      "detail": "python demo2_md_on_off.py -- 真实 GPU / real GPU",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/in_env.sh", "python", "demo2_md_on_off.py"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": ["--cd", "${workspaceFolder}", "--", "bash", "in_env.sh", "python", "demo2_md_on_off.py"]
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "cuPotential: demo3 (OpenFE FEP ON/OFF)",
+      "detail": "python demo3_fep_on_off.py -- TYK2 ejm_31 -> ejm_42，复合物 + 溶剂两条腿，真实 GPU / complex + solvent leg, real GPU",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/in_env.sh", "python", "demo3_fep_on_off.py"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": ["--cd", "${workspaceFolder}", "--", "bash", "in_env.sh", "python", "demo3_fep_on_off.py"]
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      // demo3 带选项的三个任务，都在真实 GPU 上运行。
+      //   --legs complex / --legs solvent   默认的边（TYK2，ejm_31 -> ejm_42）只跑一条腿，写那条腿的
+      //                                     结果文件（results/demo3_fep_complex.json 或
+      //                                     results/demo3_fep_solvent.json）。用处：调试或重跑其中
+      //                                     一条腿时，不必把另一条也跑一遍。结合自由能是复合物减
+      //                                     溶剂，要两条腿都有：要这个数就用上面不带选项的任务。
+      //   --edge benzene_toluene            以前的玩具边：水里的苯 -> 甲苯，三千多个原子，只有溶剂
+      //                                     一条腿，没有蛋白，所以也没有结合自由能。它不是药物研发
+      //                                     的体系，用处是在一个小体系上把整条流程走一遍。
+      //                                     这个任务另加了 --out results/toy_edge：结果文件是按"腿"
+      //                                     命名的，玩具边的溶剂腿也叫 demo3_fep_solvent.json，直接
+      //                                     写进 results/ 就会盖掉 TYK2 溶剂那条腿的结果，演示页面
+      //                                     读到的就是两个体系混在一起的数据。放进 results/ 下面的
+      //                                     子目录就没有这个问题：状态表、重画图和演示页面都只读
+      //                                     results/ 这一层；它也仍然在 .gitignore 管的 results/
+      //                                     里面，测量结果不会进 git。
+      // The three tasks of demo3 with options, all on the real GPU.
+      //   --legs complex / --legs solvent   one leg alone of the default edge (TYK2, ejm_31 ->
+      //                                     ejm_42), writing the result file of that leg
+      //                                     (results/demo3_fep_complex.json or
+      //                                     results/demo3_fep_solvent.json). The point: debugging
+      //                                     or repeating one leg should not mean running the other
+      //                                     as well. The binding free energy is complex minus
+      //                                     solvent and needs both legs: for that number use the
+      //                                     task without options above.
+      //   --edge benzene_toluene            the former toy edge: benzene -> toluene in water, under
+      //                                     four thousand atoms, a solvent leg only and no protein,
+      //                                     hence no binding free energy either. It is not a
+      //                                     drug-discovery system; its use is to take the whole
+      //                                     procedure through once on a small system.
+      //                                     This task also passes --out results/toy_edge: result
+      //                                     files are named after the leg, so the solvent leg of
+      //                                     the toy edge is called demo3_fep_solvent.json as well,
+      //                                     and written straight into results/ it would replace
+      //                                     the result of the TYK2 solvent leg and leave the demo
+      //                                     page reading a mixture of two systems. A subdirectory
+      //                                     of results/ avoids that: the status table, the redraw
+      //                                     and the demo page read the top level of results/ only;
+      //                                     and it is still inside results/, which .gitignore
+      //                                     covers, so the measurement cannot end up in git.
+      "label": "cuPotential: demo3, complex leg only (--legs complex)",
+      "detail": "python demo3_fep_on_off.py --legs complex -- TYK2 复合物那条腿，真实 GPU / the TYK2 complex leg, real GPU",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/in_env.sh", "python", "demo3_fep_on_off.py", "--legs", "complex"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": [
+          "--cd", "${workspaceFolder}", "--",
+          "bash", "in_env.sh", "python", "demo3_fep_on_off.py", "--legs", "complex"
+        ]
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "cuPotential: demo3, solvent leg only (--legs solvent)",
+      "detail": "python demo3_fep_on_off.py --legs solvent -- TYK2 溶剂那条腿，真实 GPU / the TYK2 solvent leg, real GPU",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/in_env.sh", "python", "demo3_fep_on_off.py", "--legs", "solvent"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": [
+          "--cd", "${workspaceFolder}", "--",
+          "bash", "in_env.sh", "python", "demo3_fep_on_off.py", "--legs", "solvent"
+        ]
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "cuPotential: demo3, toy edge (--edge benzene_toluene)",
+      "detail": "python demo3_fep_on_off.py --edge benzene_toluene --out results/toy_edge -- 玩具边：苯 -> 甲苯，真实 GPU / the toy edge, real GPU",
+      "type": "process",
+      "command": "bash",
+      "args": [
+        "${workspaceFolder}/in_env.sh", "python", "demo3_fep_on_off.py",
+        "--edge", "benzene_toluene", "--out", "results/toy_edge"
+      ],
+      "windows": {
+        "command": "wsl.exe",
+        "args": [
+          "--cd", "${workspaceFolder}", "--",
+          "bash", "in_env.sh", "python", "demo3_fep_on_off.py",
+          "--edge", "benzene_toluene", "--out", "results/toy_edge"
+        ]
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      // 默认的 build 任务：Ctrl+Shift+B 直接运行它。体检没过时它停在体检那一步，不运行 demo；
+      // 退出码和状态表的含义见 run_all.sh 开头。
+      // The default build task: Ctrl+Shift+B runs it. When the check fails it stops there and runs
+      // no demo; exit status and status table are explained at the top of run_all.sh.
+      "label": "cuPotential: run all",
+      "detail": "bash run_all.sh -- 体检 + 三个 demo + 状态表，真实 GPU / check + three demos + status table, real GPU",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/in_env.sh", "bash", "run_all.sh"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": ["--cd", "${workspaceFolder}", "--", "bash", "in_env.sh", "bash", "run_all.sh"]
+      },
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      // 重画图只读 results/ 里已有的 JSON，不重新测量，也不用 GPU。plot_on_off.py 的参数可以是一个
+      // JSON 文件（只画那一张图），也可以是一个结果目录（画里面每一个它认得的 JSON）。这里四个
+      // 任务：demo2 的图一个，demo3 每条腿的图各一个（demo3_fep_complex.json、
+      // demo3_fep_solvent.json），"redraw figures" 画 results/ 里的全部（其余的图都归它，和
+      // run_all.sh 最后重画图用的是同一条命令）。
+      // Redrawing only reads the JSON already in results/: nothing is measured again and no GPU is
+      // used. plot_on_off.py takes either one JSON file (it draws that one figure) or a results
+      // folder (it draws every JSON it recognises in it). Hence four tasks: one for the figure of
+      // demo2, one for the figure of each leg of demo3 (demo3_fep_complex.json,
+      // demo3_fep_solvent.json), and "redraw figures" for everything in results/ (every other
+      // figure is covered by it; it is the command run_all.sh redraws with at its end).
+      "label": "cuPotential: redraw MD figure (demo2)",
+      "detail": "python plot_on_off.py results/demo2_md_on_off.json",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/in_env.sh", "python", "plot_on_off.py", "results/demo2_md_on_off.json"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": [
+          "--cd", "${workspaceFolder}", "--",
+          "bash", "in_env.sh", "python", "plot_on_off.py", "results/demo2_md_on_off.json"
+        ]
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "cuPotential: redraw FEP figure (demo3, complex leg)",
+      "detail": "python plot_on_off.py results/demo3_fep_complex.json",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/in_env.sh", "python", "plot_on_off.py", "results/demo3_fep_complex.json"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": [
+          "--cd", "${workspaceFolder}", "--",
+          "bash", "in_env.sh", "python", "plot_on_off.py", "results/demo3_fep_complex.json"
+        ]
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "cuPotential: redraw FEP figure (demo3, solvent leg)",
+      "detail": "python plot_on_off.py results/demo3_fep_solvent.json",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/in_env.sh", "python", "plot_on_off.py", "results/demo3_fep_solvent.json"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": [
+          "--cd", "${workspaceFolder}", "--",
+          "bash", "in_env.sh", "python", "plot_on_off.py", "results/demo3_fep_solvent.json"
+        ]
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "cuPotential: redraw figures",
+      "detail": "python plot_on_off.py results -- 从 results/ 的 JSON 重画全部的图 / redraw every figure from the JSON in results/",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/in_env.sh", "python", "plot_on_off.py", "results"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": ["--cd", "${workspaceFolder}", "--", "bash", "in_env.sh", "python", "plot_on_off.py", "results"]
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      // 默认的 test 任务。tests/ 里的测试都是纯 CPU 的：用到 OpenMM 的地方只用 Reference / CPU
+      // 平台；输入是测试里现造的，或者是 data/ 里随项目提供的文件；不创建 CUDA Context，不需要
+      // GPU，也不需要插件。它不碰 GPU，但会占用 CPU：测量进行的时候不要运行它（demo2 会把 CPU 被
+      // 抢占时做的测量标记为 cpu_contention）。
+      // The default test task. Every test in tests/ is CPU only: where OpenMM is used it is its
+      // Reference / CPU platforms; an input is built inside the test or is a file that ships with
+      // the project in data/; no CUDA Context, no GPU and no plugin. It leaves the GPU alone but
+      // does load the CPU: do not run it next to a measurement (demo2 flags a measurement taken
+      // under CPU contention as cpu_contention).
+      "label": "cuPotential: run tests",
+      "detail": "python -m pytest tests -q -- 纯 CPU / CPU only",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/in_env.sh", "python", "-m", "pytest", "tests", "-q"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": ["--cd", "${workspaceFolder}", "--", "bash", "in_env.sh", "python", "-m", "pytest", "tests", "-q"]
+      },
+      "group": { "kind": "test", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    },
+    {
+      // 构建交互式演示页面（ON/OFF 对比的仪表盘），并告诉你它在哪里。build.sh 收集 results/ 里的
+      // 结果，把页面打包成一个文件，结束时打印一行 "done: <bundle.html 的完整路径>"。文件在：
+      //     viz/on_off_dashboard/bundle.html      （Windows 上就是本目录下的同一个相对路径）
+      // 在资源管理器或 Cursor 的文件列表里双击它即可打开，不需要服务器，也不需要网络。任务本身
+      // 不替你打开浏览器。
+      // 不用 GPU，也不需要 conda 环境（所以不经过 in_env.sh）：只要 Node.js 18 或更新，以及任意一个
+      // python 3.8 或更新。要知道的两件事（都写在 build.sh 里）：
+      //   * results/ 里一个结果文件都没有时，页面用合成的样例数据构建，并一直挂着"样例数据"的横幅。
+      //   * node_modules 是按平台安装的。上一次如果是在 Windows 一侧（Git Bash）构建的，这里在 WSL
+      //     里的第一次构建会把依赖重装一遍，需要能访问 npm 仓库。
+      // Builds the interactive demo page (the ON/OFF dashboard) and tells where it is. build.sh
+      // collects the results in results/, bundles the page into one file and ends by printing a
+      // line "done: <full path of bundle.html>". The file is:
+      //     viz/on_off_dashboard/bundle.html      (the same relative path under this folder on
+      //                                           Windows)
+      // Open it by double-click in the file explorer or in Cursor's file list; no server and no
+      // network are needed. The task itself does not open a browser.
+      // No GPU is used and the conda environment is not needed (hence not through in_env.sh):
+      // Node.js 18 or newer and any python 3.8 or newer suffice. Two things to know (both are
+      // stated in build.sh):
+      //   * Without a single result file in results/ the page is built from the synthetic sample
+      //     and carries a "sample data" banner throughout.
+      //   * node_modules is installed per platform. If the last build was made on the Windows side
+      //     (Git Bash), the first build here inside WSL reinstalls the dependencies, which needs
+      //     access to the npm registry.
+      "label": "cuPotential: open the demo page",
+      "detail": "bash viz/on_off_dashboard/build.sh -- 构建 viz/on_off_dashboard/bundle.html，双击打开 / builds viz/on_off_dashboard/bundle.html: open it by double-click",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/viz/on_off_dashboard/build.sh"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": ["--cd", "${workspaceFolder}", "--", "bash", "viz/on_off_dashboard/build.sh"]
+      },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": []
+    }
+  ]
+}

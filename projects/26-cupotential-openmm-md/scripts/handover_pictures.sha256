@@ -1,0 +1,19 @@
+# handover_pictures.sha256 -- 批准随项目外传的图片 / the pictures approved to leave with the project
+#
+# [中] scripts/make_handover.sh 读这个文件：清单里的每一张图片或视频（png、jpg、svg、pdf、mp4 ...）
+#      都必须在这里有一行，并且内容和登记时的校验值相同，否则拒绝打包。现在登记着主 README 用的两张图。
+#      登记一张图之前要做的事见 scripts/README.md 的"图片"一节：图必须来自合成样例的页面，并且图里
+#      看得见的每一个数都和 results/ 里的实测值对过，既不相等、也不接近。
+#      一行的写法就是 sha256sum 的输出；在项目根目录执行：
+#          sha256sum docs/img/<名字>.png >> scripts/handover_pictures.sha256
+# [EN] scripts/make_handover.sh reads this file: every picture or video in the list (png, jpg, svg,
+#      pdf, mp4 ...) needs a line here and has to match the checksum it was registered with, or
+#      nothing is packed. At present the two pictures of the main README are registered.
+#      What has to be done before a picture is registered is in the section "Pictures" of
+#      scripts/README.md: it has to show the page of the synthetic sample, and every number visible
+#      in it has to be compared with the measured values in results/ and be neither equal nor close
+#      to one.
+#      A line is what sha256sum prints; run in the project root:
+#          sha256sum docs/img/<name>.png >> scripts/handover_pictures.sha256
+5a449c8443eef8fbf7abee22e4077930cca6d092d2bdadcdf50b68a6b65d33eb  docs/img/workbench_sample_fep_edge.png
+62d7237762f03eb42c6ad1d6dc86ebd06bc7438dede18329469d5a644e9cb427  docs/img/workbench_sample_system.png

@@ -1,0 +1,301 @@
+{
+  // ============================================================================================
+  // .vscode/launch.json -- F5 / "Run and Debug" 的运行配置 / run configurations for F5 / "Run and Debug"
+  // ============================================================================================
+  // [中文]
+  // 这个文件只在方式 (a) 下能用：Cursor 连到 WSL（Remote-WSL）后打开本目录，由 Python 扩展（debugpy）
+  // 用 conda 环境 cupotential 的解释器运行脚本。
+  // 方式 (b)（Cursor 直接打开 Windows 上的目录）下这里的解释器路径不存在，请改用 tasks.json 里的任务
+  // （Terminal > Run Task... > "cuPotential: ..."），它们经由 wsl.exe 在 WSL 里运行。两种方式的说明见
+  // settings.json 开头。
+  //
+  // 配置分两组（"presentation" 里的 group 和 order 决定它们在下拉列表里的分组和顺序）：
+  //   1_gpu    check_env.py 和三个 demo。它们在真实 GPU 上用真实的 cuPotential 插件运行。前四个
+  //            配置的命令行不带任何选项，也就是各脚本的默认设置：demo1 是水里的 TYK2，demo2 的体系
+  //            列表里有 JACS / FEP+ 基准集的八个蛋白，demo3 是 TYK2 上 ejm_31 -> ejm_42 这条边的
+  //            相对结合自由能（复合物和溶剂两条腿）。后三个是 demo3 带一个选项的入口：只跑复合物
+  //            那条腿、只跑溶剂那条腿、跑玩具边（苯 -> 甲苯）。
+  //            默认值不一定等于某一次测量用的设置：一次运行实际用了哪些选项，以结果 JSON 里记录的
+  //            为准（environment.command 是当时的命令行，settings.reproduce 是可以原样重跑的完整
+  //            命令）。
+  //   2_tools  不用 GPU 的工具：从 results/ 里已有的 JSON 重画图、运行纯 CPU 的测试、运行当前文件。
+  // 结果文件都在 results/ 里（文件里各个键的含义见写它的 demo 的文件开头）：
+  //   demo1   demo1_simple_md.json，以及给演示页面用的 demo1_frames.json
+  //   demo2   demo2_md_on_off.json
+  //   demo3   每条腿一个：demo3_fep_complex.json、demo3_fep_solvent.json；两条腿都完成时再加
+  //           结合自由能的汇总 demo3_fep_binding.json。以前的 demo3_fep_on_off.json 已经不再写了。
+  // 这里没有 --simulate 或 --quick 的入口。原来有三个这样的"冒烟"配置，是有意去掉的：本项目只要
+  // 真实 GPU 上的运行。需要时仍然可以在命令行给 demo 加这两个选项。
+  //
+  // 每个配置里的键：
+  //   "python"   写明解释器，不依赖"当前选中的解释器"：选错了解释器也不会用错环境。本机的环境在
+  //              ~/miniconda3/envs/cupotential；环境在别处时要改这里的每一处。
+  //   "cwd"      工作目录固定为本目录，脚本里的相对路径（results/...）才对。
+  //   "console"  用集成终端，这样看得到逐行刷新的进度。
+  //   "env"      PYTHONUNBUFFERED=1：输出立即显示；进程被 abort() 时也不会丢掉缓冲区里的内容。
+  // 不需要先激活环境：demo 和 check_env.py 都导入 cupo_common，它在导入时自己把环境的 bin 目录加进
+  // PATH 并设置 AMBERHOME（AmberTools 需要它们）。
+  //
+  // 要测量性能时请用 "Run Without Debugging"（Ctrl+F5）或 tasks.json 里的任务，让调试器不参与计时。
+  // （F5 带调试器运行会不会改变 ns/day，在本机上没有量过。）
+  //
+  // [English]
+  // This file works in mode (a) only: Cursor attached to WSL (Remote-WSL) with this folder open,
+  // where the Python extension (debugpy) runs the scripts with the interpreter of the conda
+  // environment cupotential.
+  // In mode (b) (Cursor opened on the Windows folder) the interpreter path used here does not
+  // exist; use the tasks of tasks.json instead (Terminal > Run Task... > "cuPotential: ..."),
+  // which run inside WSL through wsl.exe. Both modes are described at the top of settings.json.
+  //
+  // The configurations form two groups (group and order under "presentation" decide how they are
+  // grouped and ordered in the drop-down list):
+  //   1_gpu    check_env.py and the three demos. They run on the real GPU with the real cuPotential
+  //            plugin. The first four configurations have no command-line option, i.e. they use
+  //            the defaults of each script: demo1 is TYK2 in water, the system list of demo2 holds
+  //            the eight proteins of the JACS / FEP+ benchmark set, and demo3 is the relative
+  //            binding free energy of the edge ejm_31 -> ejm_42 of TYK2 (the complex and the
+  //            solvent leg). The last three are entries of demo3 with one option each: the complex
+  //            leg alone, the solvent leg alone, the toy edge (benzene -> toluene).
+  //            The defaults need not be the settings of a particular measurement: which options
+  //            a run really used is what its result JSON records (environment.command is the
+  //            command line as it was typed, settings.reproduce the complete command that repeats
+  //            the run as it is).
+  //   2_tools  tools that need no GPU: redrawing figures from the JSON already in results/, the
+  //            CPU-only tests, running the current file.
+  // The result files are all in results/ (what the keys of a file mean is in the header of the
+  // demo that writes it):
+  //   demo1   demo1_simple_md.json, and demo1_frames.json for the demo page
+  //   demo2   demo2_md_on_off.json
+  //   demo3   one per leg, demo3_fep_complex.json and demo3_fep_solvent.json; with both legs
+  //           finished also the binding summary demo3_fep_binding.json. The former
+  //           demo3_fep_on_off.json is no longer written.
+  // There is no --simulate or --quick entry here. Three such smoke configurations used to exist
+  // and were removed on purpose: this project wants runs on the real GPU only. Both options can
+  // still be given to a demo on the command line when needed.
+  //
+  // The keys of every configuration:
+  //   "python"   names the interpreter instead of depending on the currently selected one, so a
+  //              wrong selection cannot run the wrong environment. On this machine the environment
+  //              is ~/miniconda3/envs/cupotential; where it lives elsewhere, every occurrence
+  //              here has to be changed.
+  //   "cwd"      the working directory is fixed to this folder, which makes the relative paths in
+  //              the scripts (results/...) right.
+  //   "console"  the integrated terminal, where progress shows up line by line.
+  //   "env"      PYTHONUNBUFFERED=1: output appears at once, and an abort()ed process does not
+  //              lose what is in the buffer.
+  // No activation is needed: the demos and check_env.py import cupo_common, which at import puts
+  // the environment's bin directory on PATH and sets AMBERHOME itself (AmberTools needs both).
+  //
+  // For a performance measurement use "Run Without Debugging" (Ctrl+F5) or the tasks of
+  // tasks.json, which keep the debugger out of the timings. (Whether running under the debugger
+  // with F5 changes ns/day was not measured on this machine.)
+  // ============================================================================================
+  "version": "0.2.0",
+  "configurations": [
+    // ---- 真实 GPU / the real GPU ----
+    // 顺序就是 run_all.sh 的顺序：先体检，再 demo1、demo2、demo3。体检通过之后再运行 demo。
+    // The order is that of run_all.sh: the check first, then demo1, demo2, demo3. Run a demo only
+    // after the check has passed.
+    {
+      "name": "cuPotential: check_env.py (environment check)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/check_env.py",
+      "python": "${env:HOME}/miniconda3/envs/cupotential/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONUNBUFFERED": "1" },
+      "presentation": { "group": "1_gpu", "order": 1 }
+    },
+    {
+      "name": "cuPotential: demo1_simple_md.py (MD, ON vs OFF, real GPU)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/demo1_simple_md.py",
+      "python": "${env:HOME}/miniconda3/envs/cupotential/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONUNBUFFERED": "1" },
+      "presentation": { "group": "1_gpu", "order": 2 }
+    },
+    {
+      "name": "cuPotential: demo2_md_on_off.py (MD ON/OFF benchmark, real GPU)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/demo2_md_on_off.py",
+      "python": "${env:HOME}/miniconda3/envs/cupotential/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONUNBUFFERED": "1" },
+      "presentation": { "group": "1_gpu", "order": 3 }
+    },
+    {
+      "name": "cuPotential: demo3_fep_on_off.py (OpenFE FEP ON/OFF, real GPU)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/demo3_fep_on_off.py",
+      "python": "${env:HOME}/miniconda3/envs/cupotential/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONUNBUFFERED": "1" },
+      "presentation": { "group": "1_gpu", "order": 4 }
+    },
+    // demo3 带选项的三个入口，都在真实 GPU 上运行。
+    //   --legs complex / --legs solvent   默认的边（TYK2，ejm_31 -> ejm_42）只跑一条腿，写那条腿的
+    //                                     结果文件（results/demo3_fep_complex.json 或
+    //                                     results/demo3_fep_solvent.json）。用处：调试或重跑其中
+    //                                     一条腿时，不必把另一条也跑一遍。结合自由能是复合物减
+    //                                     溶剂，要两条腿都有：要这个数就用上面不带选项的配置。
+    //   --edge benzene_toluene            以前的玩具边：水里的苯 -> 甲苯，三千多个原子，只有溶剂
+    //                                     一条腿，没有蛋白，所以也没有结合自由能。它不是药物研发
+    //                                     的体系，用处是在一个小体系上把整条流程走一遍。
+    //                                     这个入口另加了 --out results/toy_edge：结果文件是按"腿"
+    //                                     命名的，玩具边的溶剂腿也叫 demo3_fep_solvent.json，直接
+    //                                     写进 results/ 就会盖掉 TYK2 溶剂那条腿的结果，演示页面
+    //                                     读到的就是两个体系混在一起的数据。放进 results/ 下面的
+    //                                     子目录就没有这个问题：状态表、重画图和演示页面都只读
+    //                                     results/ 这一层；它也仍然在 .gitignore 管的 results/
+    //                                     里面，测量结果不会进 git。
+    // Three entries of demo3 with options, all on the real GPU.
+    //   --legs complex / --legs solvent   one leg alone of the default edge (TYK2, ejm_31 ->
+    //                                     ejm_42), writing the result file of that leg
+    //                                     (results/demo3_fep_complex.json or
+    //                                     results/demo3_fep_solvent.json). The point: debugging or
+    //                                     repeating one leg should not mean running the other as
+    //                                     well. The binding free energy is complex minus solvent
+    //                                     and needs both legs: for that number use the
+    //                                     configuration without options above.
+    //   --edge benzene_toluene            the former toy edge: benzene -> toluene in water, under
+    //                                     four thousand atoms, a solvent leg only and no protein,
+    //                                     hence no binding free energy either. It is not a
+    //                                     drug-discovery system; its use is to take the whole
+    //                                     procedure through once on a small system.
+    //                                     This entry also passes --out results/toy_edge: result
+    //                                     files are named after the leg, so the solvent leg of
+    //                                     the toy edge is called demo3_fep_solvent.json as well,
+    //                                     and written straight into results/ it would replace the
+    //                                     result of the TYK2 solvent leg and leave the demo page
+    //                                     reading a mixture of two systems. A subdirectory of
+    //                                     results/ avoids that: the status table, the redraw and
+    //                                     the demo page read the top level of results/ only; and
+    //                                     it is still inside results/, which .gitignore covers, so
+    //                                     the measurement cannot end up in git.
+    {
+      "name": "cuPotential: demo3_fep_on_off.py --legs complex (TYK2 complex leg only, real GPU)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/demo3_fep_on_off.py",
+      "args": ["--legs", "complex"],
+      "python": "${env:HOME}/miniconda3/envs/cupotential/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONUNBUFFERED": "1" },
+      "presentation": { "group": "1_gpu", "order": 5 }
+    },
+    {
+      "name": "cuPotential: demo3_fep_on_off.py --legs solvent (TYK2 solvent leg only, real GPU)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/demo3_fep_on_off.py",
+      "args": ["--legs", "solvent"],
+      "python": "${env:HOME}/miniconda3/envs/cupotential/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONUNBUFFERED": "1" },
+      "presentation": { "group": "1_gpu", "order": 6 }
+    },
+    {
+      "name": "cuPotential: demo3_fep_on_off.py --edge benzene_toluene (toy edge, real GPU)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/demo3_fep_on_off.py",
+      "args": ["--edge", "benzene_toluene", "--out", "results/toy_edge"],
+      "python": "${env:HOME}/miniconda3/envs/cupotential/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONUNBUFFERED": "1" },
+      "presentation": { "group": "1_gpu", "order": 7 }
+    },
+
+    // ---- 不用 GPU 的工具 / tools that need no GPU ----
+    // 重画图只读 results/ 里已有的 JSON，不重新测量。给 plot_on_off.py 一个 JSON 文件，它只画那一张
+    // 图，所以 demo2 的图和 demo3 每条腿的图各有一个配置。其余的图没有单独的配置：不带参数运行
+    // plot_on_off.py，或者用任务 "cuPotential: redraw figures"，会重画 results/ 里每一个它认得的
+    // JSON 对应的图（见该文件开头的说明）。
+    // Redrawing only reads the JSON already in results/; nothing is measured again. Given one JSON
+    // file, plot_on_off.py draws that one figure, so the figure of demo2 and the figure of each leg
+    // of demo3 have a configuration each. The other figures have none of their own:
+    // plot_on_off.py without an argument, or the task "cuPotential: redraw figures", redraws the
+    // figure of every JSON in results/ that it recognises (see the header of that file).
+    {
+      "name": "cuPotential: plot_on_off.py (redraw the MD figure from results/)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/plot_on_off.py",
+      "args": ["results/demo2_md_on_off.json"],
+      "python": "${env:HOME}/miniconda3/envs/cupotential/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONUNBUFFERED": "1" },
+      "presentation": { "group": "2_tools", "order": 1 }
+    },
+    {
+      "name": "cuPotential: plot_on_off.py (redraw the FEP figure of the complex leg from results/)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/plot_on_off.py",
+      "args": ["results/demo3_fep_complex.json"],
+      "python": "${env:HOME}/miniconda3/envs/cupotential/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONUNBUFFERED": "1" },
+      "presentation": { "group": "2_tools", "order": 2 }
+    },
+    {
+      "name": "cuPotential: plot_on_off.py (redraw the FEP figure of the solvent leg from results/)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/plot_on_off.py",
+      "args": ["results/demo3_fep_solvent.json"],
+      "python": "${env:HOME}/miniconda3/envs/cupotential/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONUNBUFFERED": "1" },
+      "presentation": { "group": "2_tools", "order": 3 }
+    },
+    {
+      // 纯 CPU 的测试（用到 OpenMM 的地方只用 Reference / CPU 平台；输入是测试里现造的，或者是
+      // data/ 里随项目提供的文件；不创建 CUDA Context），和任务 "cuPotential: run tests" 是同一条
+      // 命令：python -m pytest tests -q。在这里运行的好处是可以在测试里下断点。
+      // The CPU-only tests (where OpenMM is used it is its Reference / CPU platforms; an input is
+      // built inside the test or is a file that ships with the project in data/; no CUDA Context),
+      // the same command as the task "cuPotential: run tests": python -m pytest tests -q. Run from
+      // here, breakpoints inside the tests work.
+      "name": "cuPotential: pytest tests (CPU only)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["tests", "-q"],
+      "python": "${env:HOME}/miniconda3/envs/cupotential/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONUNBUFFERED": "1" },
+      "presentation": { "group": "2_tools", "order": 4 }
+    },
+    {
+      // 用同一个环境运行编辑器里当前打开的文件，不带参数。用不用 GPU 取决于那个文件：demo 和
+      // check_env.py 会用。
+      // Runs the file that is open in the editor with the same environment and without arguments.
+      // Whether the GPU is used depends on that file: the demos and check_env.py do use it.
+      "name": "Python: current file",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "python": "${env:HOME}/miniconda3/envs/cupotential/bin/python",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONUNBUFFERED": "1" },
+      "presentation": { "group": "2_tools", "order": 5 }
+    }
+  ]
+}
