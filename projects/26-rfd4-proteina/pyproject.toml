@@ -1,0 +1,135 @@
+# pyproject.toml —— RFD4-Proteina 复现 / reproduction
+# =============================================================================
+# 单一事实来源：依赖 + lint + 类型检查 + 测试配置。
+# Single source of truth for dependencies, lint, typing and test config.
+#
+# ⚠️ 本项目**不接入** digital_bio 的 examples 测试工装
+#    （run_all_examples.py / scripts/run_all_tests.py）。
+#    它是一个自包含的复现仓库，有自己的 tests/ 和自己的 pytest 配置。
+# ⚠️ This project is deliberately NOT registered in the digital_bio examples
+#    harness. It is a self-contained reproduction with its own test suite.
+# =============================================================================
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rfd4lab"
+version = "0.1.0"
+description = "A reproduction of RFD4-Proteina: the 16 GB laptop toolbox plus a runnable reference model"
+readme = "README.md"
+# 3.11 = WSL bio_env（带 CUDA 的 torch）；3.13 = Windows conda base（CPU torch）
+# 3.11 is the WSL CUDA env; 3.13 is the Windows CPU env. Both must work.
+requires-python = ">=3.11"
+license = { text = "MIT" }
+keywords = ["protein-design", "flow-matching", "diffusion", "rfdiffusion", "nvidia", "cuda"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+# 工具箱层（doctor / spec / 命令构造 / 数据集脚手架）只要标准库。
+# 模型层要 torch + numpy。可视化构建只要标准库。
+# The toolbox layer is stdlib-only; the model layer needs torch + numpy.
+dependencies = []
+
+[project.optional-dependencies]
+model = ["torch>=2.4", "numpy>=1.26"]
+# mypy 必须在这里：`scripts/check.py` 的第二道闸门跑 `python -m mypy`，
+# `.pre-commit-config.yaml` 的 mypy 钩子又是 `language: system`（用调用者的解释器）。
+# 少了它，照 README 装完 `.[dev]` 的人跑质量闸门仍然必然失败。
+# mypy belongs here: check.py's second gate runs `python -m mypy`, and the pre-commit
+# hook is `language: system`. Without it the documented gate cannot pass from a clean env.
+dev = ["pytest>=8.0", "ruff>=0.6", "pyyaml>=6.0", "mypy>=1.11"]
+# parquet 索引是可选的：只有 `rfd4lab data` 子命令需要它
+# The parquet index is optional: only the `data` subcommand needs it.
+data = ["pandas>=2.0", "pyarrow>=15.0"]
+
+[project.scripts]
+rfd4lab = "rfd4lab.cli:main"
+
+[project.urls]
+Upstream = "https://github.com/RosettaCommons/RFD4-Proteina"
+Weights = "https://huggingface.co/nvidia/RFD4-Proteina"
+Docs = "https://rfd4-proteina.org/"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rfd4lab"]
+
+# ── Ruff ─────────────────────────────────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "C4", "SIM", "PTH", "RUF"]
+ignore = [
+    "E501",    # 行长由 formatter 管；双语注释偶尔会超一点 / formatter handles width
+    "RUF001",  # 全角标点在双语注释里是正常的 / full-width punctuation is intended
+    "RUF002",
+    "RUF003",
+    # UP009：Python 3 默认就是 UTF-8，编码声明确实"多余"。但本仓库复现的三个上游脚本
+    # 每一个都带着 `# -*- coding: utf-8 -*-`，而本仓库每个文件都是中英双语的。
+    # 保留它是为了和被复现的对象逐行对得上，也是给在老编辑器里打开文件的人一个明确信号。
+    # 这是一个**有意**的取舍，不是忘了清理。
+    # UP009: Python 3 is UTF-8 by default, so the cookie is indeed redundant. All three
+    # upstream scripts this repo reproduces carry it, and every file here is bilingual.
+    # Keeping it preserves line-for-line correspondence with the thing being reproduced.
+    "UP009",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+
+# ── pytest ───────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --tb=short --strict-markers"
+markers = [
+    "slow: 慢测试 / slow tests (deselect with -m 'not slow')",
+    "gpu: 需要真实 CUDA 设备 / requires a real CUDA device",
+    "linux: 需要 Linux/WSL / requires Linux or WSL",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::UserWarning:torch",
+]
+
+# ── mypy ─────────────────────────────────────────────────────────────────────
+# ⚠️ 故意**不开** ignore_missing_imports ⚠️
+# numpy 自带类型存根。一旦全局忽略缺失导入，numpy 会整个塌成 Any，于是
+# `Array = npt.NDArray[np.float64]` 不再是类型别名而是一个 Any 变量 ——
+# mypy 随即在每一处用到它的地方报 "not valid as a type"。实测：开了之后 102 个错，
+# 关掉之后 8 个真错。全局忽略不是"宽松"，是把类型信息本身删掉。
+# ⚠️ ignore_missing_imports is deliberately OFF ⚠️ numpy ships stubs; a global ignore
+# collapses it to Any, so the NDArray alias stops being a type alias and every use of it
+# errors. Measured: 102 errors with it on, 8 real ones with it off. A global ignore is not
+# leniency — it deletes the type information.
+[tool.mypy]
+python_version = "3.11"
+files = ["src/rfd4lab"]
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+# 可选依赖各自在导入处用 `# type: ignore[...]` 精确标注，不在这里开天窗。
+# Optional dependencies are silenced precisely at their import site, not globally here.
+
+# ``ctypes.windll`` 只在 Windows 上存在。mypy 按**当前平台**判断：在 Windows 上它认得
+# windll，于是那条 `# type: ignore[attr-defined]` 成了"多余"；在 Linux/WSL 上不加这条
+# 就直接报错。同一份代码必须在两个平台都检查干净，所以这里只对这一个模块关掉
+# "多余的 ignore" 警告 —— 而不是把它全局关掉，那会让真正过期的 ignore 也藏起来。
+# ``ctypes.windll`` exists only on Windows and mypy judges by the CURRENT platform: the
+# ignore is redundant on Windows and required on Linux/WSL. The same source must check
+# clean on both, so the warning is disabled for this ONE module rather than globally,
+# which would also hide genuinely stale ignores everywhere else.
+[[tool.mypy.overrides]]
+module = "rfd4lab.console"
+warn_unused_ignores = false

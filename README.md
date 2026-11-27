@@ -1,7 +1,7 @@
 # NVIDIA Digital Biology Research
 
 Reproducing, benchmarking, and extending deep learning models from NVIDIA's
-Digital Biology Research team.  This repository covers 10 projects spanning
+Digital Biology Research team.  This repository covers 11 projects spanning
 computational chemistry, structural biology, and genomics -- each with a
 runnable example script, sample data, and an isolated conda environment.
 
@@ -43,6 +43,7 @@ autoresearch loop drive development.
 | **la-proteina** | All-atom protein structure generation | Partially Latent Flow Matching | Unconditional generation, motif scaffolding |
 | **RNAPro** | RNA 3D structure prediction | Protenix + RibonanzaNet2 | RNA folding, template-based modeling |
 | **CodonFM** | Codon-resolution language models | Transformer (80M-1B params) | Variant effect prediction, codon optimization |
+| **RFD4-Proteina** | De novo protein design reproduced on one 16 GB laptop GPU | Dual-modality flow matching (denoiser + autoencoder) | De novo backbone design, denoising-trajectory visualization |
 
 ## Architecture
 
@@ -68,10 +69,8 @@ digital_bio/
 │   ├── codonfm/
 │   ├── colabdesign/
 │   └── ...                      # 12 subdirectories
-├── projects/                    # Cloned upstream repositories
-│   ├── 01-nvMolKit/
-│   ├── 02-genmol/
-│   └── ...                      # 10 total
+├── projects/                    # Self-contained reproduction projects
+│   └── 26-rfd4-proteina/        # Own src/, tests/, benchmarks/, viz/ and pyproject
 └── scripts/                     # Build and test helpers
     └── build/
 ```

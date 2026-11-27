@@ -1,0 +1,61 @@
+{
+  "what": "parameter counts read from the safetensors headers of the official weights",
+  "method": "two ranged GETs per file; tensor data is never downloaded",
+  "artifacts": {
+    "official_checkpoint": {
+      "repo": "nvidia/RFD4-Proteina",
+      "revision_requested": "a06e2509c7033b010fc43614e9fd840303588502",
+      "revision_sha": "a06e2509c7033b010fc43614e9fd840303588502",
+      "files": {
+        "whole_model": {
+          "path": "model.safetensors",
+          "params": 435622465,
+          "tensors": 1257
+        }
+      },
+      "components": {
+        "transformer": {
+          "prefix": "nn.",
+          "params": 178448304,
+          "tensors": 558
+        },
+        "autoencoder": {
+          "prefix": "autoencoder.",
+          "params": 257174161,
+          "tensors": 699
+        }
+      },
+      "total_params": 435622465,
+      "header_bytes_read": 170736
+    },
+    "diffusers_port": {
+      "repo": "nvidia/RFD4-Proteina-Diffusers",
+      "revision_requested": "main",
+      "revision_sha": "92fc3ae50e336b2ec59c713c19cfd43e5d3e923b",
+      "files": {
+        "transformer": {
+          "path": "transformer/diffusion_pytorch_model.safetensors",
+          "params": 178448304,
+          "tensors": 614
+        },
+        "autoencoder": {
+          "path": "vae/diffusion_pytorch_model.safetensors",
+          "params": 257152552,
+          "tensors": 794
+        }
+      },
+      "components": {
+        "transformer": {
+          "params": 178448304,
+          "tensors": 614
+        },
+        "autoencoder": {
+          "params": 257152552,
+          "tensors": 794
+        }
+      },
+      "total_params": 435600856,
+      "header_bytes_read": 172384
+    }
+  }
+}

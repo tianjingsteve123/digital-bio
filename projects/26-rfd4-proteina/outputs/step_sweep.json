@@ -1,0 +1,76 @@
+{
+  "schema": "rfd4lab.step_sweep/1",
+  "preset": "laptop",
+  "n_tokens": 96,
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "checkpoint_loss_last": 0.5010483965277672,
+  "rows": [
+    {
+      "steps": 60,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "n_tokens": 96,
+      "mean_ca_ca_nm": 0.3634,
+      "mean_rg_ratio": 0.964,
+      "mean_clashes": 21.8
+    },
+    {
+      "steps": 120,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "n_tokens": 96,
+      "mean_ca_ca_nm": 0.3781,
+      "mean_rg_ratio": 0.966,
+      "mean_clashes": 23.8
+    },
+    {
+      "steps": 240,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "n_tokens": 96,
+      "mean_ca_ca_nm": 0.383,
+      "mean_rg_ratio": 0.961,
+      "mean_clashes": 23.0
+    },
+    {
+      "steps": 400,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "n_tokens": 96,
+      "mean_ca_ca_nm": 0.3846,
+      "mean_rg_ratio": 0.959,
+      "mean_clashes": 22.2
+    }
+  ]
+}

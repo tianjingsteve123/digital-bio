@@ -1,0 +1,94 @@
+# 运行产物 / run artifacts —— 权重体积大且可重新生成
+# Large and fully regenerable: `wsl.exe -- bash scripts/wsl_gpu.sh run_demo.py`
+#
+# ★ 被文档引为出处的产物是证据，入库；但证据只需要够核对，不需要全量 ★
+# 一刀切的 `outputs/` 曾同时干了两件事：正确地挡掉 159 MB 权重（transformer.pt 96 MB
+# + autoencoder.pt 63 MB），和顺带挡掉全部证据 —— README / results.md /
+# demo_summary.md 把 history.json、step_sweep.json、designs/、official_435m/ 逐一写成
+# 「来源」，而克隆仓库的人一个都拿不到。现在它们都在库里，共 273 KB。
+# ★ Artifacts the docs cite as sources are evidence and belong in the repo ★
+# The blanket `outputs/` rule excluded 159 MB of weights (right) and all the evidence
+# (wrong). Those four are now tracked, 273 KB in total.
+#
+# ⚠️ run.json（1.38 MB）是唯一一个**故意不入库**的被引产物 ⚠️
+# 它一个人就占这批产物的 83%，而且每跑一次 demo 就整份重写一遍。它比页面多出来的
+# 那部分是全精度的逐帧轨迹；而文档真正引用它的那几个字段 —— /run/command、/run/args、
+# /run/vram_gb、/meta/train/logged_points —— 已经原样嵌在入库的
+# viz/denovo_design/index.html 的 <script id="rfd4-data"> 里，JSON 指针完全相同。
+# 所以那些数字照样可核对。代价只有两条，都写进文档了：拿不到全精度轨迹，以及克隆后
+# 不能直接 `python scripts/build_viz.py` 重建页面（得先自己跑一次 demo 生成 run.json）。
+# ⚠️ run.json (1.38 MB) is the one cited artifact deliberately left out ⚠️
+# It alone is 83% of the bulk and is rewritten whole on every run. What it adds over the
+# page is the full-precision per-frame trajectory. Every field the docs actually cite is
+# embedded verbatim in the tracked page under <script id="rfd4-data">, at the same JSON
+# pointers, so those numbers stay checkable. The cost, stated in the docs: no
+# full-precision trajectory, and a fresh clone cannot run `scripts/build_viz.py` until it
+# has run the demo once to produce run.json.
+outputs/*
+!outputs/step_sweep.json
+!outputs/designs/
+!outputs/official_435m/
+# checkpoint/ 只放行 history.json；两个 .pt 共 159 MB 仍然挡在外面。
+# Only history.json from checkpoint/; the two .pt files (159 MB) stay out.
+!outputs/checkpoint/
+outputs/checkpoint/*
+!outputs/checkpoint/history.json
+_run.log
+_bench.log
+_trainlog.txt
+
+# ★ viz/denovo_design/index.html 是**交付物**，故意入库 ★
+# 它是 DEMO.md 指向的那一页，0.54 MB，自包含。克隆下来不跑任何东西也能双击看到结果。
+# 模板 + 构建脚本也在库里，但它们**不够**重建这一页 —— 还差 run.json（见上），而
+# run.json 要跑一次 demo 才有。所以这一页入库不是省一步，是克隆者唯一拿得到的那份结果。
+# ★ The built page IS a deliverable and is tracked on purpose ★ 0.54 MB, self-contained:
+# clone and double-click, no build step. The template and builder are tracked too, but
+# they are NOT enough to rebuild it -- that also needs run.json (above), which only a demo
+# run produces. So tracking the page is not a convenience; it is the only copy a cloner gets.
+viz/denovo_design/_rendertest.html
+
+# ★ 录屏不入库 ★ demo.gif 22.6 MB + demo.mp4 7.0 MB = 29.6 MB
+# 它们是拿去演示/发微信的交付物，不是复现证据 —— 仓库里没有任何文档或测试引用它们
+# （`grep -rn 'demo\.gif\|demo\.mp4'` 在本项目零命中），所以不入库不让任何一个数字
+# 失去出处。这一点和上面 run.json 那段不同：那里撤掉之前必须先确认被引字段在页面里
+# 有同源替代，这里压根没有引用。
+# 体积上也不成比例：入库产物 273 KB + 页面 0.54 MB 合计 0.82 MB，不到这两份录屏的 3%。
+# 用扩展名模式而不是写死文件名，是因为风险在**下一次录的那份**：`git add -A` 一次就能
+# 把几十 MB 写进历史，而进了历史就只能靠重写历史才删得掉 —— 这是本文件里唯一一条
+# 「宁可误伤也要挡住」的规则。真要入库某一份小的（比如 docs/ 里几十 KB 的示意图），
+# 用 `git add -f`，并在这里补一条 `!` 规则写明是哪一份、为什么。
+# ★ Screen recordings stay out ★ 29.6 MB. They are demo deliverables, not evidence: no doc
+# or test in this project cites them, so excluding them costs no number its provenance --
+# unlike run.json above, where the cited fields had to be shown to survive in the page
+# first. They also dwarf everything tracked here: 273 KB of artifacts + the 0.54 MB page is
+# under 3% of these two files. Extension patterns rather than pinned names, because the
+# risk is the NEXT recording: one `git add -A` writes tens of MB into history, and getting
+# it back out means rewriting history. This is the one deliberately over-broad rule in this
+# file. To keep a small one anyway: `git add -f` plus a `!` rule here saying which and why.
+*.gif
+*.mp4
+*.mov
+*.webm
+
+# 基准报告带时间戳，默认不入库；但 README / results.md 引用的那一份是出处，入库。
+# 文件名写死是故意的：引用哪一份，就留哪一份，换了报告就要同时改引用。
+# Benchmark reports are timestamped and not kept by default -- except the one the docs
+# cite as their source. The exact filename is pinned on purpose: swapping the report
+# forces you to update the citation in the same change.
+benchmarks/reports/*.json
+!benchmarks/reports/bench_laptop_20261126-114654.json
+
+# 文档里的工具箱命令会在 checkout 里就地建这两个目录：
+#   README §3  `python -m rfd4lab spec monomer --length 100 -o specs/monomer.yaml`
+#   cli.py 的 `--out` 默认值 runs/infer · runs/ft
+# 不挡住的话，照着文档走一遍再 `git add -A`，它们就跟着进提交了。
+# Documented toolbox commands create these inside the checkout; without a rule a partner
+# who follows the docs and then `git add -A` sweeps them into a commit.
+specs/
+runs/
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.ruff_cache/

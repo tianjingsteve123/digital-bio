@@ -1,0 +1,236 @@
+{
+  "schema": "rfd4lab.benchmark/1",
+  "reproducer": "wsl.exe -- bash scripts/wsl_gpu.sh benchmarks/bench_sampling.py",
+  "hardware": {
+    "torch": "2.10.0+cu126",
+    "torch_cuda": "12.6",
+    "driver": "621.40",
+    "python": "3.11.14",
+    "platform": "Linux 6.6.87.2-microsoft-standard-WSL2 x86_64",
+    "gpu": "NVIDIA RTX 5000 Ada Generation Laptop GPU",
+    "compute_capability": "sm_89",
+    "vram_total_gb": 17.17,
+    "bf16": true
+  },
+  "preset": "laptop",
+  "transformer_params": 25169491,
+  "autoencoder_params": 16438227,
+  "protocol": {
+    "warmup": 50,
+    "timed_iters": 200,
+    "synchronized": true,
+    "reports": [
+      "p50",
+      "p95"
+    ]
+  },
+  "scaling": {
+    "bf16": {
+      "time_exponent_all": 0.7359814617310094,
+      "time_exponent_tail": 1.5336370116538434,
+      "vram_exponent_all": 0.7705584663944504,
+      "vram_exponent_tail": 1.28240363748451,
+      "tail_lengths": [
+        256,
+        384,
+        512
+      ]
+    },
+    "fp32": {
+      "time_exponent_all": 1.101933158537429,
+      "time_exponent_tail": 1.567207145514087,
+      "vram_exponent_all": 0.952928418979713,
+      "vram_exponent_tail": 1.578771315612379,
+      "tail_lengths": [
+        256,
+        384,
+        512
+      ]
+    }
+  },
+  "trunk_forward": [
+    {
+      "dtype": "bf16",
+      "n_tokens": 64,
+      "batch": 1,
+      "peak_vram_gb": 0.189,
+      "p50_ms": 10.877802499976497,
+      "p95_ms": 13.42597999996542,
+      "min_ms": 7.5322559999904115,
+      "mean_ms": 10.5260923000003,
+      "iters": 200.0,
+      "warmup": 50.0
+    },
+    {
+      "dtype": "bf16",
+      "n_tokens": 96,
+      "batch": 1,
+      "peak_vram_gb": 0.189,
+      "p50_ms": 11.625112999979592,
+      "p95_ms": 13.621863999901507,
+      "min_ms": 8.615003000045363,
+      "mean_ms": 11.803372789999003,
+      "iters": 200.0,
+      "warmup": 50.0
+    },
+    {
+      "dtype": "bf16",
+      "n_tokens": 128,
+      "batch": 1,
+      "peak_vram_gb": 0.201,
+      "p50_ms": 11.366134999946098,
+      "p95_ms": 14.277479000043058,
+      "min_ms": 8.404416999951536,
+      "mean_ms": 11.77911889000029,
+      "iters": 200.0,
+      "warmup": 50.0
+    },
+    {
+      "dtype": "bf16",
+      "n_tokens": 192,
+      "batch": 1,
+      "peak_vram_gb": 0.262,
+      "p50_ms": 14.15387100001908,
+      "p95_ms": 17.583535999960986,
+      "min_ms": 11.738859000047341,
+      "mean_ms": 14.827883375004376,
+      "iters": 200.0,
+      "warmup": 50.0
+    },
+    {
+      "dtype": "bf16",
+      "n_tokens": 256,
+      "batch": 1,
+      "peak_vram_gb": 0.365,
+      "p50_ms": 17.616738000015175,
+      "p95_ms": 20.703427000057673,
+      "min_ms": 13.966899000024569,
+      "mean_ms": 17.98908233500356,
+      "iters": 200.0,
+      "warmup": 50.0
+    },
+    {
+      "dtype": "bf16",
+      "n_tokens": 384,
+      "batch": 1,
+      "peak_vram_gb": 0.585,
+      "p50_ms": 33.139554999991105,
+      "p95_ms": 38.21782400007123,
+      "min_ms": 29.30492999996659,
+      "mean_ms": 33.46924557499847,
+      "iters": 200.0,
+      "warmup": 50.0
+    },
+    {
+      "dtype": "bf16",
+      "n_tokens": 512,
+      "batch": 1,
+      "peak_vram_gb": 0.893,
+      "p50_ms": 50.941594499988696,
+      "p95_ms": 89.60480499990808,
+      "min_ms": 45.95817000006264,
+      "mean_ms": 54.362634930000695,
+      "iters": 200.0,
+      "warmup": 50.0
+    },
+    {
+      "dtype": "fp32",
+      "n_tokens": 64,
+      "batch": 1,
+      "peak_vram_gb": 0.22,
+      "p50_ms": 11.953078500027914,
+      "p95_ms": 19.97031700000207,
+      "min_ms": 8.582540000020344,
+      "mean_ms": 12.956972650000012,
+      "iters": 200.0,
+      "warmup": 50.0
+    },
+    {
+      "dtype": "fp32",
+      "n_tokens": 96,
+      "batch": 1,
+      "peak_vram_gb": 0.273,
+      "p50_ms": 13.226733500005139,
+      "p95_ms": 33.88847499991243,
+      "min_ms": 8.511451000003945,
+      "mean_ms": 15.914648229997965,
+      "iters": 200.0,
+      "warmup": 50.0
+    },
+    {
+      "dtype": "fp32",
+      "n_tokens": 128,
+      "batch": 1,
+      "peak_vram_gb": 0.315,
+      "p50_ms": 21.70526999998401,
+      "p95_ms": 38.51982699995915,
+      "min_ms": 16.61976999992021,
+      "mean_ms": 24.34152842000117,
+      "iters": 200.0,
+      "warmup": 50.0
+    },
+    {
+      "dtype": "fp32",
+      "n_tokens": 192,
+      "batch": 1,
+      "peak_vram_gb": 0.457,
+      "p50_ms": 31.801860000030047,
+      "p95_ms": 49.43648799996936,
+      "min_ms": 25.11902599997029,
+      "mean_ms": 34.817362719993525,
+      "iters": 200.0,
+      "warmup": 50.0
+    },
+    {
+      "dtype": "fp32",
+      "n_tokens": 256,
+      "batch": 1,
+      "peak_vram_gb": 0.554,
+      "p50_ms": 39.520420999963335,
+      "p95_ms": 76.73290399998223,
+      "min_ms": 30.552214999943317,
+      "mean_ms": 50.94826217500213,
+      "iters": 200.0,
+      "warmup": 50.0
+    },
+    {
+      "dtype": "fp32",
+      "n_tokens": 384,
+      "batch": 1,
+      "peak_vram_gb": 1.019,
+      "p50_ms": 67.31764749997637,
+      "p95_ms": 75.10293100006038,
+      "min_ms": 60.470394000049055,
+      "mean_ms": 67.96821285500016,
+      "iters": 200.0,
+      "warmup": 50.0
+    },
+    {
+      "dtype": "fp32",
+      "n_tokens": 512,
+      "batch": 1,
+      "peak_vram_gb": 1.661,
+      "p50_ms": 118.5663414999567,
+      "p95_ms": 159.21780300004684,
+      "min_ms": 109.73884099996667,
+      "mean_ms": 129.15257665499382,
+      "iters": 200.0,
+      "warmup": 50.0
+    }
+  ],
+  "end_to_end": {
+    "length": 96,
+    "num_steps": 60,
+    "peak_vram_gb": 0.273,
+    "dtype": "float32",
+    "strict_protocol": false,
+    "note": "fewer than 200 iterations; reported as wall-clock, not a strict benchmark",
+    "p50_ms": 6602.174818500032,
+    "p95_ms": 8343.95711000002,
+    "min_ms": 5639.246543000013,
+    "mean_ms": 6686.919994950011,
+    "iters": 20.0,
+    "warmup": 2.0
+  },
+  "scope_note": "本复现 laptop() 规模在本机的测量值，与官方 435M 模型无关。 / Measurements of this reproduction at laptop() scale; they say nothing about the official 435M model."
+}

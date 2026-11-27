@@ -1,0 +1,33 @@
+# 入库的构建产物与证据文件按**字节**被钉死：docs/demo_summary.md 写出字节数，
+# tests/test_demo_summary.py 再逐个量回来对。
+#
+# Git for Windows 的默认值是 core.autocrlf=true，检出时会把 LF 逐行换成 CRLF。
+# 于是 viz/denovo_design/index.html 从 548,620 B 变成 550,018 B，合作伙伴克隆下来
+# 第一次跑 pytest，红的就是交付物自己的体积断言 —— 而开发机上永远是绿的，因为
+# 工作区里那份早就是 LF 了。.pdb / .cif 同理：8,505 B 会变，严格的解析器也可能挑剔。
+#
+# `-text` = 检出时逐字节照搬，任何平台拿到的都是同一份。
+# 这条规则由 tests/test_partner_clone.py 守着。
+#
+# Tracked build artifacts and evidence files are pinned BY BYTE COUNT in the docs and
+# re-measured by the tests. Git for Windows defaults to core.autocrlf=true, which
+# rewrites LF to CRLF on checkout and breaks those assertions on a fresh clone while
+# staying green on the development machine. `-text` means "check out verbatim".
+# Enforced by tests/test_partner_clone.py.
+
+outputs/**                      -text
+viz/denovo_design/index.html    -text
+# docs/results.md 把这一份基准报告当出处引用，.gitignore 也专门把它排除在忽略之外，
+# 所以它和上面两类是同一种东西：入库的证据。漏掉它会让同一份报告在 Windows 克隆上
+# 多出 235 个 CR（5,958 → 6,193 B），任何按字节/哈希的核对都对不上。
+# The one tracked benchmark report the docs cite as a source; same class as the above.
+benchmarks/reports/*.json       -text
+
+# Shell 脚本在 Windows 默认 core.autocrlf=true 下会被检出成 CRLF，而 bash 直接拒绝
+# 解析带 CR 的脚本（"unexpected end of file"）。README 里两条 GPU 路径走的就是
+# scripts/*.sh，所以在 Windows 上克隆的人，两条都跑不起来。
+# `eol=lf` 强制检出为 LF，和 core.autocrlf 无关。由 tests/test_partner_clone.py 守着。
+#
+# bash refuses to parse a script containing CR. Both GPU paths in the README go
+# through scripts/*.sh, so a Windows clone broke both. `eol=lf` pins the checkout.
+*.sh                            text eol=lf

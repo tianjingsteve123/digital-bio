@@ -1,0 +1,124 @@
+{
+  "what": "Can the official 435M RFD4-Proteina run on ONE 16 GB RTX 5000 Ada Laptop GPU? Ten measured runs say yes, using about a fifth of the card.",
+  "not_a_benchmark": "This is a FEASIBILITY census and must not be cited as a benchmark. Three repeats per configuration, no warmup, no percentiles. The repo's benchmark contract (CLAUDE.md 2-bis: 50 warmup + 200 timed iterations, p50/p95) is deliberately NOT met, because the question is 'does it fit and finish', not 'how fast is it'.",
+  "limitations": [
+    "Peak VRAM was sampled by polling `nvidia-smi` every 200 ms from the Windows host. Polling can only ever yield a LOWER BOUND: a spike shorter than the interval is missed. An earlier version of this file sampled at 1 Hz and reported two tiers as exactly equal (3031 MiB); at 200 ms the same tier read 3184, so that equality was a sampling artifact and the conclusion drawn from it was withdrawn.",
+    "`nvidia-smi memory.used` is whole-GPU, not per-process, and includes the CUDA context and the caching allocator's reserve. `baseline_mib` is what was resident before each run. This is NOT comparable to the officially published INFERENCE_VRAM_GB figures, which are smaller and almost certainly count model tensors only.",
+    "Timings are wall clock on a laptop. `generation_seconds` is the generator's own progress-bar total; `wall_seconds` adds interpreter start, weight loading and WSL interop (about 20-25 s of fixed overhead).",
+    "Only the `generation` task was exercised, one of the seven the service lists.",
+    "Longest input tested is 250 residues (monomer-long). The service advertises max_tokens 1024, and NVIDIA publishes 8.6 GB for a 1024-token design; that length was NOT measured here and attention cost does not scale linearly."
+  ],
+  "hardware": {
+    "gpu": "NVIDIA RTX 5000 Ada Generation Laptop GPU",
+    "compute_capability": "8.9",
+    "vram_total_mib": 16376,
+    "driver": "621.40",
+    "host": "Windows 11 + WSL2 Ubuntu"
+  },
+  "software": {
+    "python": "3.12.3",
+    "torch": "2.14.1+cu126",
+    "cuda": "12.6",
+    "env_root": "/home/tianjingz/src/RFD4-Proteina",
+    "note": "torch 2.14.1+cu132 aborts inside cuInit with `free(): invalid pointer` on this WSL driver; the official CUDA 12 profile initializes the same GPU."
+  },
+  "weights": {
+    "repo": "nvidia/RFD4-Proteina",
+    "revision": "a06e2509c7033b010fc43614e9fd840303588502",
+    "file": "model.safetensors",
+    "params": 435622465,
+    "params_source": "outputs/official_435m/weights_census.json (scripts/weigh_official.py)"
+  },
+  "common_settings": {
+    "inference_experiment": "quickstart",
+    "nsteps": 60,
+    "precision": "bf16-mixed",
+    "batch_size": 1,
+    "num_replicates": 1,
+    "num_workers": 0,
+    "seed": 42,
+    "baseline_mib": 199
+  },
+  "repeat_suite": {
+    "input": "monomer-long",
+    "residues": 250,
+    "atoms": 2012,
+    "sampling_interval_ms": 200,
+    "repeats_per_tier": 3,
+    "all_exited_zero": true,
+    "tiers": [
+      {
+        "tier": "thinking_low",
+        "trunk_passes": 110,
+        "peak_mib": [
+          3286,
+          3235,
+          3033
+        ],
+        "wall_s": [
+          38,
+          42,
+          41
+        ]
+      },
+      {
+        "tier": "thinking_medium",
+        "trunk_passes": 185,
+        "peak_mib": [
+          3018,
+          3018,
+          3018
+        ],
+        "wall_s": [
+          51,
+          49,
+          49
+        ]
+      },
+      {
+        "tier": "thinking_high",
+        "trunk_passes": 295,
+        "peak_mib": [
+          3018,
+          3018,
+          3018
+        ],
+        "wall_s": [
+          66,
+          69,
+          66
+        ]
+      }
+    ]
+  },
+  "single_runs": [
+    {
+      "input": "monomer-short",
+      "residues": 100,
+      "atoms": 793,
+      "recycle_strategy": "thinking_low",
+      "exit_code": 0,
+      "generation_seconds": 14,
+      "wall_seconds": 43,
+      "output_cif_bytes": 150825,
+      "sampling_interval_ms": 1000,
+      "peak_mib": 2371,
+      "peak_note": "sampled at 1 Hz, so this is a looser lower bound than the 200 ms suite above"
+    }
+  ],
+  "findings": [
+    "All ten runs exited 0. Peak device memory stayed between 3,018 and 3,286 MiB of 16,376 -- 18.4% to 20.1% -- leaving roughly 13 GB unused at 250 residues.",
+    "PEAK MEMORY SHOWS NO RECYCLE-TIER EFFECT. Six of the nine suite runs read exactly 3,018 MiB, and all three higher readings fall in thinking_low, which happened to run first. The within-tier spread (253 MiB) is larger than any difference between tiers, so the tiers cannot be ordered by memory from this data.",
+    "WALL TIME DOES SCALE WITH THE TIER, and the ranges do not overlap: 38-42 s (low, 110 trunk passes), 49-51 s (medium, 185), 66-69 s (high, 295). This is the solid tier effect; the memory one is not.",
+    "A WITHDRAWN CLAIM, kept here on purpose: an earlier 1 Hz pass read thinking_low and thinking_high as exactly equal (3,031 MiB each) and this file once concluded 'recycling buys compute, not memory'. Two measurements landing on exactly the same number is a signature of a measurement artifact, not of a law. Finer sampling and repeats showed the spread. The conclusion was withdrawn rather than quietly reworded.",
+    "The official model is NOT bit-reproducible here: rerunning monomer-short with the same seed 42 and the same configuration produced a .cif of identical size (150,825 B) but a DIFFERENT sha256. Equal size is never evidence of equal content. Do not confuse this with the repo's own sampler, which IS bit-reproducible -- that claim is about rfd4lab, not the official checkpoint."
+  ],
+  "how_to_reproduce": {
+    "from_windows": "wsl.exe -- bash scripts/run_official_435m.sh",
+    "from_inside_wsl_or_cursor_remote_wsl": "bash scripts/run_official_435m.sh",
+    "cursor_task": "Tasks: Run Task -> 'RFD4 official 435M generation' (works in both modes; the task carries a windows override)",
+    "other_inputs": "The script pins subset_to_examples=monomer-short. For monomer-medium / monomer-long, call rfd4-generate directly with the same flags and a different subset_to_examples.",
+    "output_location": "Each run writes to outputs/official_435m_runs/<timestamp>/, which .gitignore keeps out of the tree. It no longer defaults into outputs/official_435m/, because that directory holds the committed evidence the docs cite.",
+    "warning": "RFD4_OFFICIAL_OUT is read INSIDE WSL. Setting it in a Windows shell does NOT cross the boundary; export it within the WSL command instead."
+  }
+}

@@ -1,0 +1,52 @@
+{
+  // 本项目在 Cursor 里的默认设置 / project defaults for Cursor.
+  // 默认解释器是 Windows 侧的 conda base（torch 2.10.0+cpu），用于开发和快测；
+  // 真实 GPU 跑在 WSL 的 bio_env 里，见 tasks.json。
+  // The default interpreter is the Windows CPU env for development and fast
+  // tests; the real GPU runs in WSL's bio_env - see tasks.json.
+  // ⚠️ 路径一律用正斜杠 ⚠️ JSON 里 "\U" / "\M" 都是**非法转义**，整个文件会解析失败
+  // 而被**静默忽略** —— Cursor 不弹任何错，只是所有设置都不生效。正斜杠在 Windows
+  // 的 Python 和 VS Code 里都认，而且是合法 JSON。
+  // Forward slashes only: single backslashes are invalid JSON escapes, so the whole file
+  // fails to parse and is silently ignored — no error shown, the settings just never
+  // apply. Forward slashes work for Windows Python and VS Code alike, and are valid JSON.
+  // ⚠️ 这里**刻意不写** `python.defaultInterpreterPath` ⚠️ 它原先钉死的是作者那台机器上的
+  // `C:/Users/<作者>/Miniconda3/python.exe`。五个任务用 `${command:python.interpreterPath}`
+  // 解析解释器，于是拿到一条在别人机器上并不存在的路径 —— 而 README §0-b 恰恰承诺
+  // 「两种打开方式都支持，不需要改任何配置」。不设它，Cursor 用你自己选的解释器，承诺才成立。
+  // Deliberately absent: it used to pin the author's own interpreter, which the five
+  // ${command:python.interpreterPath} tasks then resolved to a path nobody else has.
+  "python.terminal.activateEnvironment": true,
+  "python.analysis.extraPaths": ["./src"],
+  "python.analysis.typeCheckingMode": "basic",
+
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestArgs": ["tests"],
+  "python.testing.cwd": "${workspaceFolder}",
+
+  "terminal.integrated.env.windows": { "PYTHONPATH": "${workspaceFolder}/src" },
+  "terminal.integrated.env.linux": { "PYTHONPATH": "${workspaceFolder}/src" },
+
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": { "source.fixAll": "explicit", "source.organizeImports": "explicit" }
+  },
+  "editor.rulers": [100],
+  "editor.tabSize": 4,
+  "files.insertFinalNewline": true,
+  "files.eol": "\n",
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/*.egg-info": true
+  },
+  "files.associations": {
+    "*.cif": "yaml"
+  },
+  "cursorpyright.analysis.extraPaths": [
+    "./src"
+  ],
+  "cursorpyright.analysis.typeCheckingMode": "basic"
+}

@@ -1,0 +1,37 @@
+# 提交前自动跑的检查 / checks that run before every commit
+#
+#   pip install pre-commit && pre-commit install
+#
+# 这里只放**快**的闸门。完整闸门（含端到端自检）用：
+#   python scripts/check.py
+# Only the fast gates live here; the full set is scripts/check.py.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.2
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      # ★ 这一条是真踩过的坑 ★ .vscode/*.json 带注释，不是严格 JSON，所以**不能**用
+      # check-json；但单反斜杠造成的非法转义会让 Cursor 静默忽略整个文件。
+      # check-json is NOT usable on .vscode/*.json (they carry comments), yet an invalid
+      # backslash escape there makes Cursor silently ignore the whole file.
+      - id: check-added-large-files
+        args: [--maxkb=2048]
+
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy (types)
+        entry: python -m mypy
+        language: system
+        pass_filenames: false
+        types: [python]

@@ -1,0 +1,81 @@
+{
+  // F5 调试配置 / press F5 to launch.
+  //
+  // ⚠️ 这里的配置都跑在 **Windows 侧的 CPU torch** 上，用于调试与开发。
+  //    真实 GPU 运行请用任务（Ctrl+Shift+P → Tasks: Run Task → "RFD4 ★ 真实 GPU …"），
+  //    或在 Cursor 的 Remote-WSL 窗口里把解释器切到
+  //    $HOME/miniconda3/envs/bio_env/bin/python 后再按 F5（路径跟着你自己的用户走；
+  //    wsl_gpu.sh 的默认值也是它，要换就设 RFD4_WSL_PYTHON）。
+  // ⚠️ These configurations run on the Windows-side CPU torch, for debugging.
+  //    For the real GPU run use the tasks, or open the folder in a Remote-WSL
+  //    window with the bio_env interpreter selected and then press F5.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "RFD4 ①: 自检 / self-check",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "rfd4lab",
+      "args": ["selfcheck"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": { "PYTHONPATH": "${workspaceFolder}/src" }
+    },
+    {
+      "name": "RFD4: 当前文件 / current file",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": { "PYTHONPATH": "${workspaceFolder}/src" },
+      "justMyCode": false
+    },
+    {
+      "name": "RFD4: run_demo（自动选设备）/ run_demo (auto device)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/run_demo.py",
+      // `--preset tiny` 和 README 的 CPU 路径一致：默认的 laptop preset 是给 GPU 的
+      // （1500 步 · 2048 条合成链），在 CPU 上按 F5 要等很久。
+      // Matches the README's CPU command; the default `laptop` preset is GPU-sized.
+      "args": ["--allow-cpu", "--preset", "tiny"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": { "PYTHONPATH": "${workspaceFolder}/src" },
+      "justMyCode": false
+    },
+    {
+      "name": "RFD4: doctor 环境自检 / preflight",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "rfd4lab",
+      "args": ["doctor"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": { "PYTHONPATH": "${workspaceFolder}/src" }
+    },
+    {
+      "name": "RFD4: inspect 模型剖析 / model overview",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "rfd4lab",
+      "args": ["inspect"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": { "PYTHONPATH": "${workspaceFolder}/src" }
+    },
+    {
+      "name": "RFD4: pytest（跳过 slow）/ pytest without the slow module",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      // 不加 `-q`：addopts 已经有一个，`-qq` 会吞掉 `N passed`。
+      // `not slow` 跳过的是 test_selfcheck.py，不是 GPU 用例 —— 套件里没有 GPU 用例。
+      "args": ["tests", "-m", "not slow"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": false
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+data_design_05
+#
+_entry.id   design_05
+#
+# -------------------------------------------------------------------------
+# CA-only model: one CA atom per residue. N / C / O backbone atoms are
+# ABSENT and have NOT been fabricated -- inventing them would make DSSP and
+# torsion analyses return plausible-looking fiction.
+# Coordinates converted from nanometres (model units) to angstrom (x10).
+# Scaled-down reproduction; NOT the official RFD4-Proteina 435M weights.
+# -------------------------------------------------------------------------
+#
+_struct.entry_id          design_05
+_struct.title             'CA-only de novo backbone (RFD4-Proteina reproduction)'
+_struct.pdbx_descriptor   'CA trace; N/C/O deliberately absent, not fabricated'
+#
+loop_
+_atom_site.group_PDB
+_atom_site.id
+_atom_site.type_symbol
+_atom_site.label_atom_id
+_atom_site.label_alt_id
+_atom_site.label_comp_id
+_atom_site.label_asym_id
+_atom_site.label_entity_id
+_atom_site.label_seq_id
+_atom_site.pdbx_PDB_ins_code
+_atom_site.Cartn_x
+_atom_site.Cartn_y
+_atom_site.Cartn_z
+_atom_site.occupancy
+_atom_site.B_iso_or_equiv
+_atom_site.pdbx_formal_charge
+_atom_site.auth_seq_id
+_atom_site.auth_asym_id
+_atom_site.pdbx_PDB_model_num
+ATOM      1 C  CA   . GLY A    1     1 ?    -9.990     4.702     9.457  1.00   0.00 ?     1 A    1
+ATOM      2 C  CA   . GLY A    1     2 ?   -12.214     3.352     9.678  1.00   0.00 ?     2 A    1
+ATOM      3 C  CA   . GLY A    1     3 ?    -9.588     4.726     9.441  1.00   0.00 ?     3 A    1
+ATOM      4 C  CA   . GLY A    1     4 ?    -9.191     1.430     4.333  1.00   0.00 ?     4 A    1
+ATOM      5 C  CA   . GLY A    1     5 ?   -12.934     2.062     2.906  1.00   0.00 ?     5 A    1
+ATOM      6 C  CA   . GLY A    1     6 ?   -11.541     1.373    -0.496  1.00   0.00 ?     6 A    1
+ATOM      7 C  CA   . GLY A    1     7 ?   -10.087     2.345    -0.038  1.00   0.00 ?     7 A    1
+ATOM      8 C  CA   . GLY A    1     8 ?    -8.854     0.397     1.874  1.00   0.00 ?     8 A    1
+ATOM      9 C  CA   . GLY A    1     9 ?   -11.221    -1.098    -0.019  1.00   0.00 ?     9 A    1
+ATOM     10 C  CA   . GLY A    1    10 ?    -6.360    -1.829     2.503  1.00   0.00 ?    10 A    1
+ATOM     11 C  CA   . GLY A    1    11 ?    -4.265    -4.282     3.075  1.00   0.00 ?    11 A    1
+ATOM     12 C  CA   . GLY A    1    12 ?    -6.162    -4.149     0.729  1.00   0.00 ?    12 A    1
+ATOM     13 C  CA   . GLY A    1    13 ?    -3.934    -3.905     2.760  1.00   0.00 ?    13 A    1
+ATOM     14 C  CA   . GLY A    1    14 ?    -1.181    -7.159     3.796  1.00   0.00 ?    14 A    1
+ATOM     15 C  CA   . GLY A    1    15 ?     0.180    -4.865     0.236  1.00   0.00 ?    15 A    1
+ATOM     16 C  CA   . GLY A    1    16 ?    -2.313    -0.416    -0.409  1.00   0.00 ?    16 A    1
+ATOM     17 C  CA   . GLY A    1    17 ?    -0.808    -1.227     0.620  1.00   0.00 ?    17 A    1
+ATOM     18 C  CA   . GLY A    1    18 ?     0.057     1.344    -0.118  1.00   0.00 ?    18 A    1
+ATOM     19 C  CA   . GLY A    1    19 ?    -3.857     2.359    -0.454  1.00   0.00 ?    19 A    1
+ATOM     20 C  CA   . GLY A    1    20 ?    -2.969     3.708     1.464  1.00   0.00 ?    20 A    1
+ATOM     21 C  CA   . GLY A    1    21 ?    -2.137     5.212     2.722  1.00   0.00 ?    21 A    1
+ATOM     22 C  CA   . GLY A    1    22 ?    -3.137     2.078     4.909  1.00   0.00 ?    22 A    1
+ATOM     23 C  CA   . GLY A    1    23 ?    -2.976     2.868     6.357  1.00   0.00 ?    23 A    1
+ATOM     24 C  CA   . GLY A    1    24 ?    -1.164     4.319     4.584  1.00   0.00 ?    24 A    1
+ATOM     25 C  CA   . GLY A    1    25 ?     2.800     4.058     2.751  1.00   0.00 ?    25 A    1
+ATOM     26 C  CA   . GLY A    1    26 ?     5.391     1.307     2.906  1.00   0.00 ?    26 A    1
+ATOM     27 C  CA   . GLY A    1    27 ?     5.621     2.041     0.408  1.00   0.00 ?    27 A    1
+ATOM     28 C  CA   . GLY A    1    28 ?     5.821     4.374    -2.797  1.00   0.00 ?    28 A    1
+ATOM     29 C  CA   . GLY A    1    29 ?     8.568     1.792    -0.852  1.00   0.00 ?    29 A    1
+ATOM     30 C  CA   . GLY A    1    30 ?    10.220     2.193     1.238  1.00   0.00 ?    30 A    1
+ATOM     31 C  CA   . GLY A    1    31 ?    10.193     3.901    -0.724  1.00   0.00 ?    31 A    1
+ATOM     32 C  CA   . GLY A    1    32 ?    16.286     5.574     0.556  1.00   0.00 ?    32 A    1
+ATOM     33 C  CA   . GLY A    1    33 ?    15.749     5.897     2.555  1.00   0.00 ?    33 A    1
+ATOM     34 C  CA   . GLY A    1    34 ?    15.998     3.800     3.935  1.00   0.00 ?    34 A    1
+ATOM     35 C  CA   . GLY A    1    35 ?    17.479     1.906     7.021  1.00   0.00 ?    35 A    1
+ATOM     36 C  CA   . GLY A    1    36 ?    16.379    -1.705     6.027  1.00   0.00 ?    36 A    1
+ATOM     37 C  CA   . GLY A    1    37 ?    14.029    -4.016     6.851  1.00   0.00 ?    37 A    1
+ATOM     38 C  CA   . GLY A    1    38 ?    12.874    -5.910     6.426  1.00   0.00 ?    38 A    1
+ATOM     39 C  CA   . GLY A    1    39 ?     9.440    -6.158     1.751  1.00   0.00 ?    39 A    1
+ATOM     40 C  CA   . GLY A    1    40 ?     7.476    -7.130     4.225  1.00   0.00 ?    40 A    1
+ATOM     41 C  CA   . GLY A    1    41 ?     4.880    -5.198     3.946  1.00   0.00 ?    41 A    1
+ATOM     42 C  CA   . GLY A    1    42 ?     3.439    -9.331     3.016  1.00   0.00 ?    42 A    1
+ATOM     43 C  CA   . GLY A    1    43 ?     1.115    -8.086     2.820  1.00   0.00 ?    43 A    1
+ATOM     44 C  CA   . GLY A    1    44 ?     1.117    -2.952     3.566  1.00   0.00 ?    44 A    1
+ATOM     45 C  CA   . GLY A    1    45 ?    -0.368    -1.481     1.666  1.00   0.00 ?    45 A    1
+ATOM     46 C  CA   . GLY A    1    46 ?    -0.283    -0.919     1.594  1.00   0.00 ?    46 A    1
+ATOM     47 C  CA   . GLY A    1    47 ?     1.309     4.247     2.528  1.00   0.00 ?    47 A    1
+ATOM     48 C  CA   . GLY A    1    48 ?    -2.390     7.825     1.770  1.00   0.00 ?    48 A    1
+ATOM     49 C  CA   . GLY A    1    49 ?    -0.610    10.017     2.336  1.00   0.00 ?    49 A    1
+ATOM     50 C  CA   . GLY A    1    50 ?     3.710     8.406     3.632  1.00   0.00 ?    50 A    1
+ATOM     51 C  CA   . GLY A    1    51 ?     6.200    11.554     0.964  1.00   0.00 ?    51 A    1
+ATOM     52 C  CA   . GLY A    1    52 ?     5.531    13.106    -3.302  1.00   0.00 ?    52 A    1
+ATOM     53 C  CA   . GLY A    1    53 ?     8.504    15.288    -2.330  1.00   0.00 ?    53 A    1
+ATOM     54 C  CA   . GLY A    1    54 ?    14.095    17.324    -2.053  1.00   0.00 ?    54 A    1
+ATOM     55 C  CA   . GLY A    1    55 ?    13.019    15.034    -4.993  1.00   0.00 ?    55 A    1
+ATOM     56 C  CA   . GLY A    1    56 ?    13.920    13.090    -7.716  1.00   0.00 ?    56 A    1
+ATOM     57 C  CA   . GLY A    1    57 ?    16.943    12.941    -7.763  1.00   0.00 ?    57 A    1
+ATOM     58 C  CA   . GLY A    1    58 ?    14.895     6.808    -7.953  1.00   0.00 ?    58 A    1
+ATOM     59 C  CA   . GLY A    1    59 ?    10.468     5.901    -9.111  1.00   0.00 ?    59 A    1
+ATOM     60 C  CA   . GLY A    1    60 ?     8.553     4.857    -9.328  1.00   0.00 ?    60 A    1
+ATOM     61 C  CA   . GLY A    1    61 ?    10.300     1.908   -11.573  1.00   0.00 ?    61 A    1
+ATOM     62 C  CA   . GLY A    1    62 ?     8.536    -0.373    -9.244  1.00   0.00 ?    62 A    1
+ATOM     63 C  CA   . GLY A    1    63 ?     2.717     0.828    -7.739  1.00   0.00 ?    63 A    1
+ATOM     64 C  CA   . GLY A    1    64 ?     1.950    -1.644    -8.030  1.00   0.00 ?    64 A    1
+ATOM     65 C  CA   . GLY A    1    65 ?     2.755    -7.218    -8.310  1.00   0.00 ?    65 A    1
+ATOM     66 C  CA   . GLY A    1    66 ?     1.827    -5.982   -10.761  1.00   0.00 ?    66 A    1
+ATOM     67 C  CA   . GLY A    1    67 ?    -2.221    -5.549    -7.407  1.00   0.00 ?    67 A    1
+ATOM     68 C  CA   . GLY A    1    68 ?    -3.482    -9.269   -10.120  1.00   0.00 ?    68 A    1
+ATOM     69 C  CA   . GLY A    1    69 ?    -2.138   -12.670    -6.227  1.00   0.00 ?    69 A    1
+ATOM     70 C  CA   . GLY A    1    70 ?    -5.897    -9.494    -5.721  1.00   0.00 ?    70 A    1
+ATOM     71 C  CA   . GLY A    1    71 ?    -8.662    -9.835    -7.062  1.00   0.00 ?    71 A    1
+ATOM     72 C  CA   . GLY A    1    72 ?   -10.474   -12.280    -8.706  1.00   0.00 ?    72 A    1
+ATOM     73 C  CA   . GLY A    1    73 ?    -9.814   -11.285    -3.148  1.00   0.00 ?    73 A    1
+ATOM     74 C  CA   . GLY A    1    74 ?   -12.095   -13.144    -4.089  1.00   0.00 ?    74 A    1
+ATOM     75 C  CA   . GLY A    1    75 ?   -14.900   -14.705    -1.418  1.00   0.00 ?    75 A    1
+ATOM     76 C  CA   . GLY A    1    76 ?   -16.005   -13.978     1.404  1.00   0.00 ?    76 A    1
+ATOM     77 C  CA   . GLY A    1    77 ?   -19.283    -9.794     4.043  1.00   0.00 ?    77 A    1
+ATOM     78 C  CA   . GLY A    1    78 ?   -17.998    -8.699     1.293  1.00   0.00 ?    78 A    1
+ATOM     79 C  CA   . GLY A    1    79 ?   -15.439    -8.953     3.355  1.00   0.00 ?    79 A    1
+ATOM     80 C  CA   . GLY A    1    80 ?   -15.768    -8.022     4.395  1.00   0.00 ?    80 A    1
+ATOM     81 C  CA   . GLY A    1    81 ?   -16.080    -2.779     1.387  1.00   0.00 ?    81 A    1
+ATOM     82 C  CA   . GLY A    1    82 ?   -13.041    -3.829     0.415  1.00   0.00 ?    82 A    1
+ATOM     83 C  CA   . GLY A    1    83 ?    -7.499    -1.916     1.661  1.00   0.00 ?    83 A    1
+ATOM     84 C  CA   . GLY A    1    84 ?    -6.224    -2.380    -1.183  1.00   0.00 ?    84 A    1
+ATOM     85 C  CA   . GLY A    1    85 ?    -5.358    -2.328    -2.466  1.00   0.00 ?    85 A    1
+ATOM     86 C  CA   . GLY A    1    86 ?    -3.702    -0.786    -2.729  1.00   0.00 ?    86 A    1
+ATOM     87 C  CA   . GLY A    1    87 ?    -0.989    -1.214    -1.115  1.00   0.00 ?    87 A    1
+ATOM     88 C  CA   . GLY A    1    88 ?     0.425    -1.286    -4.676  1.00   0.00 ?    88 A    1
+ATOM     89 C  CA   . GLY A    1    89 ?     2.861    -1.057    -1.203  1.00   0.00 ?    89 A    1
+ATOM     90 C  CA   . GLY A    1    90 ?     4.232     3.393     0.740  1.00   0.00 ?    90 A    1
+ATOM     91 C  CA   . GLY A    1    91 ?     4.692     4.489    -0.444  1.00   0.00 ?    91 A    1
+ATOM     92 C  CA   . GLY A    1    92 ?     5.210     5.931     2.193  1.00   0.00 ?    92 A    1
+ATOM     93 C  CA   . GLY A    1    93 ?     3.757     6.562     3.168  1.00   0.00 ?    93 A    1
+ATOM     94 C  CA   . GLY A    1    94 ?     1.182     7.311     2.895  1.00   0.00 ?    94 A    1
+ATOM     95 C  CA   . GLY A    1    95 ?    -2.873     4.386     5.263  1.00   0.00 ?    95 A    1
+ATOM     96 C  CA   . GLY A    1    96 ?    -2.224     1.962     5.679  1.00   0.00 ?    96 A    1
+#

@@ -1,0 +1,150 @@
+{
+  // Cursor / VS Code 任务 —— Ctrl+Shift+P → "Tasks: Run Task"
+  // Cursor / VS Code tasks - Ctrl+Shift+P then "Tasks: Run Task"
+  //
+  // ⚠️ 真实 GPU 的任务都要进 WSL：Windows 侧 conda 的 torch 是 +cpu 版本，
+  //    带 CUDA 的在 WSL 里。而**进 WSL 的方式取决于 Cursor 是怎么打开这个文件夹的**：
+  //
+  //      Cursor 打开 Windows 文件夹      →  任务在 Windows 上跑，必须经 `wsl.exe`
+  //      Cursor 连接到 WSL（Remote-WSL） →  任务**已经在 WSL 里**，再调 wsl.exe 就是
+  //                                          嵌套，应该直接 `bash`
+  //
+  //    所以每个 GPU 任务都写成：顶层是 Linux 的跑法（直接 bash），`"windows"` 段覆盖成
+  //    经由 wsl.exe。VS Code 按平台挑，两种打开方式都能跑同一个任务。
+  //
+  // ⚠️ Real-GPU tasks must reach WSL, and HOW depends on how Cursor opened this folder:
+  //    a Windows folder means the task runs on Windows and needs `wsl.exe`; an attached
+  //    Remote-WSL window means the task is ALREADY inside WSL and must call `bash`
+  //    directly, or it nests. Each GPU task therefore puts the Linux form at the top
+  //    level and overrides it under `"windows"`.
+  //
+  // ⚠️ `wsl.exe` 一律**不带 `-d <发行版>`** ⚠️ 写死 `-d Ubuntu` 的那个任务，在发行版叫
+  //    `Ubuntu-24.04` / `Debian` 的机器上会直接失败，而同一台机器上其它 GPU 任务都正常
+  //    —— 看起来像 GPU 问题，其实是名字问题。不带 `-d` 就用默认发行版；装了多个要指定，
+  //    自己加 `-d <名字>`。
+  //    No task hardcodes `-d <distro>`: that breaks on any machine whose distro is not
+  //    named exactly "Ubuntu", while the other GPU tasks keep working — which reads as a
+  //    GPU fault rather than a name one. Omitting it uses the default distro.
+  //
+  // ⚠️ 不要再给 pytest 加 `-q` ⚠️ `pyproject.toml` 的 addopts 已经带了一个，再加就是
+  //    `-qq`，连 `N passed` 那一行都会被吞掉，任务面板只剩一片点。
+  //    Never add `-q` to pytest here: addopts already carries one and `-qq` swallows the
+  //    summary line, leaving the task panel showing only dots.
+  //
+  // ⚠️ 没有 `group` 的任务都显式写 `"problemMatcher": []` ⚠️ 否则 Cursor 每次运行前都会
+  //    弹一次「扫描任务输出找哪类错误？」的选择框，九个任务里有六个会弹。
+  //    Tasks without a `group` declare an empty problemMatcher, or Cursor prompts
+  //    "select for which kind of errors and warnings to scan the task output" every time.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "RFD4 ① 先跑这个：自检 / run this first: self-check",
+      "detail": "端到端验证本仓库在当前解释器下能跑（约 6 秒，不碰 outputs/ 和 viz/）",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["-m", "rfd4lab", "selfcheck"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "PYTHONPATH": "${workspaceFolder}/src" }
+      },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "RFD4 ★ 真实 GPU 从头设计 / real-GPU de novo design run",
+      "detail": "在 RTX 5000 Ada 上训练 + 采样 + 构建可视化。⚠️ 会重写 viz/denovo_design/index.html 和 outputs/ 下的产物，换成你自己这一次的结果。",
+      "type": "shell",
+      "command": "bash",
+      "args": ["scripts/wsl_gpu.sh", "run_demo.py"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": ["--", "bash", "scripts/wsl_gpu.sh", "run_demo.py"]
+      },
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "RFD4 ◆ 官方 435M 权重生成 / official 435M generation",
+      "detail": "用 Hugging Face nvidia/RFD4-Proteina 的 435M 权重生成一个设计（不是 rfd4lab 自己训的那个）。单卡 RTX 5000 Ada 16 GB 实测跑得动，见 outputs/official_435m/single_gpu_feasibility.json。输出带时间戳落在 outputs/official_435m_runs/，不入库，也不会覆盖 outputs/official_435m/ 里的证据。",
+      "type": "shell",
+      "command": "bash",
+      "args": ["scripts/run_official_435m.sh"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": ["--", "bash", "scripts/run_official_435m.sh"]
+      },
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "RFD4 · GPU 基准测试 / GPU benchmark (p50 + p95)",
+      "detail": "warmup>=50, >=200 timed iters, synchronize, p50/p95, 硬件元数据",
+      "type": "shell",
+      "command": "bash",
+      "args": ["scripts/wsl_gpu.sh", "benchmarks/bench_sampling.py"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": ["--", "bash", "scripts/wsl_gpu.sh", "benchmarks/bench_sampling.py"]
+      },
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "RFD4 · 全部测试（WSL · CUDA 构建的 torch）/ full suite in WSL",
+      "detail": "和下面那条跑的是**同一批用例**：套件里没有任何 GPU 专属用例。这一条换的是解释器与 torch 构建（Python 3.11 + CUDA），真的抓到过两个只在 Linux 上失败的 bug。",
+      "type": "shell",
+      "command": "bash",
+      "args": ["scripts/wsl_gpu.sh", "-m", "pytest", "tests"],
+      "windows": {
+        "command": "wsl.exe",
+        "args": ["--", "bash", "scripts/wsl_gpu.sh", "-m", "pytest", "tests"]
+      },
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "test", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "RFD4 · 快速测试（Windows CPU）/ fast tests on Windows CPU",
+      "detail": "不需要 WSL。`-m \"not slow\"` 跳过的是 tests/test_selfcheck.py（它要真训练一次再采样）—— 不是 GPU 用例，套件里没有 GPU 用例。",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["-m", "pytest", "tests", "-m", "not slow"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "RFD4 · 环境自检 / doctor",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["-m", "rfd4lab", "doctor"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "PYTHONPATH": "${workspaceFolder}/src" }
+      },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "RFD4 · 重建可视化 / rebuild the visualization",
+      "detail": "从 outputs/run.json 重新生成 viz/denovo_design/index.html。run.json 不入库，新克隆没有它：那时这个任务 exit 2 并提示先跑一次 demo。页面本身已入库，不跑也完整。",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["scripts/build_viz.py"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "RFD4 · ruff 检查 / lint",
+      "type": "shell",
+      "command": "${command:python.interpreterPath}",
+      "args": ["-m", "ruff", "check", "src", "tests", "scripts", "benchmarks", "run_demo.py"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}
