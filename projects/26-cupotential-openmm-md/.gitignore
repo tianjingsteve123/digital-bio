@@ -5,6 +5,7 @@ upstream/
 # benchmark, accuracy or functionality data must not be distributed or disclosed to third parties
 # without NVIDIA's prior written permission, so real results never go into git.
 results/
+results_rbfe_private/
 results_simulated/
 # Measured values taken out of comments and docstrings: same licence reason, they stay local.
 notes_measured/
