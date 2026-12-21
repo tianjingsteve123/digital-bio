@@ -44,7 +44,7 @@ autoresearch loop drive development.
 | **la-proteina** | All-atom protein structure generation | Partially Latent Flow Matching | Unconditional generation, motif scaffolding |
 | **RNAPro** | RNA 3D structure prediction | Protenix + RibonanzaNet2 | RNA folding, template-based modeling |
 | **CodonFM** | Codon-resolution language models | Transformer (80M-1B params) | Variant effect prediction, codon optimization |
-| **RFD4-Proteina** | De novo protein design reproduced on one 16 GB laptop GPU | Dual-modality flow matching (denoiser + autoencoder) | De novo backbone design, denoising-trajectory visualization |
+| **[RFD4-Proteina](rfd4-proteina/)** | De novo protein design reproduced on one 16 GB laptop GPU | Dual-modality flow matching (denoiser + autoencoder) | De novo backbone design, denoising-trajectory visualization |
 
 ### Molecular Dynamics and Free Energy
 
@@ -55,7 +55,7 @@ autoresearch loop drive development.
 ## Architecture
 
 ```
-digital_bio/
+digital-bio/
 ├── README.md                    # This file
 ├── AI_WORKFLOW.md               # How AI agents interact with this repo
 ├── SETUP_GUIDE.md               # Detailed environment setup instructions
@@ -77,8 +77,7 @@ digital_bio/
 │   ├── colabdesign/
 │   └── ...                      # 12 subdirectories
 ├── cupotential-openmm-md/       # Demos, tests, page and its own README (zh + EN)
-├── projects/                    # Self-contained reproduction projects
-│   └── 26-rfd4-proteina/        # Own src/, tests/, benchmarks/, viz/ and pyproject
+├── rfd4-proteina/               # Own src/, tests/, benchmarks/, viz/ and pyproject
 └── scripts/                     # Build and test helpers
     └── build/
 ```
@@ -89,7 +88,7 @@ digital_bio/
 
 ```bash
 cd /mnt/c/coding          # or wherever your workspace lives
-cd digital_bio
+cd digital-bio
 
 # Clone any missing project repos into projects/
 python setup_and_validate.py --phase clone

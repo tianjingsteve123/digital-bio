@@ -20,7 +20,7 @@
 #    layer that clears LD_* and then execs fixes it. This script is that layer.
 #
 # 用法 / Usage (从 Windows / from Windows):
-#   wsl.exe -- bash /mnt/c/path/to/26-rfd4-proteina/scripts/wsl_gpu.sh run_demo.py
+#   wsl.exe -- bash /mnt/c/path/to/rfd4-proteina/scripts/wsl_gpu.sh run_demo.py
 #   wsl.exe -- bash .../scripts/wsl_gpu.sh -m pytest tests -q -m gpu
 #
 # 用法 / Usage (从 WSL 内部 / from inside WSL):

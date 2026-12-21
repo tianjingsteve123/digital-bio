@@ -231,7 +231,7 @@ Three environments; which you need depends on which path you take.
 **① Windows（或任何机器）—— 跑测试、CLI、自检。不需要 GPU。**
 
 ```powershell
-cd C:\path\to\26-rfd4-proteina
+cd C:\path\to\rfd4-proteina
 pip install -e .
 python -m rfd4lab selfcheck
 ```
@@ -243,7 +243,7 @@ python -m rfd4lab selfcheck
 conda create -n bio_env python=3.11 -y
 conda activate bio_env
 pip install "torch>=2.10" --index-url https://download.pytorch.org/whl/cu126
-pip install -e /mnt/c/path/to/26-rfd4-proteina
+pip install -e /mnt/c/path/to/rfd4-proteina
 python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 ```
 
@@ -491,7 +491,7 @@ A hand-written Canvas-2D 3D pipeline with no CDN, no npm and no webfonts.
 ## 目录 / Layout
 
 ```
-26-rfd4-proteina/
+rfd4-proteina/
 ├── README.md                    ← 你在这里 / you are here
 ├── DEMO.md                      ← 在线 demo 链接 + 操作说明
 ├── run_demo.py                  ← ★ 一键：训练 → 设计 → 可视化
