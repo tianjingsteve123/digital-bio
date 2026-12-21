@@ -190,18 +190,18 @@ then unpack the archive you received and change into the folder it contains. The
 `C:\work`, which is `/mnt/c/work` inside WSL; replace `<...>` by your own path and file name.
 
 **[中] 从 git 仓库拿到本项目的读者**没有压缩包可解：`git clone <仓库地址>`，进入仓库里的本项目目录
-（`projects/26-cupotential-openmm-md`），从下面的 `ls` 一步接着做，之后的步骤完全相同。
+（`cupotential-openmm-md`），从下面的 `ls` 一步接着做，之后的步骤完全相同。
 
 **[EN] If you got this project from a git repository** there is no archive to unpack:
 `git clone <repository URL>`, change into this project's folder inside it
-(`projects/26-cupotential-openmm-md`) and carry on from the `ls` step below; everything after that is
+(`cupotential-openmm-md`) and carry on from the `ls` step below; everything after that is
 the same.
 
 ```bash
 lsb_release -ds
 mkdir -p /mnt/c/work && cd /mnt/c/work
-tar -xzf "<下载目录 / download folder>/26-cupotential-openmm-md-handover-<日期 / date>.tar.gz"
-cd 26-cupotential-openmm-md
+tar -xzf "<下载目录 / download folder>/cupotential-openmm-md-handover-<日期 / date>.tar.gz"
+cd cupotential-openmm-md
 ls
 ```
 
@@ -209,19 +209,19 @@ ls
   的不是 24.04，`exit` 退出，用 `wsl -d Ubuntu-24.04` 重新进入（22.04 的 glibc 太旧，插件装不上；
   `setup_env.sh` 也会在一开始就停下并说明）。**下载目录在 WSL 里怎么写**：Windows 的盘符 `C:\` 在 WSL
   里是 `/mnt/c/`，所以 Windows "下载"文件夹里的文件是
-  `/mnt/c/Users/<你的 Windows 用户名>/Downloads/26-cupotential-openmm-md-handover-<日期>.tar.gz`。`ls`
+  `/mnt/c/Users/<你的 Windows 用户名>/Downloads/cupotential-openmm-md-handover-<日期>.tar.gz`。`ls`
   应该列出 `README.md`、`setup_env.sh`、`in_env.sh`、`run_all.sh`、`check_env.py`、三个 `demo*.py`、
   `data`、`tests`、`viz` 等。收到的是 `.zip` 时：在资源管理器里右键"全部解压缩"到 `C:\work`，再
-  `cd /mnt/c/work/26-cupotential-openmm-md`。路径请保持简短、不带空格。
+  `cd /mnt/c/work/cupotential-openmm-md`。路径请保持简短、不带空格。
 - **[EN]** `lsb_release -ds` should print `Ubuntu 24.04...`. If it prints another version
   (`Ubuntu 22.04...`, for instance) you are not in the 24.04: leave with `exit` and enter again with
   `wsl -d Ubuntu-24.04` (the glibc of 22.04 is too old for the plugin; `setup_env.sh` would stop right at
   its start and say so). **What the download folder is called inside WSL**: the Windows drive `C:\` is
   `/mnt/c/` inside WSL, so a file in the Windows "Downloads" folder is
-  `/mnt/c/Users/<your Windows user name>/Downloads/26-cupotential-openmm-md-handover-<date>.tar.gz`. `ls`
+  `/mnt/c/Users/<your Windows user name>/Downloads/cupotential-openmm-md-handover-<date>.tar.gz`. `ls`
   should list `README.md`, `setup_env.sh`, `in_env.sh`, `run_all.sh`, `check_env.py`, the three `demo*.py`,
   `data`, `tests`, `viz` and more. If you received a `.zip`: right-click it in the Windows Explorer,
-  "Extract All" to `C:\work`, then `cd /mnt/c/work/26-cupotential-openmm-md`. Keep the path short and free
+  "Extract All" to `C:\work`, then `cd /mnt/c/work/cupotential-openmm-md`. Keep the path short and free
   of blanks.
 
 **第 2 步：在 WSL 里确认看得到 GPU / Step 2: make sure WSL sees the GPU**
@@ -346,7 +346,7 @@ bash viz/on_off_dashboard/build.sh --sample
 
   成功的样子：最后几行里有
   `[build] done: <...>/viz/on_off_dashboard/bundle.html  (<n> KiB, data source: sample)`。然后在 Windows 的
-  资源管理器里找到 `C:\work\26-cupotential-openmm-md\viz\on_off_dashboard\bundle.html`，双击它。页面顶部有
+  资源管理器里找到 `C:\work\cupotential-openmm-md\viz\on_off_dashboard\bundle.html`，双击它。页面顶部有
   一条黄色横幅，写着这是样例数据——这正是预期的。
 - **[EN]** Building the page needs Node.js (22 or newer is recommended; without a `node` see
   [section 3](#requirements)). **The first build** installs about 480 npm packages from the network: with
@@ -364,7 +364,7 @@ bash viz/on_off_dashboard/build.sh --sample
 
   Success: among the last lines there is
   `[build] done: <...>/viz/on_off_dashboard/bundle.html  (<n> KiB, data source: sample)`. Then find
-  `C:\work\26-cupotential-openmm-md\viz\on_off_dashboard\bundle.html` in the Windows Explorer and
+  `C:\work\cupotential-openmm-md\viz\on_off_dashboard\bundle.html` in the Windows Explorer and
   double-click it. The page carries a yellow banner saying that this is sample data, which is exactly what is
   expected.
 
@@ -420,8 +420,8 @@ path was not run on the development machine** (which is Windows 11 + WSL2); see 
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader
 ldd --version | head -n 1
 mkdir -p ~/work && cd ~/work
-tar -xzf "<下载目录 / download folder>/26-cupotential-openmm-md-handover-<日期 / date>.tar.gz"
-cd 26-cupotential-openmm-md
+tar -xzf "<下载目录 / download folder>/cupotential-openmm-md-handover-<日期 / date>.tar.gz"
+cd cupotential-openmm-md
 bash setup_env.sh
 bash in_env.sh python check_env.py
 bash in_env.sh bash run_all.sh --quick
@@ -639,7 +639,7 @@ This document writes every command through `in_env.sh` because that form holds i
 ### 4.3 从 Windows 一侧启动 / Starting from the Windows side
 
 ```powershell
-wsl.exe --cd "C:\work\26-cupotential-openmm-md" -- bash in_env.sh python check_env.py
+wsl.exe --cd "C:\work\cupotential-openmm-md" -- bash in_env.sh python check_env.py
 ```
 
 **[中]** 在 PowerShell 里，`wsl.exe --cd "<项目的 Windows 路径>" -- <命令>` 在默认的 WSL 发行版里执行同一条
@@ -1791,7 +1791,7 @@ so a plain `python3 report_results.py ...` without `in_env.sh` works as well. On
 
 | | 方式 (a)：Cursor 连到 WSL | 方式 (b)：直接打开 Windows 上的目录 |
 |---|---|---|
-| 怎么打开 | 先装 WSL 扩展（Cursor 里叫 `anysphere.remote-wsl`，VS Code 里叫 `ms-vscode-remote.remote-wsl`），连到 WSL（窗口左下角显示 `WSL: ...`），再 File > Open Folder 打开 `/mnt/c/work/26-cupotential-openmm-md`。原生 Linux 上直接打开目录就是这种方式。 | File > Open Folder 打开 `C:\work\26-cupotential-openmm-md`。 |
+| 怎么打开 | 先装 WSL 扩展（Cursor 里叫 `anysphere.remote-wsl`，VS Code 里叫 `ms-vscode-remote.remote-wsl`），连到 WSL（窗口左下角显示 `WSL: ...`），再 File > Open Folder 打开 `/mnt/c/work/cupotential-openmm-md`。原生 Linux 上直接打开目录就是这种方式。 | File > Open Folder 打开 `C:\work\cupotential-openmm-md`。 |
 | 任务（Terminal > Run Task...） | 能用：直接在 WSL 里执行 `bash in_env.sh ...`。 | 能用：经由 `wsl.exe --cd <项目目录> -- bash in_env.sh ...` 在**默认的** WSL 发行版里执行同一条命令。默认发行版不是装了环境的那个时，要在 `tasks.json` 里每个 `"windows"` 段的 `"--cd"` 前面加上 `"-d", "<发行版名>"`。 |
 | 运行 / 调试配置（F5） | 能用（需要 Python 和 debugpy 扩展）。 | **不能用**：解释器在 WSL 里，Windows 上不存在。请用任务。 |
 | 需要的扩展 | `ms-python.python`、`ms-python.debugpy`、`charliermarsh.ruff` 和 WSL 扩展（打开目录时编辑器会提示安装）。 | 不需要任何扩展。 |
@@ -1854,7 +1854,7 @@ the project folder, and both work:
 
 | | Mode (a): Cursor attached to WSL | Mode (b): the Windows folder opened directly |
 |---|---|---|
-| How to open | Install the WSL extension (`anysphere.remote-wsl` in Cursor, `ms-vscode-remote.remote-wsl` in VS Code), connect to WSL (the lower-left corner shows `WSL: ...`), then File > Open Folder on `/mnt/c/work/26-cupotential-openmm-md`. On native Linux, opening the folder is this mode. | File > Open Folder on `C:\work\26-cupotential-openmm-md`. |
+| How to open | Install the WSL extension (`anysphere.remote-wsl` in Cursor, `ms-vscode-remote.remote-wsl` in VS Code), connect to WSL (the lower-left corner shows `WSL: ...`), then File > Open Folder on `/mnt/c/work/cupotential-openmm-md`. On native Linux, opening the folder is this mode. | File > Open Folder on `C:\work\cupotential-openmm-md`. |
 | Tasks (Terminal > Run Task...) | Work: `bash in_env.sh ...` runs right there in WSL. | Work: the same command runs in the **default** WSL distribution through `wsl.exe --cd <project folder> -- bash in_env.sh ...`. When the default distribution is not the one that holds the environment, add `"-d", "<distribution>"` before `"--cd"` in every `"windows"` block of `tasks.json`. |
 | Run / debug configurations (F5) | Work (the Python and debugpy extensions are needed). | **Do not work**: the interpreter lives inside WSL and does not exist on Windows. Use the tasks. |
 | Extensions needed | `ms-python.python`, `ms-python.debugpy`, `charliermarsh.ruff` and the WSL extension (the editor offers to install them when the folder is opened). | None. |
@@ -2693,7 +2693,7 @@ download sizes), and versions and requirements. The fixture data of the tests is
 ```bash
 bash scripts/make_handover.sh --list                                  # 先看会打包哪些文件 / first look at what would be packed
 bash scripts/make_handover.sh                                         # 写到项目旁边 / written next to the project: ../<folder>-handover-<date>.tar.gz
-bash scripts/make_handover.sh /path/to/26-cupotential-openmm-md.zip   # 或者指定路径，.tar.gz / .tgz / .zip / or an explicit path
+bash scripts/make_handover.sh /path/to/cupotential-openmm-md.zip   # 或者指定路径，.tar.gz / .tgz / .zip / or an explicit path
 ```
 
 **[中]** `scripts/make_handover.sh` 把项目打成一个可以交出去的压缩包（需要在 git 检出里运行，只用 `git`、
@@ -2726,7 +2726,7 @@ bash scripts/make_handover.sh /path/to/26-cupotential-openmm-md.zip   # 或者�
   文件一个一个列出来（`not committed / 未提交: ...`）：交出去之前逐个看一眼。
 - **它打印**：压缩包的路径、文件数（其中有多少还没有提交）、解压后和压缩后的大小、SHA-256、核对的结果，
   以及一段提醒：哪些东西不能加进这个压缩包、也不能和它一起发出去。
-- **收到的人怎么开始**：解压得到一个目录 `26-cupotential-openmm-md/`，进入它，按本文的
+- **收到的人怎么开始**：解压得到一个目录 `cupotential-openmm-md/`，进入它，按本文的
   [快速开始](#quick-start)做。收到压缩包的一方没有 `.git`，不能再用这个脚本打包：要转交，请直接转发收到的
   那个压缩包。
 
@@ -2773,7 +2773,7 @@ inside a git checkout and uses `git`, `tar` or `zip`, and `bash` only):
 - **It prints** the path of the archive, the number of files (and how many of them are not committed yet),
   the size unpacked and packed, the SHA-256, the outcome of its verification, and a reminder of what must not
   be added to the archive or sent along with it.
-- **How the receiver starts**: unpacking gives one folder `26-cupotential-openmm-md/`; change into it and
+- **How the receiver starts**: unpacking gives one folder `cupotential-openmm-md/`; change into it and
   follow the [quick start](#quick-start) of this document. Whoever received the archive has no `.git` and
   cannot pack again with this script: to pass the project on, forward the archive as it was received.
 

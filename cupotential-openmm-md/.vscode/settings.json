@@ -9,10 +9,10 @@
   //
   // 打开本目录有两种方式，两种都能用：
   //   (a) Cursor 连到 WSL（Remote-WSL，窗口左下角显示 "WSL: ..."），再打开项目目录在 WSL 里的
-  //       路径，例如 /mnt/c/work/26-cupotential-openmm-md。
+  //       路径，例如 /mnt/c/work/cupotential-openmm-md。
   //       Python 扩展直接用 WSL 里的 conda 环境 cupotential：按 F5 运行 launch.json 里的配置，
   //       测试面板运行 tests/。本文件里 python.* 的设置就是给这种方式用的。
-  //   (b) Cursor 直接打开 Windows 上的目录（例如 C:\work\26-cupotential-openmm-md）。cuPotential
+  //   (b) Cursor 直接打开 Windows 上的目录（例如 C:\work\cupotential-openmm-md）。cuPotential
   //       只支持 Linux，Windows 上没有这个环境，所以下面的解释器路径在这种方式下不存在 —— 这是
   //       预期的，不用理会。这时请用 tasks.json 里的任务（Terminal > Run Task... >
   //       "cuPotential: ..."），它们经由 wsl.exe 在 WSL 里运行同样的命令。
@@ -25,11 +25,11 @@
   //
   // There are two ways to open this folder, and both work:
   //   (a) Cursor attached to WSL (Remote-WSL, the lower-left corner shows "WSL: ..."), then open
-  //       the project folder by its path inside WSL, e.g. /mnt/c/work/26-cupotential-openmm-md.
+  //       the project folder by its path inside WSL, e.g. /mnt/c/work/cupotential-openmm-md.
   //       The Python extension uses the conda environment cupotential inside WSL directly: F5 runs
   //       the configurations of launch.json and the Testing panel runs tests/. The python.* settings
   //       of this file are for this way.
-  //   (b) Cursor opened on the Windows folder (e.g. C:\work\26-cupotential-openmm-md). cuPotential
+  //   (b) Cursor opened on the Windows folder (e.g. C:\work\cupotential-openmm-md). cuPotential
   //       supports Linux only and the environment does not exist on Windows, so the interpreter
   //       path below does not exist in this mode -- that is expected and can be ignored. Use the
   //       tasks of tasks.json instead (Terminal > Run Task... > "cuPotential: ..."); they run the

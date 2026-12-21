@@ -76,8 +76,8 @@ digital_bio/
 │   ├── codonfm/
 │   ├── colabdesign/
 │   └── ...                      # 12 subdirectories
+├── cupotential-openmm-md/       # Demos, tests, page and its own README (zh + EN)
 ├── projects/                    # Self-contained reproduction projects
-│   ├── 26-cupotential-openmm-md/ # Demos, tests, page and its own README (zh + EN)
 │   └── 26-rfd4-proteina/        # Own src/, tests/, benchmarks/, viz/ and pyproject
 └── scripts/                     # Build and test helpers
     └── build/
@@ -194,8 +194,8 @@ lengths, and downstream applications for each file.
   TYK2, MD throughput on the JACS / FEP+ benchmark set, one relative binding free energy edge
   (TYK2 ejm_31 -> ejm_42) -- and draws figures, a report and an interactive page from your
   own runs
-- **Where**: `projects/26-cupotential-openmm-md/`; start with its README (Chinese and
-  English). It sets up its own environment with `setup_env.sh`
+- Start with the [Chinese and English README](cupotential-openmm-md/README.md) in
+  `cupotential-openmm-md/`. The project sets up its own environment with `setup_env.sh`.
 - **Results**: none are published here. cuPotential is early-access software, and section
   2.12 of its licence does not allow its performance, benchmark, accuracy or functionality
   data to be distributed or disclosed to third parties without NVIDIA's prior written
@@ -273,7 +273,7 @@ full workflow documentation.
 - **Model Weights**: [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/)
 
 See individual project LICENSE files for details.
-`projects/26-cupotential-openmm-md/` states its licences in section 14 of its README: its own
+`cupotential-openmm-md/` states its licences in section 14 of its README: its own
 code, the vendored input data, and the separately licensed cuPotential runtime that you
 install yourself.
 

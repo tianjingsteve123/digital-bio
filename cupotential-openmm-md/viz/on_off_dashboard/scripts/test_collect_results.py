@@ -105,7 +105,7 @@ UNTOUCHED = [
     "bash in_env.sh python demo2_md_on_off.py --systems benzene:3.2,water:4.0",
     "/opt/home/alice/data",
     "/homework/alice",
-    "/mnt/c/work/projects/26-cupotential-openmm-md",
+    "/mnt/c/work/cupotential-openmm-md",
     "nv.NonbondedForce (C2 Prolate splitting)",
     "minimised and equilibrated on stock OpenMM (NPT, 2 fs), shared by both arms",
     "/rootfs/x",
