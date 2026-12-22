@@ -3,6 +3,8 @@
 正文快照来自 `rfd4-proteina/docs/model-explained.md`，核对日期 2026-12-22。
 正文内容与公式完整保留。PDF 将代码对照放在计算预算和参考资料之前；网页专用下载控件和 HTML 打开说明由封面项目链接替代。
 
+这里的正文快照保留 TeX 排版语法。GitHub 阅读版改用受保护的数学围栏与行内代码包装，以避免网页把星号、反斜杠或中文标点误作 Markdown；两版公式含义一致。
+
 ## 重建
 
 需要 Python 3、`mistune>=3` 和 Tectonic 0.17（或提供同等宏包的 XeLaTeX）。
