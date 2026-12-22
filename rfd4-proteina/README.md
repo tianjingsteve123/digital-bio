@@ -7,15 +7,14 @@ laptop GPU — and shows you the result.**
 
 ## 模型解释 / Understand the model
 
-**[四个机制的公式与图解](docs/model-explained.md)** · **[下载 PDF](docs/rfd4-proteina-explained.pdf)** · [交互图解](viz/model_explainer/index.html)
+**[看懂 RFD4-Proteina 的计算图](docs/model-explained.md)** · **[PDF 图解 · 15 页](docs/rfd4-proteina-explained.pdf)** · [交互实验](viz/model_explainer/index.html#tensor-cost)
 
-从 single/pair 关系表示、recycling、立体化学到 best-of-four 探索训练，
-逐步解释计算过程，并对照本仓库代码标明已实现与尚未实现的部分。
-GitHub 可直接阅读公式和静态图；交互版下载仓库后用浏览器打开。
+从矩阵的一个格子读起，看看长度翻倍为何让关系张量占用四倍空间、稠密三角收缩需要八倍运算。
+再沿着代码数清楚，参考模型的 60 个名义步如何对应 216 次主干计算。
+图解也讨论镜像几何、联合损失与梯度去向。下载仓库后，用浏览器打开交互实验即可离线操作。
 
-Equations, diagrams, and browser experiments for four model mechanisms, with a
-source-linked comparison between the official method and this reference implementation.
-GitHub renders the written guide and figures; open the interactive HTML locally after downloading.
+Trace one matrix entry through a tensor contraction, count repeated trunk calls and follow the gradients.
+The illustrated guide links the published method to specific lines in the reference code. Open the interactive HTML locally after downloading the repository.
 
 > ### ▶ 先看结果 / see the result first
 > **[`viz/denovo_design/index.html`](viz/denovo_design/index.html)** —— 一次真实 GPU 运行的结果页：

@@ -3,7 +3,7 @@
 \usepackage{fontspec,xeCJK}
 \setmainfont{STIXGeneral}
 \setsansfont{Arial}
-\setmonofont{Menlo}[Scale=0.83]
+\setmonofont{Menlo}[Scale=0.87]
 \setCJKmainfont{Songti SC}
 \setCJKsansfont{Hiragino Sans GB}
 \setCJKmonofont{Hiragino Sans GB}
@@ -11,10 +11,13 @@
 \setmathfont{STIX Two Math}
 \usepackage{xcolor,graphicx,tikz}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\definecolor{sea}{HTML}{BCDCD8}
+\definecolor{pale}{HTML}{F2F6F5}
+\definecolor{slate}{HTML}{365B72}
 \definecolor{ink}{HTML}{162B31}
-\definecolor{muted}{HTML}{53666B}
-\definecolor{teal}{HTML}{087B78}
-\definecolor{copper}{HTML}{A85937}
+\definecolor{muted}{HTML}{465C61}
+\definecolor{teal}{HTML}{006C69}
+\definecolor{copper}{HTML}{9F482A}
 \definecolor{paper}{HTML}{FCFBF7}
 \definecolor{wash}{HTML}{ECF4F2}
 \definecolor{sand}{HTML}{F5EDE0}
@@ -26,15 +29,15 @@
 \usepackage{titlesec}
 \titleformat{\section}{\sffamily\LARGE\bfseries\color{ink}}{}{0pt}{}
 \titleformat{\subsection}{\sffamily\large\bfseries\color{teal}}{}{0pt}{}
-\titlespacing*{\section}{0pt}{0pt}{16pt}
-\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\titlespacing*{\section}{0pt}{0pt}{11pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
 \usepackage{caption}
 \usepackage{float}
 \captionsetup{font=small,labelfont=bf,skip=7pt}
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\color{muted}RFD4-PROTEINA / VISUAL FIELD NOTES}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}RFD4-PROTEINA \quad / \quad COMPUTATION \& GEOMETRY}
 \fancyhead[R]{\sffamily\footnotesize\color{muted}\nouppercase{\rightmark}}
 \fancyfoot[L]{\sffamily\footnotesize\color{muted}Tianjing Zhang · 2026.12}
 \fancyfoot[R]{\sffamily\footnotesize\color{muted}\thepage\ /\ \pageref*{LastPage}}
@@ -42,15 +45,22 @@
 \renewcommand{\footrulewidth}{0pt}
 \renewcommand{\subsectionmark}[1]{}
 \usepackage[unicode,colorlinks=true,linkcolor=teal,urlcolor=teal,bookmarksopen=true,pdfborder={0 0 0}]{hyperref}
-\hypersetup{pdftitle={看懂 RFD4-Proteina：关系、循环、手性与探索},pdfauthor={Tianjing Zhang},pdfsubject={原生方法、公式图解与本地代码实现边界},pdfkeywords={RFD4-Proteina, recycling, chirality, flow matching, Chinese}}
+\hypersetup{pdftitle={看懂 RFD4-Proteina 的计算图},pdfauthor={Tianjing Zhang},pdfsubject={从张量形状和运算量到几何与梯度},pdfkeywords={RFD4-Proteina, recycling, chirality, flow matching, Chinese}}
 \usepackage{needspace}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{#1}}
+\newcommand{\chapterhead}[3]{%
+  \clearpage\markboth{#2}{#2}%
+  {\sffamily\small\bfseries\color{teal}#1}\par\vspace{2pt}%
+  \section{#3}%
+  \markboth{#2}{#2}%
+}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt plus 1pt minus 1pt}
 \linespread{1.14}
 \setlength{\abovedisplayskip}{9pt}
 \setlength{\belowdisplayskip}{9pt}
 \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
-\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 1pt minus 1pt}
 \emergencystretch=2em
 \widowpenalty=10000
 \clubpenalty=10000

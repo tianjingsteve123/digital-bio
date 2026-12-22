@@ -1,0 +1,35 @@
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.append style={inner sep=1.5pt}]
+  \path[use as bounding box] (0,0) rectangle (16.1,4.86);
+  \node[anchor=west,text=slate] at (.02,4.56)
+    {独立标量示例\qquad $K=4$\qquad $\eta=0.2$};
+  \node[anchor=east] at (16.04,4.56)
+    {$y'_2=y_2-\eta\,g\qquad g=\partial L/\partial y_2$};
+  \draw[faint] (0,4.13) -- (16.1,4.13);
+  % Common horizontal scale: 30 cm per scalar unit. Both paths start at .65.
+  \draw[muted,dashed] (4.15,.78) -- (4.15,3.43);
+  \draw[muted,dashed] (14.65,.78) -- (14.65,3.45);
+  \node[text=muted,anchor=south] at (4.15,3.48) {起点 $y_2$};
+  \node[text=muted,anchor=south] at (14.65,3.48) {目标 $y^*$};
+  \draw[line,dashed] (5.20,.78) -- (5.20,2.95);
+  \draw[line,dashed] (8.35,.78) -- (8.35,1.69);
+  \node[anchor=west,text=copper,font=\sffamily\small\bfseries] at (0,2.95)
+    {平均损失\enspace mean};
+  \node[anchor=west,text=teal,font=\sffamily\small\bfseries] at (0,1.69)
+    {最小损失\enspace best};
+  \foreach \level in {2.95,1.69}{
+    \draw[faint] (4.15,\level) -- (14.65,\level);
+    \fill[ink] (4.15,\level) circle (2.4pt);
+  }
+  \draw[copper,-{Latex[length=7pt]},line width=1.7pt] (4.15,2.95) -- (5.20,2.95);
+  \draw[teal,-{Latex[length=7pt]},line width=1.7pt] (4.15,1.69) -- (8.35,1.69);
+  \node[anchor=west,text=copper,fill=white] at (5.42,2.95)
+    {$g=-0.175\quad \Delta y_2=+0.035$};
+  \node[anchor=west,text=teal,fill=white] at (8.57,1.69)
+    {$g=-0.700\quad \Delta y_2=+0.140$};
+  \draw[slate,->,line width=.7pt] (3.62,.78) -- (15.52,.78);
+  \foreach \pos/\value in {4.15/0.65,5.20/0.685,8.35/0.79,14.65/1.00}{
+    \draw[slate] (\pos,.84) -- (\pos,.67);
+    \node[anchor=north] at (\pos,.59) {$\value$};
+  }
+  \node[anchor=west,text=slate] at (0,.78) {更新后的位置};
+\end{tikzpicture}

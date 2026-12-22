@@ -1,37 +1,53 @@
 \hypersetup{pageanchor=false}
 \begin{titlepage}
 \pagecolor{paper}
-\vspace*{5mm}
-{\sffamily\small\color{teal}MODEL NOTES / 2026.12}\par
-\vspace{18mm}
-{\sffamily\fontsize{37}{45}\selectfont\bfseries RFD4-Proteina}\par
-\vspace{7mm}
-{\sffamily\fontsize{24}{34}\selectfont 看懂分子设计中的\\关系、循环、手性与探索}\par
-\vspace{10mm}
-{\large 一份从几何直觉走到公式，再走回代码的图解。}\par
-\vspace{10mm}
-\begin{tikzpicture}[x=1cm,y=1cm]
-\draw[line,line width=0.8pt] (0,0)--(16,0);
-\foreach \x/\label/\num in {0/关系表示/01,4.1/内层循环/02,8.2/立体化学/03,12.3/探索训练/04}{
-\node[anchor=north west,text=teal,font=\sffamily\footnotesize] at (\x,-.3){\num};
-\node[anchor=north west,font=\sffamily\large] at (\x,-.85){\label};
-}
-\end{tikzpicture}\par
-\vspace{17mm}
-\begin{minipage}{.87\linewidth}
-这四个问题决定了模型怎样交换关系信息、怎样在每一步投入更多计算、怎样避免把镜像误认作同一构型，以及怎样在训练时给不同解留下空间。
-
-本文依据原论文补充材料和公开原生代码。公式描述的是原生方法；本仓库的缩放参考模型实现到哪一步，另以逐项对照说明。图中的数值都是教学计算，不是新的蛋白设计结果或实验成功率。
-\end{minipage}
-\vfill
-\begin{tikzpicture}[x=1cm,y=1cm]
-\draw[line,line width=.8pt] (0,0)--(16,0);
-\end{tikzpicture}\par
+{\sffamily\small\bfseries\color{teal}DIGITAL BIOLOGY \quad / \quad MODEL NOTES\hfill 2026.12}\par
 \vspace{4mm}
-{\sffamily Tianjing Zhang}\par
-{\small\color{muted}核对日期：2026 年 12 月 22 日\quad ·\quad 中文完整图解版}\par
+{\color{teal}\hrule height 1pt}
+\vspace{14mm}
+{\sffamily\fontsize{43}{50}\selectfont\bfseries RFD4-Proteina}\par
 \vspace{3mm}
-\href{https://github.com/tianjingsteve123/digital-bio/tree/main/rfd4-proteina}{\small 查看项目源码与交互图解 $\nearrow$}
+{\sffamily\fontsize{25}{32}\selectfont 看懂模型的计算图}\par
+\vspace{5mm}
+{\large 从一个矩阵元素出发，追踪张量、循环与梯度。}\par
+\vspace{11mm}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.append style={inner sep=1pt}]
+\path[use as bounding box] (0,0) rectangle (16.6,6.98);
+\fill[ink] (0,0) rectangle (16.6,6.98);
+\foreach \dx/\sym/\lab/\row in {1.03/A/读取第 $i$ 行/4,6.39/B/读取第 $j$ 行/2,11.75/D/{写入 $(i,j)$}/0}{
+\begin{scope}[shift={(\dx,1.82)},x=.61cm,y=.61cm]
+\foreach \i in {0,...,5}{\foreach \j in {0,...,5}{
+\fill[white,opacity=.11] (\i,\j) rectangle ++(.93,.93);}}
+\ifnum\row>0
+\foreach \k/\a in {0/50,1/90,2/64,3/100,4/42,5/80}{
+\fill[sea!\a!teal] (\k,\row) rectangle ++(.93,.93);}
+\else
+\fill[sea,opacity=.32] (0,4) rectangle (5.93,4.93);
+\fill[sea,opacity=.32] (3,0) rectangle (3.93,5.93);
+\fill[orange!55!white] (3,4) rectangle (3.93,4.93);
+\fi
+\node[text=white,font=\sffamily\small] at (2.96,-.92){\lab};
+\end{scope}}
+\node[text=white,font=\Large] at (2.83,6.11){$A_c$};
+\node[text=white,font=\Large] at (8.21,6.11){$B_c$};
+\node[text=white,font=\Large] at (13.55,6.11){$\Delta Z_c$};
+\node[text=sea,font=\LARGE] at (5.53,3.63){\sffamily\small 点积};
+\node[text=sea,font=\LARGE] at (10.9,3.63){$\to$};
+\node[text=sea,font=\small] at (8.3,.53){$\Delta z_{ij,c}=\sum_k a_{ik,c}\,b_{jk,c}$};
+\end{tikzpicture}\par
+\vspace{10mm}
+\newcommand{\readrow}[3]{%
+\hyperref[sec:#1]{\sffamily\textbf{#2}\hfill{\small\color{muted}#3}\hspace{6mm}\makebox[12mm][r]{\textbf{\pageref*{sec:#1}}}}%
+\par\vspace{1.6mm}{\color{line}\hrule}\vspace{2.2mm}}
+\readrow{attention}{关系与张量}{同样是乘法，为什么多了一个求和轴}
+\readrow{recycling}{循环与计算量}{把 60 步拆成 216 次主干计算}
+\readrow{chirality}{几何与手性}{六条边长无法区分的镜像}
+\readrow{gradient}{损失与梯度}{四个候选如何共享一组参数}
+\readrow{implementation}{源码与证据}{逐项核对论文和参考实现}
+\vfill
+{\sffamily\bfseries Tianjing Zhang\hfill\href{https://github.com/tianjingsteve123/digital-bio/blob/main/rfd4-proteina/docs/model-explained.md}{GitHub \enspace 在线阅读 $\nearrow$}}\par
+\vspace{1mm}
+{\small\color{muted}计算机科学图解版 \quad / \quad 2026 年 12 月 22 日}\par
 \end{titlepage}
 \hypersetup{pageanchor=true}
 \nopagecolor

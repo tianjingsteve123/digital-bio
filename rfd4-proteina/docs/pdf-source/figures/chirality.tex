@@ -1,27 +1,46 @@
-\begin{tikzpicture}[x=1cm,y=1cm]
-\foreach \dx/\name/\vol/\loss in {0/原构型/+0.7071/0,5.4/镜像/-0.7071/0.8228,10.8/压平/0/0.0400}{
-\node[anchor=west,font=\sffamily\bfseries,text=teal] at (\dx,0) {\name};
-\node[anchor=west,font=\small] at (\dx,-3.6) {$\widehat v=\vol$};
-\node[anchor=west,font=\small] at (\dx,-4.15) {$\ell_\chi=\loss$};
-}
-\begin{scope}[shift={(.6,-2.4)}]
-\coordinate (A) at (2.4,-.2);\coordinate (B) at (.8,1);\coordinate (C) at (2.4,1.6);\coordinate (D) at (0,0);
-\draw[teal,fill=wash] (A)--(B)--(C)--cycle;
-\draw[teal] (A)--(D)--(B);\draw[teal,dashed] (D)--(C);
-\foreach \p/\where in {A/right,B/above left,C/above,D/left}{\fill[teal] (\p) circle (2pt);\node[\where] at (\p){\p};}
-\end{scope}
-\begin{scope}[shift={(9.3,-2.4)},xscale=-1]
-\coordinate (A) at (2.4,-.2);\coordinate (B) at (.8,1);\coordinate (C) at (2.4,1.6);\coordinate (D) at (0,0);
-\draw[copper,fill=sand] (A)--(B)--(C)--cycle;
-\draw[copper] (A)--(D)--(B);\draw[copper,dashed] (D)--(C);
-\foreach \p/\where in {A/left,B/above right,C/above,D/right}{\fill[copper] (\p) circle (2pt);\node[\where] at (\p){\p};}
-\end{scope}
-\begin{scope}[shift={(11.4,-2.4)}]
-\coordinate (A) at (2.4,-.2);\coordinate (B) at (.8,1);\coordinate (C) at (2.4,-.2);\coordinate (D) at (0,0);
-\draw[muted,fill=wash] (A)--(B)--(D)--cycle;
-\foreach \p/\where in {B/above,D/left}{\fill[muted] (\p) circle (2pt);\node[\where] at (\p){\p};}
-\fill[muted] (A) circle (2pt);\node[right] at (A){A, C};
-\end{scope}
-\draw[line] (0,-4.7)--(16,-4.7);
-\node[text width=15.8cm,anchor=north west,align=left,font=\sffamily\footnotesize,text=muted] at (0,-5) {固定顶点顺序。原构型与镜像的六对距离完全相同，但标量三重积符号相反。压平示例令 A、C 重合，体积归零。示意几何取 $A=(1,0,0)$、$B=(0,1,0)$、$C=(1,0,1)$、$D=(0,0,0)$，归一化分母为 $\sqrt 2$，余量 $m=0.2$。};
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.append style={inner sep=1.6pt}]
+  \path[use as bounding box] (0,0) rectangle (16.1,5.25);
+  \draw[faint] (5.35,1.64) -- (5.35,5.2);
+  \draw[faint] (10.75,1.64) -- (10.75,5.2);
+  \foreach \dx/\name/\vol/\col/\comparison in {
+    2.65/原构型/1/teal/以六对距离为基准,
+    8.05/整体镜像/{-1}/copper/六对距离不变,
+    13.45/压平/0/slate/{$AC$、$BC$、$CD$ 改变}}{
+    \node[font=\sffamily\small\bfseries,text=\col] at (\dx,4.96)
+      {\name\quad $T=\vol$};
+    \node[text=ink] at (\dx,1.85) {\comparison};
+  }
+  \foreach \dx/\flip/\col/\tint in {1.45/1/teal/wash,9.25/-1/copper/sand}{
+    \begin{scope}[shift={(\dx,2.63)},xscale=\flip]
+      \coordinate (A) at (2.4,0);
+      \coordinate (B) at (.68,1.24);
+      \coordinate (C) at (2.15,1.54);
+      \coordinate (D) at (0,.18);
+      \fill[\tint] (A)--(B)--(C)--cycle;
+      \draw[\col,line width=.85pt] (A)--(B)--(C)--cycle (A)--(D)--(B);
+      \draw[\col,dashed,line width=.7pt] (D)--(C);
+      \foreach \p in {A,B,C,D}{\fill[\col] (\p) circle (2pt);}
+      \node[below=2.4pt] at (A) {$A$};
+      \node[above=2.4pt] at (B) {$B$};
+      \node[above=2.4pt] at (C) {$C$};
+      \node[below=2.4pt] at (D) {$D$};
+    \end{scope}
+  }
+  \begin{scope}[shift={(12.25,2.63)}]
+    \coordinate (A) at (2.4,0);
+    \coordinate (B) at (.68,1.24);
+    \coordinate (D) at (0,.18);
+    \draw[slate,line width=.85pt,fill=pale] (A)--(B)--(D)--cycle;
+    \foreach \p in {A,B,D}{\fill[slate] (\p) circle (2pt);}
+    \node[below=2.4pt] at (A) {$A=C$};
+    \node[above=2.4pt] at (B) {$B$};
+    \node[below=2.4pt] at (D) {$D$};
+  \end{scope}
+  \draw[faint] (0,1.54) -- (16.1,1.54);
+  \node[anchor=west,text=slate] at (.03,1.08) {原坐标};
+  \node[anchor=west] at (1.86,1.08)
+    {$A=(1,0,0)\qquad B=(0,1,0)\qquad C=(1,0,1)\qquad D=(0,0,0)$};
+  \node[anchor=west,text=slate] at (.03,.39) {原边长};
+  \node[anchor=west] at (1.86,.39)
+    {$AB=\sqrt{2}\quad AC=1\quad AD=1\quad BC=\sqrt{3}\quad BD=1\quad CD=\sqrt{2}$};
 \end{tikzpicture}

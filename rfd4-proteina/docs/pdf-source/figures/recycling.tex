@@ -1,19 +1,19 @@
-\begin{tikzpicture}[x=1cm,y=1cm]
-\fill[wash,rounded corners=4pt] (-.2,.6) rectangle (16,-3.3);
-\node[anchor=west,font=\sffamily\bfseries,text=teal] at (0,.2) {一个求解步内部：$X_t,t,C$ 保持不变};
-\node[card,fill=white,text width=2.5cm,minimum height=1cm] (embed) at (1.5,-1.25) {原始嵌入\\$s_0,z_0$};
-\node[card,fill=white,text width=2.5cm,minimum height=1cm] (one) at (5.2,-1.25) {第 1 轮主干\\$s^{(1)},z^{(1)}$};
-\node[card,fill=white,text width=2.5cm,minimum height=1cm] (two) at (9,-1.25) {第 2 轮主干\\$s^{(2)},z^{(2)}$};
-\node[card,fill=white,text width=2.5cm,minimum height=1cm] (last) at (13.1,-1.25) {第 $R_t$ 轮主干\\$s^{(R_t)},z^{(R_t)}$};
-\draw[arr] (embed)--(one);\draw[arr] (one)--node[above,font=\footnotesize] {$P_s,P_z$}(two);
-\draw[arr] (two)--node[above,font=\footnotesize] {$\cdots$}(last);
-\draw[teal,dashed,->] (embed.south)--(1.5,-2.5)-|(two.south);
-\draw[teal,dashed,->] (9,-2.5)-|([xshift=-6mm]last.south);
-\node[anchor=north,font=\sffamily\footnotesize,text=muted] at (7.7,-2.65) {每轮加回原始嵌入；共享同一组参数 $\theta$};
-\node[card,text width=3cm,minimum height=1cm] (head) at (13.1,-4.3) {输出头\\$v_x,v_\ell$};
-\node[card,fill=sand,text width=3.7cm,minimum height=1cm] (step) at (6.5,-4.3) {推进求解器\\$X_{t+\Delta t}$};
-\draw[arr] (last.south)--(head.north);\draw[arr] (head)--(step);
-\node[anchor=west,text width=3cm,align=left,font=\sffamily\footnotesize,text=muted] at (0,-4.3) {下一求解步：\newline 清零循环隐藏状态，\newline 重新计算嵌入。};
-\draw[arr] (step.west)--(3.3,-4.3);
-\node[anchor=north west,text width=15.8cm,align=left,font=\sffamily\footnotesize,text=copper] at (0,-5.3) {训练只从末轮主干反传，早期隐藏状态 detach。示意图省略 indicator、投影细节与真实采样器随机项。};
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.append style={inner sep=2.5pt}]
+\path[use as bounding box] (0,0) rectangle (16.1,5.44);
+\draw[slate,dashed,line width=.9pt] (1.8,4.94)--(10.1,4.94);
+\node[anchor=east,text=slate] at (16.04,4.94){每轮读入相同的 $s_0, z_0$};
+\foreach \x/\r in {1.8/1,5.95/2,10.1/3}{
+\draw[slate,dashed,->,line width=.9pt] (\x,4.94)--(\x,4.1);
+\fill[wash,rounded corners=2pt] (\x-1.6,2.58) rectangle (\x+1.6,4.08);
+\node[font=\sffamily\bfseries\small] at (\x,3.6){第 \r\ 轮主干};
+\node at (\x,3.02){$s^{(\r)},z^{(\r)}$};}
+\foreach \x in {3.4,7.55,11.7}{\draw[arr] (\x,3.33)--(\x+.95,3.33);}
+\fill[sea,rounded corners=2pt] (12.65,2.58) rectangle (15.96,4.08);
+\node[align=center] at (14.3,3.33){\textbf{输出头}\\[3pt]$v_x,\ v_\ell$};
+\draw[copper,line width=1.25pt,->,rounded corners=3pt] (14.3,2.54)--(14.3,1.48)--(10.1,1.48)--(10.1,2.54);
+\draw[copper,line width=1.25pt] (10.1,1.48)--(8,1.48);
+\draw[copper,line width=1.7pt] (8,1.17)--(8,1.79);
+\node[text=copper,anchor=east] at (7.6,1.48){上一轮隐藏状态在此截断};
+\node[text=copper,anchor=west] at (8.2,.54){训练时，梯度回到末轮主干};
+\node[text=teal,anchor=west] at (.16,.54){三次前向共享参数 $\theta$};
 \end{tikzpicture}

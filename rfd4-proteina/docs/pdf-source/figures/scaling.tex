@@ -1,0 +1,29 @@
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.append style={inner sep=1pt}]
+  \path[use as bounding box] (0,0) rectangle (16.1,5.04);
+  \node[anchor=west,text=teal,font=\sffamily\bfseries] at (.03,4.73) {长度翻倍};
+  \node[anchor=east,text=slate] at (5.54,4.73) {$N=1{,}024$};
+  \node[anchor=east,text=slate] at (8.60,4.73) {$N=2{,}048$};
+  \node[anchor=west,text=slate] at (9.31,4.73) {各项以原值为 1 倍};
+  \draw[faint] (0,4.30) -- (16.1,4.30);
+  % All bars share a zero and a scale of 0.71 cm per multiple.
+  \foreach \mult in {2,4,6,8}{
+    \draw[line,densely dashed,line width=.5pt]
+      ({9.31+.71*\mult},1.31) -- ({9.31+.71*\mult},4.15);
+  }
+  \foreach \y/\name/\initial/\finalval/\mult/\tone in {
+    3.74/{位置数 $N$}/{1,024}/{2,048}/2/slate,
+    2.77/{pair 张量}/{768 MiB}/{3 GiB}/4/teal,
+    1.80/{三角收缩}/{2.147 GFLOP}/{17.180 GFLOP}/8/copper}{
+    \node[anchor=west] at (.03,\y) {\name};
+    \node[anchor=east,text=muted] at (5.54,\y) {\initial};
+    \node[anchor=east,text=ink] at (8.60,\y) {\finalval};
+    \fill[\tone] (9.31,{\y-.195}) rectangle ({9.31+.71*\mult},{\y+.195});
+    \node[anchor=west,text=\tone,font=\sffamily\small\bfseries]
+      at ({9.44+.71*\mult},\y) {\mult\,倍};
+  }
+  \draw[faint] (0,1.19) -- (16.1,1.19);
+  \node[anchor=west,text=muted] at (.03,.83) {单个 BF16 张量\enspace $B=1,\ c_p=384$};
+  \node[anchor=east,text=muted] at (16.04,.83) {单方向、单通道收缩\enspace $2N^3$ FLOP};
+  \node[anchor=west,text=ink] at (.03,.27)
+    {FLOP 表示浮点运算量，FLOP/s 表示每秒完成的浮点运算量。};
+\end{tikzpicture}

@@ -1,20 +1,26 @@
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[anchor=west,text=teal,font=\sffamily\bfseries] at (0,0) {关系经过第三个位置汇合};
-\node[circle,draw=teal,fill=wash,minimum size=1cm] (i) at (1.1,-2.3) {$i$};
-\node[circle,draw=teal,fill=wash,minimum size=1cm] (j) at (6,-2.3) {$j$};
-\node[circle,draw=copper,fill=sand,minimum size=1cm] (k) at (3.55,-.8) {$k$};
-\draw[arr] (i)--node[above left,font=\small] {$a_{ik,c}$}(k);
-\draw[arr] (k)--node[above right,font=\small] {$b_{jk,c}$}(j);
-\draw[teal,line width=1.6pt] (i)--node[below=4pt] {$\Delta z_{ij,c}=\sum_k a_{ik,c}b_{jk,c}$}(j);
-\node[text width=7cm,anchor=north west,align=left,font=\sffamily\footnotesize,text=muted] at (0,-3.25) {这里的 $a,b$ 来自 pair 投影。\newline single $\rightarrow$ pair 的 $a_i\odot b_j$ 是另一种计算。};
-\draw[line] (8,-.15)--(8,-4.5);
-\node[anchor=west,text=teal,font=\sffamily\bfseries] at (8.7,0) {长度翻倍，存储乘四};
-\node[anchor=west,font=\small] at (8.7,-.7) {$M=N^2c_pb\quad(c_p=384,\ b=2)$};
-\node[anchor=west,font=\sffamily\footnotesize] at (8.7,-1.35) {$N=1024$};
-\fill[teal] (8.7,-1.6) rectangle (10.4,-1.97);
-\node[anchor=west,font=\sffamily\footnotesize] at (10.6,-1.78) {768 MiB};
-\node[anchor=west,font=\sffamily\footnotesize] at (8.7,-2.5) {$N=2048$};
-\fill[teal] (8.7,-2.75) rectangle (15.5,-3.12);
-\node[anchor=west,font=\sffamily\footnotesize] at (8.7,-3.5) {3 GiB};
-\node[text width=7cm,anchor=north west,align=left,font=\sffamily\footnotesize,text=muted] at (8.7,-4.05) {仅一个 BF16 pair 张量；尚未计入梯度、\newline 优化器、其他激活与运行时缓冲。};
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.append style={inner sep=1.6pt}]
+\path[use as bounding box] (0,0) rectangle (16.1,5.25);
+\foreach \x/\k/\a/\b/\v in {4.5/2/0.80/0.60/{+0.48},7.15/3/{-0.30}/0.40/{-0.12},9.8/5/0.50/{-0.60}/{-0.30}}{
+\node[text=muted] at (\x,4.9){$k=\k$};
+\fill[wash] (\x-1.14,3.55) rectangle (\x+1.14,4.39);
+\node at (\x,3.97){$\a$};
+\node[text=muted] at (\x,3.17){$\times$};
+\fill[pale] (\x-1.14,1.93) rectangle (\x+1.14,2.77);
+\node at (\x,2.35){$\b$};
+\draw[->,slate] (\x,1.9)--(\x,1.26);
+\node[text=teal,font=\sffamily\large] at (\x,.82){$\v$};}
+\node[anchor=west] at (.1,3.97){$A$ 的第 1 行};
+\node[anchor=west] at (.1,2.35){$B$ 的第 4 行};
+\node[anchor=west,text=teal] at (.1,.82){各项贡献};
+\foreach \x in {5.825,8.475}{\node[text=muted] at (\x,.82){$+$};}
+\begin{scope}[shift={(12.76,1.85)},x=.56cm,y=.56cm]
+\fill[wash] (0,0) rectangle (5,5);
+\fill[sea] (0,4) rectangle (5,5);
+\fill[sea] (3,0) rectangle (4,5);
+\draw[white,line width=1pt,step=.56cm] (0,0) grid (5,5);
+\fill[copper] (3,4) rectangle (4,5);
+\end{scope}
+\node at (14.16,4.98){输出 $\Delta Z_c$};
+\draw[arr] (10.84,.82)--(12.21,.82);
+\node[text=copper,font=\large] at (14.17,.82){$\Delta z_{14,c}=0.06$};
 \end{tikzpicture}

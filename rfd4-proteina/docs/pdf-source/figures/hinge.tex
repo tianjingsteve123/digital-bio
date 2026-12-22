@@ -1,0 +1,35 @@
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.append style={inner sep=1.5pt}]
+  \path[use as bounding box] (0,0) rectangle (16.1,5.65);
+  % Horizontal position = 8 + 8 v, vertical position = .92 + 3.85 L.
+  \fill[wash] (9.6,.92) rectangle (14.90,4.77);
+  \foreach \level/\label in {.92/0,2.845/0.5,4.77/1}{
+    \draw[faint] (1.6,\level) -- (9.6,\level);
+    \node[anchor=east,text=muted] at (1.43,\level) {$\label$};
+  }
+  \draw[slate,->,line width=.75pt] (1.6,.92) -- (1.6,5.32);
+  \node[anchor=east,text=slate] at (1.4,5.32) {$\ell_\chi$};
+  \draw[slate,->,line width=.75pt] (1.6,.92) -- (15.33,.92);
+  \node[anchor=west,text=slate] at (15.42,.92) {$\widehat v$};
+  \draw[muted,dashed,line width=.6pt] (9.6,.92) -- (9.6,4.77);
+  \node[anchor=west,text=teal,font=\sffamily\small\bfseries] at (9.84,4.37)
+    {达到余量后损失为零};
+  \node[anchor=west,text=slate] at (9.84,3.74) {$s=+1,\quad m=0.2$};
+  \node[anchor=west] at (9.84,3.05)
+    {$\ell_\chi=[\max(0,0.2-\widehat v)]^2$};
+  \draw[muted,dashed,line width=.6pt] (2.34315,.92) -- (2.34315,4.08794);
+  \draw[teal,line width=1.55pt,line cap=round]
+    plot[domain=-.8:.2,samples=80,variable=\v] ({8+8*\v},{.92+3.85*(.2-\v)^2})
+    -- (14.90,.92);
+  \foreach \pos/\label in {2.34315/{-0.7071},8/0,9.6/0.2,13.65685/{+0.7071}}{
+    \draw[slate] (\pos,.92) -- (\pos,.78);
+    \node[anchor=north] at (\pos,.69) {$\label$};
+  }
+  \fill[copper] (2.34315,4.08794) circle (2.9pt);
+  \node[anchor=west,text=copper] at (2.60,4.12) {镜像\quad $0.8228$};
+  \fill[slate] (8,1.074) circle (2.9pt);
+  \draw[slate] (8,1.23) -- (8,1.71);
+  \node[anchor=south,text=slate] at (8,1.72) {压平\quad $0.0400$};
+  \fill[teal] (13.65685,.92) circle (2.9pt);
+  \draw[teal] (13.65685,1.08) -- (13.65685,1.57);
+  \node[anchor=south,text=teal] at (13.65685,1.58) {原构型\quad $0$};
+\end{tikzpicture}

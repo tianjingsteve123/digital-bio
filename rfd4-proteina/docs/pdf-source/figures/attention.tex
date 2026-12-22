@@ -1,0 +1,20 @@
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.append style={inner sep=1.8pt}]
+\path[use as bounding box] (0,0) rectangle (16.1,5.4);
+\foreach \x/\lab/\dim/\vol in {2.15/位置对的特征/{[B,N,N,c_p]}/768,8.05/按头投影/{[B,N,N,H]}/24,13.95/变换索引顺序/{[B,H,N,N]}/24}{
+\node[font=\sffamily\small\bfseries] at (\x,5.03){\lab};
+\fill[wash,rounded corners=2pt] (\x-2.05,3.27) rectangle (\x+2.05,4.57);
+\node at (\x,4.18){$\dim$};
+\node[text=teal] at (\x,3.68){\vol\ MiB};}
+\draw[arr] (4.23,3.82)--(5.97,3.82);
+\node[text=teal] at (5.1,4.3){$384\to12$};
+\draw[->,slate,line width=.9pt,dashed] (10.12,3.82)--(11.86,3.82);
+\node[text=slate] at (11,4.3){视图};
+\draw[faint] (0,2.87)--(16.1,2.87);
+\node[anchor=west,text=muted] at (.02,2.41){固定一个查询 $i$，看它分给两个位置的权重};
+\foreach \y/\frac/\lab/\x/\yval in {1.62/.5/{$(0,0)$}/50/50,.59/.25/{$(0,\ln 3)$}/25/75}{
+\node[anchor=west] at (.02,\y){分数\quad \lab};
+\fill[teal] (4.33,\y-.38) rectangle (4.33+11.6*\frac,\y+.38);
+\fill[sea] (4.33+11.6*\frac,\y-.38) rectangle (15.93,\y+.38);
+\node[text=white,font=\sffamily\bfseries\small] at (4.33+5.8*\frac,\y){$\x\%$};
+\node[text=ink,font=\sffamily\bfseries\small] at (10.13+5.8*\frac,\y){$\yval\%$};}
+\end{tikzpicture}

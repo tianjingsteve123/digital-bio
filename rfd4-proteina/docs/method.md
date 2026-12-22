@@ -159,19 +159,11 @@ This reproduction's choices:
 
 ### 采样 / Sampling
 
-上游采样 **60 步**，每步的 recycle 深度写在 `model_index.json` 的
-`recycle_depths` 里（60 项，和 = 180）。recycle 就是把 trunk 重跑一遍并把
-pair 表示喂回去；上游的 `recycle_strategy` 档位
+比较两次运行时，先确认计数的对象。[版本常量测试](../tests/test_constants.py#L173-L193)记录了两组数字。Diffusers 配置的 60 项循环深度之和为 180。NIM 的低、中、高三档各有 60 步，主干计算次数分别为 110、185、295。
 
-Upstream samples in 60 steps with per-step recycle depths summing to 180.
-Recycling re-runs the trunk feeding the pair representation back in; the tiers
+本仓库参考模型的默认路径还会细分区间并在末节点读数。按这一路径计数，60 个名义步对应 70 个区间、71 次模型前向、216 次主干计算。推导和源码对照见[计算图解](model-explained.md)。
 
-```
-thinking_low = 120   <   thinking_medium = 180 (默认 default)   <   thinking_high = 300
-```
-
-正是「这 60 步的 recycle 深度之和」。
-are exactly that sum over the 60 steps.
+The Diffusers schedule sums to 180 trunk passes. NIM lists 110, 185 and 295 passes across its three 60-step tiers. The local reference count of 216 includes interval subdivision and a final readout. These counts alone do not establish runtime.
 
 > `--recycle` 和 `--steps` 主要增加顺序执行的前向计算次数，通常首先影响耗时。
 > 峰值显存还取决于 batch、设计长度、精度、后端、缓存与轨迹保存方式。

@@ -1,30 +1,32 @@
-# RFD4-Proteina 中文图解：可复现排版源码
+# 《看懂 RFD4-Proteina 的计算图》排版源码
 
-正文快照来自 `rfd4-proteina/docs/model-explained.md`，核对日期 2026-12-22。
-正文内容与公式完整保留。PDF 将代码对照放在计算预算和参考资料之前；网页专用下载控件和 HTML 打开说明由封面项目链接替代。
+[图解正文](../model-explained.md)和 [PDF](../rfd4-proteina-explained.pdf) 共用一份稿件。修改正文或公式时，只改上一级的 `model-explained.md`。`build.py` 读取 GitHub 数学语法，处理表格、公式换行、图注和分页。`explained.tex` 由脚本生成。
 
-这里的正文快照保留 TeX 排版语法。GitHub 阅读版改用受保护的数学围栏与行内代码包装，以避免网页把星号、反斜杠或中文标点误作 Markdown；两版公式含义一致。
+## 重建 PDF
 
-## 重建
-
-需要 Python 3、`mistune>=3` 和 Tectonic 0.17（或提供同等宏包的 XeLaTeX）。
+在本目录运行以下命令。需要 Python 3、Tectonic 0.17 和 Poppler 的 `pdftoppm`。Tectonic 第一次运行会下载并缓存宏包。
 
 ```sh
-python3 -m pip install 'mistune>=3,<4'
+python3 -m pip install 'mistune>=3,<4' pymupdf
 python3 build.py
 tectonic --keep-logs explained.tex
+python3 qa.py explained.pdf
+pdftoppm -png -scale-to 1300 explained.pdf proof
 ```
 
-`explained.pdf` 是输出文件。图形全部由 `figures/*.tex` 内的 TikZ 矢量路径绘制，不需要截图、网络图片或外部图形转换器。`model-explained.md` 是保留的正文快照，`build.py` 将其转换成 `explained.tex`。
+正文采用 Songti SC，标题与图注采用 Hiragino Sans GB。拉丁字母、数学和代码字体见 `preamble.tex`。仓库不分发字体。在其他系统替换字体后，请重新核对换行、图注和页码。
 
-字体使用 macOS 已提供的 Songti SC、Hiragino Sans GB、STIXGeneral、STIX Two Math、Arial 和 Menlo。操作系统字体不在此分发。其他系统可在 `preamble.tex` 改用 Noto Serif/Sans CJK SC、STIX Two、DejaVu Sans/Mono；更换字体后需重新检查分页。Tectonic 第一次运行需要下载 TeX 宏包并缓存。
+## 图与交互实验
 
-## 内容与排版验证
+`figures/*.tex` 里的 TikZ 图直接排入 PDF。运行 `python3 render_figures.py` 可将同一组图导出为宽 1,680 像素的 GitHub 插图。也可以运行 `python3 render_figures.py pairs scaling`，只更新这两幅图。
 
-- 12 页：无页码封面、11 页连续编号正文。
-- 四幅机制矢量图与一幅总览流程图。
-- 原生方法与本地参考实现逐项分开；引用链接固定到适用来源。
-- `qa.py <PDF 路径>` 检查文字、引用链接、页码、数学示例与页面边界，输出 JSON。
-- 最终版已逐页渲染目检；同时以 PyMuPDF 和 Poppler 检查中文、公式、图形和表格。
+下载仓库后，用浏览器打开[交互实验](../../viz/model_explainer/index.html#tensor-cost)。点选矩阵中的输出格可追踪点积的各项，切换长度可比较存储量和运算量。网页和 PDF 使用的都是教学算例。循环计数来自固定版本的源码，实际耗时和显存峰值需要单独测量。
 
-数学示例为教学计算。可交互版本在项目的 `viz/model_explainer/index.html`；PDF 不执行模型、不生成分子结构，也不增加新的模型基准。
+## 发布前检查
+
+本版含封面、14 页正文和 11 幅矢量图。封面目录跳到正文对应章节，左侧书签可进一步定位小节。`qa.py` 核对文字、图注、链接、字体、页面边界与算例，失败时返回非零状态。检查渲染后的各页，尤其是公式上下标、图中标记与分页。确认无误后，用以下命令更新发布文件和检查记录。
+
+```sh
+cp explained.pdf ../rfd4-proteina-explained.pdf
+python3 qa.py ../rfd4-proteina-explained.pdf > QA.json
+```

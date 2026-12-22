@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Chinese RFD4-Proteina booklet from its preserved Markdown source.
+"""Build the Chinese RFD4-Proteina booklet from the GitHub guide.
 
 Requires: Python 3, mistune>=3, Tectonic (or xelatex), macOS CJK fonts.
 Run `python3 build.py`; it emits explained.tex next to this file.
@@ -11,7 +11,7 @@ from urllib.parse import urljoin
 import mistune
 
 HERE = Path(__file__).resolve().parent
-SOURCE = HERE / "model-explained.md"
+SOURCE = HERE.parent / "model-explained.md"
 BASE = "https://github.com/tianjingsteve123/digital-bio/blob/main/rfd4-proteina/docs/"
 
 
@@ -46,19 +46,36 @@ def inline(ts):
     return "".join(out)
 
 
+# Figure order follows the reading order. The HTML alt texts are longer.
+FIGURES = {
+    "overview": "从同一个速度预测，分出生成和训练两条路径",
+    "attention": "分数相同的两个位置，加入关系偏置后权重不同",
+    "pairs": "两行按 k 对齐，逐项相乘，沿 k 求和",
+    "scaling": "长度翻倍时，三个计算对象的增长倍数",
+    "recycling": "一次求解步中的三轮前向与末轮反向传播",
+    "counts": "本地默认调度的区间深度和末节点读数",
+    "chirality": "固定点的编号，比较距离与三重积",
+    "hinge": "沿同一条损失曲线读取镜像、压平和原构型",
+    "gradient": "同一个标量在两种目标下的单步位移",
+    "exploration": "先将两种损失相加，再比较四行的合计",
+    "branch": "日志读取分离后的值，求和仍保留原始张量",
+}
+
+
 def figure(url):
-    stem=Path(url).stem
-    labels={"pairs":("图 1", "关系的传递与 pair 张量的存储"), "recycling":("图 2", "同一步内循环与跨步求解器"), "chirality":("图 3", "镜像保持距离，却翻转有向体积"), "exploration":("图 4", "四个候选只选一个联合胜者")}
-    number,title=labels[stem]
-    return r"\begin{figure}[H]\centering\input{figures/"+stem+r".tex}\caption*{\sffamily\small\color{teal}\textbf{"+number+" · "+title+r"}}\end{figure}"+"\n"
+    stem = Path(url).stem
+    number = list(FIGURES).index(stem) + 1
+    return (r"\begin{figure}[H]\centering\input{figures/" + stem
+            + r".tex}\caption*{\sffamily\small\color{teal}\textbf{图 "
+            + str(number) + r"\quad " + FIGURES[stem] + r"}}\end{figure}" + "\n")
 
 
 def table(t):
     heads=t["children"][0]["children"]
     rows=t["children"][1]["children"]
     n=len(heads)
-    if n==2: widths=[r"0.27\linewidth",r"0.67\linewidth"]
-    elif len(rows)==9: widths=[r"0.19\linewidth",r"0.28\linewidth",r"0.45\linewidth"]
+    if n==2: widths=[r"0.22\linewidth",r"0.72\linewidth"]
+    elif len(rows)==9: widths=[r"0.20\linewidth",r"0.25\linewidth",r"0.47\linewidth"]
     else: widths=[r"0.25\linewidth",r"0.30\linewidth",r"0.37\linewidth"]
     spec="@{}"+"".join(r">{\raggedright\arraybackslash}p{"+w+"}" for w in widths)+"@{}"
     head=" & ".join(r"\textbf{"+inline(c["children"])+"}" for c in heads)+r" \\\midrule"+"\n"
@@ -69,20 +86,29 @@ def table(t):
     return out+r"\bottomrule\end{longtable}\endgroup"+"\n"
 
 
-SECTION = {
-    "阅读范围与符号":("范围与符号","scope"),
-    "关系表示：每个位置与每对位置分别保存什么":("关系表示","pairs"),
-    "Recycling：生成状态不动，隐藏特征再处理几轮":("内层循环","recycling"),
-    "立体化学：距离相同，朝向仍可能相反":("立体化学","chirality"),
-    "探索训练：让一个联合候选贡献当前损失":("探索训练","exploration"),
-    "三种计算预算要分别衡量":("计算预算","budget"),
-    "对照本仓库代码：哪些已实现，哪些只在本文解释":("实现边界","implementation"),
-    "参考资料与版本":("参考资料","references"),
-}
+# Each spread has its own running title and a stable PDF destination.
+SECTIONS = [
+    ("overview", "OVERVIEW", "计算图"),
+    ("attention", "ATTENTION", "关系与张量"),
+    ("pairs", "TENSOR CONTRACTION", "关系与张量"),
+    ("scaling", "COMPUTE / MEMORY", "计算量与存储"),
+    ("recycling", "RECYCLING", "内层循环"),
+    ("solver", "STATE / TIME", "生成时间"),
+    ("counts", "EXECUTION COUNTS", "代码计数"),
+    ("chirality", "GEOMETRY", "几何与手性"),
+    ("hinge", "SIGNED VOLUME", "几何与手性"),
+    ("gradient", "GRADIENTS", "损失与梯度"),
+    ("exploration", "JOINT LOSS", "损失与梯度"),
+    ("branch", "AUTOGRAD", "梯度路径"),
+    ("implementation", "SOURCE MAP", "源码对照"),
+    ("budget", "COST / EVIDENCE", "运行比较"),
+    ("references", "REFERENCES", "资料与版本"),
+]
 
 
 def blocks(tokens):
     out=[]
+    section_no = 0
     for t in tokens:
         kind=t["type"]
         if kind=="heading":
@@ -90,30 +116,26 @@ def blocks(tokens):
             lv=t["attrs"]["level"]
             if lv==1: continue
             if lv==2:
-                short,label=SECTION[title]
-                breaker=r"\vspace{12pt}\Needspace{14\baselineskip}" if label=="references" else r"\clearpage"
-                out.append(breaker+r"\section{"+esc(title)+r"}\label{sec:"+label+"}"+"\n"+r"\markright{"+short+"}")
-            else: out.append(r"\Needspace{7\baselineskip}\subsection{"+inline(t["children"])+"}")
+                label,code,group=SECTIONS[section_no]
+                section_no += 1
+                if label=="references":
+                    out.append(r"\vspace{4pt}\subsection{"+esc(title)+r"}\label{sec:references}")
+                else:
+                    out.append(r"\chapterhead{"+code+"}{"+group+"}{"+esc(title)+r"}\label{sec:"+label+"}")
+            else:
+                out.append(r"\Needspace{5\baselineskip}\subsection{"+inline(t["children"])+"}")
         elif kind=="paragraph":
-            val=inline(t["children"])
-            val=val.replace("旋转控制只改变观察视角", "配套交互图的旋转控制只改变观察视角")
-            # Web-only controls are replaced by the booklet's cover and reading map.
-            if any(s in val for s in ("下载排版版 PDF","GitHub 会把 HTML", "English overview.")): continue
-            if not out: continue
-            if val.endswith("："):
-                val=r"\Needspace{5\baselineskip}"+val+r"\nopagebreak[4]"
-            out.append(val+"\n")
+            if not section_no:
+                continue  # the PDF cover replaces the web-only introduction
+            out.append(inline(t["children"])+"\n")
         elif kind=="block_math":
             val=t["raw"]
-            # Split the two longest display equations without changing their terms.
+            # Preserve the manuscript formula, breaking only before its index range.
             if val.startswith("(s^{(r)},z^{(r)})"):
-                val = r"""\begin{aligned}
-(s^{(r)},z^{(r)})&=\operatorname{Trunk}_\theta\Bigl(s_0+P_s(s^{(r-1)}),\;
-z_0+P_z(z^{(r-1)});\;c_r\Bigr),\\[3pt]
-&\hspace{6mm}r=1,\ldots,R_t.
-\end{aligned}"""
-            if val.startswith("D="):
-                val=r"\begin{gathered}"+"\n"+val.replace(r",\qquad",r",\\[4pt]",1)+"\n"+r"\end{gathered}"
+                body, indices = val.split(r"\quad r=", 1)
+                first = body.replace("=", "&=", 1).rstrip()
+                val = (r"\begin{aligned}" + "\n" + first + r"\\[3pt]" + "\n"
+                       + r"&\hspace{6mm}r=" + indices + "\n" + r"\end{aligned}")
             out.append("\\[\n"+val+"\n\\]\n")
         elif kind=="table": out.append(table(t))
         elif kind=="list":
@@ -124,26 +146,28 @@ z_0+P_z(z^{(r-1)});\;c_r\Bigr),\\[3pt]
                 items.append(r"\item "+txt)
             out.append(r"\begin{"+env+"}\n"+"\n".join(items)+"\n"+r"\end{"+env+"}")
         elif kind=="block_code":
-            if t.get("attrs",{}).get("info")=="mermaid":
-                out.append(r"\input{figures/overview.tex}")
+            raise ValueError("Unhandled code block")
         elif kind=="blank_line": pass
         else: raise ValueError((kind,t))
+    if section_no != len(SECTIONS):
+        raise ValueError("Review the chapter map after adding or removing sections")
     return "\n".join(out)
 
 
 def main():
-    md=mistune.create_markdown(renderer="ast",plugins=["table","math"])
-    tokens=md(SOURCE.read_text())
-    # Put implementation audit before the closing budget/reference pages.
-    # The preserved Markdown remains unchanged; no claim or formula is removed.
-    starts=[i for i,t in enumerate(tokens) if t["type"]=="heading" and t["attrs"]["level"]==2]
-    groups=[tokens[starts[i]:starts[i+1] if i+1<len(starts) else len(tokens)] for i in range(len(starts))]
-    tokens=tokens[:starts[0]]+sum([groups[i] for i in [0,1,2,3,4,6,5,7]],[])
-    body=blocks(tokens)
-    pre=(HERE/"preamble.tex").read_text()
-    cover=(HERE/"cover.tex").read_text()
-    (HERE/"explained.tex").write_text(pre+"\n\\begin{document}\n"+cover+body+"\n\\label{LastPage}\n\\end{document}\n")
-    print(HERE/"explained.tex")
+    # Restore protected GitHub math before parsing. Use one manuscript for both editions.
+    source = SOURCE.read_text(encoding="utf-8")
+    source = re.sub(r"(?ms)^```math\n(.*?)\n```$", lambda m: "$$\n"+m[1]+"\n$$", source)
+    source = re.sub(r"\$`([^`]+)`\$", lambda m: "$"+m[1]+"$", source)
+    # The print column can fit these two short adjacent equations on one line.
+    source = source.replace("b_i=W_b u_i,\n$$\n\n$$\n", r"b_i=W_b u_i,\qquad ")
+    parse = mistune.create_markdown(renderer="ast",plugins=["table","math"])
+    body = blocks(parse(source))
+    pre = (HERE/"preamble.tex").read_text(encoding="utf-8")
+    cover = (HERE/"cover.tex").read_text(encoding="utf-8")
+    result = pre+"\n\\begin{document}\n"+cover+body+"\n\\label{LastPage}\n\\end{document}\n"
+    (HERE/"explained.tex").write_text(result, encoding="utf-8")
 
 
-if __name__=="__main__": main()
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,39 @@
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.append style={inner sep=1pt}]
+  \path[use as bounding box] (0,0) rectangle (16.1,5.30);
+  \node[anchor=west,text=teal,font=\sffamily\bfseries] at (.03,5.00)
+    {每个区间的主干调用次数};
+  \node[anchor=east,text=slate] at (16.04,5.00)
+    {60 个名义步 $\longrightarrow$ 70 个区间 $\longrightarrow$ 71 个节点};
+  \draw[faint] (0,4.57) -- (16.1,4.57);
+  % Width encodes the number of intervals, height the number of trunk passes.
+  \begin{scope}[shift={(.58,.75)},x=.155cm,y=.55cm]
+    \foreach \d in {1,...,6}{
+      \draw[faint] (0,\d) -- (70,\d);
+      \node[anchor=east,text=slate] at (-.95,\d) {\d};
+    }
+    \foreach \a/\b/\d in {0/15/1,15/31/2,31/44/3,44/55/4,55/65/5,65/70/6}{
+      \fill[sea] (\a,0) rectangle (\b,\d);
+      \draw[white,line width=1.1pt] (\a,0) -- (\a,\d);
+    }
+    \draw[teal,line width=1.5pt,line join=round]
+      (0,1) -| (15,2) -| (31,3) -| (44,4) -| (55,5) -| (65,6) -- (70,6);
+    \draw[slate,line width=.6pt] (0,6.3) -- (0,0) -- (70,0);
+    \foreach \endpt in {0,15,31,44,55,65,70}{
+      \draw[slate] (\endpt,0) -- (\endpt,-.16);
+      \node[anchor=north,text=slate] at (\endpt,-.25) {\endpt};
+    }
+    \node[anchor=west,text=muted] at (1.6,5.5) {横轴为累计区间数};
+    \node[anchor=west,text=teal] at (1.6,4.5) {阶梯下的面积合计为 210 次};
+  \end{scope}
+  \draw[faint] (11.95,.12) -- (11.95,4.25);
+  \node[anchor=west,text=muted] at (12.39,3.98) {70 个区间};
+  \node[anchor=east,text=teal,font=\sffamily\bfseries\large] at (16.00,3.32)
+    {210 次};
+  \node[anchor=west,text=muted] at (12.39,2.59) {末节点读数};
+  \node[anchor=east,text=copper,font=\sffamily\bfseries\large] at (16.00,1.98)
+    {$+$\enspace 6 次};
+  \draw[ink,line width=.7pt] (12.39,1.56) -- (16.04,1.56);
+  \node[anchor=west,text=ink] at (12.39,1.12) {主干调用合计};
+  \node[anchor=east,text=ink,font=\sffamily\bfseries\Large] at (16.00,.42)
+    {216 次};
+\end{tikzpicture}

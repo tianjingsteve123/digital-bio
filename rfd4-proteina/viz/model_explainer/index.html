@@ -7,6 +7,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23176b60'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='white' font-family='sans-serif' font-size='19'%3ER%3C/text%3E%3C/svg%3E">
   <meta name="description" content="用四个交互实验理解 RFD4-Proteina 的关系表示、recycling、立体化学和探索训练。含公式与原始参考资料。">
   <title>看懂 RFD4-Proteina · Interactive model notes</title>
+  <link rel="stylesheet" href="systems.css">
+  <script src="systems.js" defer></script>
   <style>
     :root{color-scheme:light dark;--paper:#fbfaf7;--ink:#202928;--sub:#53625f;--rule:#d6dfda;--accent:#176b60;--tint:#eaf1ed;--focus:#a34b24}
     @media(prefers-color-scheme:dark){:root{--paper:#171d1c;--ink:#eef3f0;--sub:#b2c2bc;--rule:#3b4d46;--accent:#92d8c8;--tint:#25362f;--focus:#ffb18e}}
@@ -42,11 +44,38 @@
   <section id="pairs" aria-labelledby="pairs-heading">
     <p class="topic">SINGLE / PAIR COMMUNICATION</p>
     <h2 id="pairs-heading">通过第三个位置，理解一对关系</h2>
-    <p>Single 特征描述每个位置的状态，pair 特征描述两个位置的关系。Triangle multiplication 更新一对关系时，会汇总双方与第三个位置的联系。改变下面的投影特征，观察每条路径的贡献。</p>
+    <p>Single 特征描述每个位置，pair 特征描述两个位置的关系。要更新位置 <i>i</i> 和 <i>j</i> 的关系，模型会逐一查看它们与同一个位置 <i>k</i> 的联系，再把各项乘积加起来。</p>
     <div class="equation" aria-label="pair 更新的单通道核心：对所有第三个位置 k 的 a i k 与 b j k 乘积求和">
       <math display="block"><mrow><mi>Δ</mi><msub><mi>z</mi><mrow><mi>i</mi><mi>j</mi><mo>,</mo><mi>c</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>a</mi><mrow><mi>i</mi><mi>k</mi><mo>,</mo><mi>c</mi></mrow></msub><msub><mi>b</mi><mrow><mi>j</mi><mi>k</mi><mo>,</mo><mi>c</mi></mrow></msub></mrow></math>
     </div>
-    <p>这里省略了门控、归一化和投影。它提供三方关系的信息通路，不会自动满足全部几何约束。下面同时计算单个 pair 张量的存储量：长度翻倍，占用变成四倍。</p>
+    <figure class="systems" id="tensor-cost" aria-labelledby="tensor-title" hidden>
+      <h3 id="tensor-title">选一个输出格，看看它从哪两行算出来</h3>
+      <p>固定通道 <i>c</i>，把两组投影排成矩阵 <i>A</i> 和 <i>B</i>。点选 <i>ΔZ</i> 的第 <i>i</i> 行、第 <i>j</i> 列，就能看到 <i>A</i> 的第 <i>i</i> 行和 <i>B</i> 的第 <i>j</i> 行如何做点积。这里仅保留三个 <i>k</i> 的贡献。</p>
+      <div class="contraction">
+        <div>
+          <div class="matrix-title" id="matrix-heading">输出矩阵局部　<i>ΔZ = AB</i><sup>T</sup></div>
+          <div class="matrix" id="matrix" role="group" aria-labelledby="matrix-heading"></div>
+        </div>
+        <div class="dot-example">
+          <table aria-label="按 k 对齐的两行投影及逐项乘积">
+            <thead><tr><th scope="col">投影</th><th scope="col">k = 2</th><th scope="col">k = 3</th><th scope="col">k = 5</th></tr></thead>
+            <tbody id="dot-rows"></tbody>
+          </table>
+          <output id="dot-sum" aria-live="polite" aria-atomic="true"></output>
+        </div>
+      </div>
+      <div class="scale-heading">
+        <h3 id="scale-title">长度翻倍，开销怎么变？</h3>
+        <div class="scale-toggle" role="group" aria-labelledby="scale-title">
+          <label><input type="radio" name="tensor-length" value="1024"><span>N = 1,024</span></label>
+          <label><input type="radio" name="tensor-length" value="2048" checked><span>N = 2,048</span></label>
+        </div>
+      </div>
+      <p>完整矩阵有 <i>N</i>² 个输出格，每格累加 <i>N</i> 项。下图以 <i>N</i> = 1,024 时的各项数值为基准，每段代表一倍。</p>
+      <div class="cost-chart" id="cost-chart" aria-live="polite" aria-atomic="true"></div>
+      <figcaption>存储量按单个 BF16 张量计算，含 384 个通道。运算量只计算一个方向、一个通道的稠密矩阵乘法，每次乘加计两次浮点运算。GFLOP 表示十亿次浮点运算，实际耗时还取决于硬件和实现。</figcaption>
+    </figure>
+    <p>下面的实验固定在第 1 行、第 4 列。选一个 <i>k</i>，拖动滑块改变一条边的数值，看看总和怎样变化。图中省略了门控和归一化，三角更新本身也无法保证所有几何约束。</p>
     <figure>
       <iframe class="lab-frame" data-lab="pairs" src="pairs.html" title="Pair 三角更新和张量存储计算" loading="lazy"></iframe>
       <figcaption>单通道教学数值；存储计算仅含一个 BF16 张量，未计入 batch、梯度和其他运行内存。</figcaption>

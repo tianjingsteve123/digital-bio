@@ -1,19 +1,37 @@
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[anchor=west,font=\sffamily\bfseries,text=teal] at (0,0) {原生训练：先合并两种模态，再选同一个候选};
-\node[anchor=west,font=\sffamily\footnotesize,text=muted] at (0,-.65) {同一干净样本 · 四份独立噪声 · 共享本次 $(t_x,t_\ell)$ 设置};
-\foreach \x/\k/\lx/\ll/\total in {0/1/0.20/1.00/1.20,4.05/2/0.50/0.25/0.75,8.1/3/0.90/0.10/1.00,12.15/4/0.70/0.80/1.50}{
-\node[card,text width=3cm,minimum height=1.9cm,anchor=north west] (c\k) at (\x,-1.15) {候选 $\k$\\[3pt] $L_x=\lx$\\ $L_\ell=\ll$\\[3pt] 合计 $\total$};
-}
-\node[draw=teal,line width=1.8pt,rounded corners=4pt,fit=(c2),inner sep=0pt] {};
-\node[below=4pt of c2,text=teal,font=\sffamily\bfseries] {联合胜者 $k^*=2$};
-\draw[line] (0,-4.35)--(16,-4.35);
-\node[anchor=west,font=\sffamily\bfseries,text=teal] at (0,-4.85) {标量教学例：同一起点，不同直接输出梯度};
-\node[anchor=west,font=\small] at (0,-5.5) {$y_2=0.65,\quad y^*=1,\quad K=4,\quad\eta=0.2$};
-\draw[muted,->] (.5,-6.25)--(15.2,-6.25);
-\foreach \x/\label in {2/0.65,3.24/0.685,6.96/0.79,14.4/1.00}{\draw[muted] (\x,-6.17)--(\x,-6.33);\node[anchor=north,font=\sffamily\footnotesize] at (\x,-6.4){\label};}
-\fill[ink] (2,-6.25) circle (2.6pt);
-\draw[copper,->,line width=1.4pt] (2,-5.95)--(3.24,-5.95);
-\node[anchor=west,font=\sffamily\footnotesize,text=copper] at (3.4,-5.95) {mean};
-\draw[teal,->,line width=1.4pt] (2,-7.2)--node[below,font=\sffamily\footnotesize,text=teal] {best：$-0.7$ 的梯度，一步到 $0.79$}(6.96,-7.2);
-\node[anchor=north west,text width=15.8cm,align=left,font=\sffamily\footnotesize,text=muted] at (0,-7.9) {表内模态损失为示例数值。标量例使用独立候选槽；真实候选共享参数，未入选输出仍可能随参数更新而变化。};
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.append style={inner sep=1.5pt}]
+  \path[use as bounding box] (0,0) rectangle (16.1,5.70);
+  \node[anchor=west,text=muted] at (0,5.38) {候选};
+  \fill[slate] (1.52,5.24) rectangle (1.95,5.52);
+  \node[anchor=west] at (2.04,5.38) {坐标损失 $L_x$};
+  \fill[sea] (5.05,5.24) rectangle (5.48,5.52);
+  \node[anchor=west] at (5.57,5.38) {潜变量损失 $L_\ell$};
+  \node[text=muted] at (13.26,5.38) {合计};
+  \node[text=muted] at (15.00,5.38) {最小项};
+  \draw[faint] (0,4.99) -- (16.1,4.99);
+  \fill[wash,rounded corners=3pt] (0,3.24) rectangle (16.1,4.06);
+  % Each bar starts at zero. One loss unit spans 7.4 cm.
+  \foreach \id/\level/\lx/\ll/\total in {
+    1/4.53/0.20/1.00/1.20,
+    2/3.65/0.50/0.25/0.75,
+    3/2.77/0.90/0.10/1.00,
+    4/1.89/0.70/0.80/1.50}{
+    \node at (.40,\level) {$\id$};
+    \fill[slate] (1.52,{\level-.287}) rectangle ({1.52+7.4*\lx},{\level+.287});
+    \fill[sea] ({1.52+7.4*\lx},{\level-.287}) rectangle ({1.52+7.4*\total},{\level+.287});
+    \node[text=white,inner sep=0pt] at ({1.52+3.7*\lx},\level) {$\lx$};
+    \node[text=ink,inner sep=0pt] at ({1.52+7.4*\lx+3.7*\ll},\level) {$\ll$};
+    \ifnum\id=2
+      \node[font=\sffamily\small\bfseries,text=teal] at (13.26,\level) {\total};
+    \else
+      \node at (13.26,\level) {$\total$};
+    \fi
+  }
+  \node[text=slate] at (15,4.53) {坐标};
+  \node[text=teal,font=\sffamily\small\bfseries] at (15,3.65) {联合损失};
+  \node[text=slate] at (15,2.77) {潜变量};
+  \draw[faint] (0,1.40) -- (16.1,1.40);
+  \node[anchor=west,text=teal] at (.02,.94)
+    {选中候选 2\qquad $0.50+0.25=0.75$};
+  \node[anchor=west,text=ink] at (.02,.33)
+    {分开取最小值会拼出 $0.20+0.10=0.30$，四个候选中没有这一组。};
 \end{tikzpicture}
