@@ -1,0 +1,382 @@
+<style>
+  #rfd4-recycling {
+    --rf-inner: var(--viz-series-1, var(--blue));
+    --rf-outer: var(--viz-series-2, var(--orange));
+    --rf-edge: color-mix(in srgb, var(--foreground) 45%, var(--background));
+    --rf-rule: color-mix(in srgb, var(--foreground) 20%, var(--background));
+    color: var(--foreground);
+    font-size: var(--font-size-base);
+    min-width: 0;
+  }
+  #rfd4-recycling .rf-heading {
+    min-height: 50px;
+    padding-inline-end: 94px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+  #rfd4-recycling .rf-heading h3 { font-size: 1.1em; font-weight: 500; }
+  #rfd4-recycling .rf-controls { margin-top: 10px; }
+  #rfd4-recycling .rf-counts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; }
+  #rfd4-recycling .rf-counts span { white-space: nowrap; }
+  #rfd4-recycling .rf-counts strong { font-weight: 500; }
+  #rfd4-recycling .rf-diagram { width: 100%; margin: 12px 0 4px; }
+  #rfd4-recycling .rf-diagram svg { display: block; width: 100%; overflow: visible; }
+  #rfd4-recycling .rf-diagram text { font-family: inherit; fill: var(--foreground); font-size: 13px; }
+  #rfd4-recycling .rf-diagram .rf-small { font-size: 12px; }
+  #rfd4-recycling .rf-diagram .rf-secondary { fill: var(--muted-foreground); }
+  #rfd4-recycling .rf-diagram .rf-title { font-weight: 500; }
+  #rfd4-recycling .rf-diagram path,
+  #rfd4-recycling .rf-diagram rect,
+  #rfd4-recycling .rf-diagram line,
+  #rfd4-recycling .rf-diagram circle { vector-effect: non-scaling-stroke; }
+  #rfd4-recycling .rf-diagram .rf-face { fill: var(--background); stroke: var(--rf-edge); stroke-width: .9; }
+  #rfd4-recycling .rf-diagram .rf-side { fill: color-mix(in srgb, var(--foreground) 6%, var(--background)); stroke: var(--rf-edge); stroke-width: .9; }
+  #rfd4-recycling .rf-diagram .rf-rule { fill: none; stroke: var(--rf-rule); stroke-width: 1; }
+  #rfd4-recycling .rf-diagram .rf-flow { fill: none; stroke: var(--rf-inner); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  #rfd4-recycling .rf-diagram .rf-outer-flow { fill: none; stroke: var(--rf-outer); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  #rfd4-recycling .rf-diagram .rf-idle-flow { fill: none; stroke: var(--rf-edge); stroke-width: 1.3; stroke-dasharray: 4 4; }
+  #rfd4-recycling .rf-diagram .rf-loop-boundary { fill: color-mix(in srgb, var(--rf-inner) 4%, var(--background)); stroke: color-mix(in srgb, var(--rf-inner) 38%, var(--background)); stroke-width: 1; stroke-dasharray: 4 5; }
+  #rfd4-recycling .rf-detail { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: 10px; }
+  #rfd4-recycling .rf-actions { margin-top: 12px; }
+  #rfd4-recycling .rf-note { margin-top: 9px; }
+</style>
+
+<div id="rfd4-recycling">
+  <div class="rf-heading">
+    <h3>一步里的 R 轮主干</h3>
+    <span class="text-small text-muted">RFD4 recycling · 教学示意</span>
+  </div>
+  <div class="viz-controls rf-controls">
+    <label class="form-label" for="rfd4-rounds">每个求解步的主干轮数 R
+      <select class="form-select" id="rfd4-rounds">
+        <option value="1">1 轮</option>
+        <option value="2">2 轮</option>
+        <option value="3" selected>3 轮</option>
+        <option value="4">4 轮</option>
+        <option value="5">5 轮</option>
+        <option value="6">6 轮</option>
+      </select>
+    </label>
+  </div>
+  <div class="rf-counts text-small tabular-nums" aria-label="执行计数">
+    <span>求解器推进 <strong id="rfd4-solver-count">0</strong> 次</span>
+    <span>主干调用 <strong id="rfd4-trunk-count">0</strong> 次</span>
+    <span>输出头调用 <strong id="rfd4-head-count">0</strong> 次</span>
+  </div>
+  <div class="rf-diagram" id="rfd4-diagram"></div>
+  <div class="rf-detail text-small">
+    <span id="rfd4-current-status">隐藏状态全零 · 等待第 1 轮</span>
+    <span>训练梯度：前轮截断，末轮保留</span>
+  </div>
+  <div class="viz-controls rf-actions">
+    <button class="btn btn-primary" id="rfd4-run" type="button">运行第 1 轮主干</button>
+    <button class="btn" id="rfd4-advance" type="button" disabled>推进求解器</button>
+  </div>
+  <div class="text-small text-muted rf-note">4 个外层步 · t 与几何标记均为示意</div>
+  <div class="sr-only" id="rfd4-announcement" aria-live="polite" aria-atomic="true"></div>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById('rfd4-recycling');
+  const diagram = root.querySelector('#rfd4-diagram');
+  const rounds = root.querySelector('#rfd4-rounds');
+  const runButton = root.querySelector('#rfd4-run');
+  const advanceButton = root.querySelector('#rfd4-advance');
+  const announcement = root.querySelector('#rfd4-announcement');
+  const totalSolverSteps = 4;
+  let state = { R: 3, solverUpdates: 0, pass: 0 };
+
+  function integer(value, minimum, maximum, fallback) {
+    return Number.isInteger(value) && value >= minimum && value <= maximum ? value : fallback;
+  }
+
+  function inputCoordinates(step) {
+    const noise = [[.12,.45],[.28,.18],[.47,.58],[.66,.27],[.88,.62]];
+    const clean = [[.12,.61],[.30,.39],[.49,.31],[.69,.42],[.88,.61]];
+    const fraction = step / totalSolverSteps;
+    return noise.map(([x,y],i) => [
+      Number((x + (clean[i][0] - x) * fraction).toFixed(4)),
+      Number((y + (clean[i][1] - y) * fraction).toFixed(4))
+    ]);
+  }
+
+  function snapshot() {
+    const finished = state.solverUpdates === totalSolverSteps;
+    const headReady = !finished && state.pass === state.R;
+    const coordinates = inputCoordinates(state.solverUpdates).map(row => Object.freeze(row));
+    return Object.freeze({
+      R: state.R,
+      solverUpdates: state.solverUpdates,
+      solverStep: finished ? totalSolverSteps : state.solverUpdates + 1,
+      pass: state.pass,
+      t: state.solverUpdates / totalSolverSteps,
+      trunkCalls: state.solverUpdates * state.R + state.pass,
+      headCalls: state.solverUpdates + (headReady ? 1 : 0),
+      headReady,
+      finished,
+      singleState: state.pass === 0 ? 'zero' : 'updated-' + state.pass,
+      pairState: state.pass === 0 ? 'zero' : 'updated-' + state.pass,
+      inputCoordinates: Object.freeze(coordinates),
+      inputLatentToken: 'latent-step-' + state.solverUpdates,
+      conditionToken: 'C-fixed',
+      originalEmbeddingToken: 'original-step-' + state.solverUpdates,
+      sharedWeightToken: 'one-shared-trunk',
+      trainingGradientPass: state.R
+    });
+  }
+
+  Object.defineProperty(root, 'recyclingState', { get: snapshot, configurable: false });
+
+  function restore(saved) {
+    const value = saved && saved.privateContent && saved.privateContent.rfd4;
+    if (!value || value.version !== 1) {
+      state = { R: 3, solverUpdates: 0, pass: 0 };
+    } else {
+      const R = integer(value.R, 1, 6, 3);
+      const solverUpdates = integer(value.solverUpdates, 0, totalSolverSteps, 0);
+      state = { R, solverUpdates, pass: solverUpdates === totalSolverSteps ? 0 : integer(value.pass, 0, R, 0) };
+    }
+    render();
+  }
+
+  function persist() {
+    const s = snapshot();
+    const result = window.openai?.setWidgetState?.({
+      modelContent: {
+        visualization: 'RFD4 recycling teaching schematic',
+        roundsPerSolverStep: s.R,
+        solverUpdates: s.solverUpdates,
+        currentPass: s.pass,
+        t: s.t,
+        trunkCalls: s.trunkCalls,
+        headCalls: s.headCalls
+      },
+      privateContent: { rfd4: { version: 1, ...state } }
+    });
+    if (result && typeof result.catch === 'function') result.catch(() => {});
+  }
+
+  function label(x, y, text, className = '', anchor = 'start') {
+    return '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" class="' + className + '">' + text + '</text>';
+  }
+
+  function plate(x, y, width, localWidth, localHeight, interior) {
+    const scale = width / (localWidth + .55 * localHeight + 3);
+    const tx = x + .55 * localHeight * scale;
+    const side = 'M0 ' + localHeight + 'H' + localWidth + 'l2 3H2Z M' + localWidth + ' 0l2 3v' + localHeight + 'l-2-3Z';
+    return '<g transform="matrix(' + scale + ' ' + (.25 * scale) + ' ' + (-.55 * scale) + ' ' + (.68 * scale) + ' ' + tx + ' ' + y + ')">' +
+      '<path class="rf-side" d="' + side + '"/>' +
+      '<rect class="rf-face" width="' + localWidth + '" height="' + localHeight + '" rx="2"/>' + interior + '</g>';
+  }
+
+  function coordinateMarks(coordinates, offsetX, offsetY, width, height, color) {
+    const points = coordinates.map(([x,y]) => [(offsetX + x * width).toFixed(2),(offsetY + y * height).toFixed(2)]);
+    return '<polyline points="' + points.map(point => point.join(',')).join(' ') + '" fill="none" stroke="' + color + '" stroke-width="1.5"/>' +
+      points.map(([x,y]) => '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="' + color + '"/>').join('');
+  }
+
+  function inputPlate(x, y, width, s) {
+    const cells = Array.from({length: 10}, (_,i) => '<rect x="' + (9 + i * 10) + '" y="51" width="7" height="7" fill="color-mix(in srgb, var(--rf-inner) ' + (18 + (i % 3) * 13) + '%, var(--background))"/>').join('');
+    return plate(x,y,width,120,68,
+      '<path class="rf-rule" d="M9 45H111"/>' +
+      coordinateMarks(s.inputCoordinates,8,4,104,55,'var(--rf-inner)') + cells);
+  }
+
+  function trunkPlate(x, y, width, s) {
+    let single = '';
+    let pair = '';
+    for (let i=0;i<5;i++) {
+      const intensity = s.pass === 0 ? 6 : 20 + ((i + s.pass) % 4) * 13;
+      single += '<rect x="16" y="' + (13 + i * 12) + '" width="28" height="8" rx="1" fill="color-mix(in srgb, var(--rf-inner) ' + intensity + '%, var(--background))"/>';
+    }
+    for (let row=0;row<4;row++) for (let col=0;col<4;col++) {
+      const intensity = s.pass === 0 ? 6 : 16 + ((row + col + s.pass) % 4) * 12;
+      pair += '<rect x="' + (75 + col * 11) + '" y="' + (20 + row * 11) + '" width="8" height="8" fill="color-mix(in srgb, var(--rf-inner) ' + intensity + '%, var(--background))"/>';
+    }
+    return plate(x,y,width,138,84,
+      '<path class="rf-rule" d="M10 9H49V75H10Z M69 13H122V69H69Z M49 25H59V57H69 M49 57H59V25H69 M59 41H69"/>' + single + pair);
+  }
+
+  function headPlate(x, y, width, s) {
+    const color = s.headReady || s.finished ? 'var(--rf-outer)' : 'var(--rf-edge)';
+    function velocityArrow(px, py, dx, dy) {
+      const length = Math.hypot(dx,dy);
+      const ux = dx / length, uy = dy / length;
+      const ex = px + dx, ey = py + dy;
+      const hx = ex - 3 * ux, hy = ey - 3 * uy;
+      return '<circle cx="' + px + '" cy="' + py + '" r="1.7" fill="' + color + '"/>' +
+        '<path d="M' + px + ' ' + py + 'L' + ex + ' ' + ey + ' M' + (hx-2*uy) + ' ' + (hy+2*ux) + 'L' + ex + ' ' + ey + 'L' + (hx+2*uy) + ' ' + (hy-2*ux) + '" fill="none" stroke="' + color + '" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    const marks = s.headReady || s.finished
+      ? velocityArrow(60,23,7,-7) + velocityArrow(83,20,8,5) + velocityArrow(108,24,-5,-8) +
+        '<path class="rf-rule" d="M55 35H113"/>' +
+        velocityArrow(60,49,9,0) + velocityArrow(88,49,-9,0) + velocityArrow(104,49,7,0)
+      : '<path d="M61 23H104 M61 35H91 M61 47H98" fill="none" stroke="var(--rf-rule)" stroke-width="1.5" stroke-dasharray="3 4"/>';
+    return plate(x,y,width,120,68,
+      '<path d="M13 20H31L44 34 31 48H13Z" fill="color-mix(in srgb, ' + color + ' 12%, var(--background))" stroke="' + color + '" stroke-width="1"/>' +
+      '<path d="M44 34H51" fill="none" stroke="' + color + '" stroke-width="1.4"/>' + marks);
+  }
+
+  function dots(startX, startY, spacing, columns, s) {
+    let result = '';
+    for (let i=1;i<=s.R;i++) {
+      const x = startX + ((i - 1) % columns) * spacing;
+      const y = startY + Math.floor((i - 1) / columns) * 27;
+      const done = i <= s.pass;
+      result += '<circle cx="' + x + '" cy="' + y + '" r="10" fill="' + (done ? 'color-mix(in srgb, var(--rf-inner) 28%, var(--background))' : 'color-mix(in srgb, var(--foreground) 7%, var(--background))') + '"/>';
+      result += label(x,y+4,String(i),'rf-small tabular-nums','middle');
+    }
+    return result;
+  }
+
+  function path(d, className, marker) {
+    return '<path class="' + className + '" d="' + d + '"' + (marker ? ' marker-end="url(#' + marker + ')"' : '') + '/>';
+  }
+
+  function renderDiagram() {
+    const s = snapshot();
+    const measured = Math.round(diagram.getBoundingClientRect().width);
+    const width = Math.max(240, measured || 736);
+    const narrow = width < 600;
+    const height = narrow ? 552 : 373;
+    const stateLabel = s.pass === 0 ? '全零' : '第 ' + s.pass + ' 轮状态';
+    const outputLabel = s.headReady ? '已运行 · 速度预测' : s.finished ? '采样完成' : '等待末轮完成';
+    const outerClass = s.headReady ? 'rf-outer-flow' : 'rf-idle-flow';
+    let content = '<defs>' +
+      '<marker id="rfd4-arrow-inner" orient="auto" markerUnits="userSpaceOnUse" refX="8" refY="5" markerWidth="10" markerHeight="10"><path d="M1 1L8 5 1 9" fill="none" stroke="var(--rf-inner)" stroke-width="1.5" stroke-linejoin="round"/></marker>' +
+      '<marker id="rfd4-arrow-outer" orient="auto" markerUnits="userSpaceOnUse" refX="8" refY="5" markerWidth="10" markerHeight="10"><path d="M1 1L8 5 1 9" fill="none" stroke="var(--rf-outer)" stroke-width="1.5" stroke-linejoin="round"/></marker>' +
+      '<marker id="rfd4-arrow-idle" orient="auto" markerUnits="userSpaceOnUse" refX="8" refY="5" markerWidth="10" markerHeight="10"><path d="M1 1L8 5 1 9" fill="none" stroke="var(--rf-edge)" stroke-width="1.4" stroke-linejoin="round"/></marker>' +
+      '</defs>';
+    content += label(14,25,s.finished ? '外层 · 4 步完成' : '外层 · 求解步 ' + s.solverStep,'rf-title');
+    content += label(width-14,25,'t  ' + s.t.toFixed(2),'tabular-nums','end');
+
+    if (!narrow) {
+      const inputX = 30, inputW = width * .20;
+      const plusX = width * .31, trunkX = width * .38, trunkW = width * .24;
+      const headX = width * .75, headW = width * .21;
+      const branchX = trunkX + trunkW + 13;
+      const loopX = plusX - 20, loopW = branchX + 12 - loopX;
+      const centerY = 169;
+      content += '<rect class="rf-loop-boundary" x="' + loopX + '" y="57" width="' + loopW + '" height="265" rx="12"/>';
+      content += label(loopX+12,79,'内层循环','rf-small rf-title');
+      content += label(loopX+loopW-12,79,'r  ' + s.pass + ' / ' + s.R,'rf-small tabular-nums','end');
+      content += label(inputX+inputW/2,109,'Xₜ · t · C','rf-title','middle');
+      content += label(trunkX+trunkW/2,109,'共享主干','rf-title','middle');
+      content += label(headX+headW/2,109,'输出头','rf-title','middle');
+      content += inputPlate(inputX,129,inputW,s);
+      content += trunkPlate(trunkX,129,trunkW,s);
+      content += headPlate(headX,129,headW,s);
+      content += path('M' + (inputX+inputW+9) + ' ' + centerY + 'H' + (plusX-11),'rf-flow','rfd4-arrow-inner');
+      content += '<circle cx="' + plusX + '" cy="' + centerY + '" r="10" fill="var(--background)" stroke="var(--rf-inner)" stroke-width="1.3"/>';
+      content += '<path d="M' + (plusX-4) + ' ' + centerY + 'h8 M' + plusX + ' ' + (centerY-4) + 'v8" fill="none" stroke="var(--rf-inner)" stroke-width="1.4"/>';
+      content += path('M' + (plusX+11) + ' ' + centerY + 'H' + (trunkX-12),'rf-flow','rfd4-arrow-inner');
+      content += path('M' + (trunkX+trunkW+9) + ' ' + centerY + 'H' + (headX-12),s.headReady ? 'rf-outer-flow' : 'rf-idle-flow',s.headReady ? 'rfd4-arrow-outer' : 'rfd4-arrow-idle');
+      content += path('M' + branchX + ' ' + centerY + 'V269H' + plusX + 'V181','rf-flow','rfd4-arrow-inner');
+      content += '<circle cx="' + branchX + '" cy="' + centerY + '" r="3" fill="var(--rf-inner)"/>';
+      content += label(inputX+inputW/2,228,'原始嵌入 · 固定','rf-small','middle');
+      content += label(plusX,197,'相加','rf-small','middle');
+      content += label(trunkX+trunkW/2,228,'同一组权重','rf-small','middle');
+      content += label(headX+headW/2,228,outputLabel,'rf-small','middle');
+      content += label((plusX+branchX)/2,254,'single / pair · ' + stateLabel,'rf-small','middle');
+      content += dots(loopX + loopW/2 - (s.R-1)*15,302,30,s.R,s);
+      content += path('M' + (headX+headW+9) + ' ' + centerY + 'H' + (width-10) + 'V340H10V' + centerY + 'H20',outerClass,s.headReady ? 'rfd4-arrow-outer' : 'rfd4-arrow-idle');
+      content += label(width/2,363,'外层推进 · 更新输入与 t · 隐藏状态清零','rf-small','middle');
+    } else {
+      const labelX = Math.min(170,width*.53+10);
+      const geomX = 28, geomW = 120, centerX = 90;
+      content += '<rect class="rf-loop-boundary" x="11" y="144" width="' + (width-35) + '" height="223" rx="12"/>';
+      content += inputPlate(geomX,61,geomW,s);
+      content += label(labelX,81,'Xₜ · t · C','rf-title');
+      content += label(labelX,103,'原始嵌入','rf-small');
+      content += label(labelX,123,'保持固定','rf-small');
+      content += path('M' + centerX + ' 128V147','rf-flow','rfd4-arrow-inner');
+      content += '<circle cx="' + centerX + '" cy="158" r="10" fill="var(--background)" stroke="var(--rf-inner)" stroke-width="1.3"/>';
+      content += '<path d="M86 158h8 M90 154v8" fill="none" stroke="var(--rf-inner)" stroke-width="1.4"/>';
+      content += label(108,162,'相加','rf-small');
+      content += label(labelX,164,'内层循环','rf-small rf-title');
+      content += label(labelX,185,'r  ' + s.pass + ' / ' + s.R,'rf-small tabular-nums');
+      content += path('M' + centerX + ' 170V200','rf-flow','rfd4-arrow-inner');
+      content += trunkPlate(geomX,211,geomW,s);
+      content += label(labelX,230,'共享主干','rf-title');
+      content += label(labelX,251,'同一组权重','rf-small');
+      content += path('M' + centerX + ' 283V302H140V385H90V396',s.headReady ? 'rf-outer-flow' : 'rf-idle-flow',s.headReady ? 'rfd4-arrow-outer' : 'rfd4-arrow-idle');
+      content += '<circle cx="90" cy="302" r="3" fill="var(--rf-inner)"/>';
+      content += path('M90 302H20V158H78','rf-flow','rfd4-arrow-inner');
+      content += label(31,329,'single / pair','rf-small');
+      content += label(31,349,stateLabel,'rf-small');
+      content += dots(labelX+10,318,29,3,s);
+      content += headPlate(geomX,407,geomW,s);
+      content += label(labelX,426,'输出头','rf-title');
+      content += label(labelX,447,s.headReady ? '已运行' : s.finished ? '采样完成' : '仅末轮后','rf-small');
+      content += label(labelX,468,'坐标与潜变量速度','rf-small');
+      content += path('M90 477V504H' + (width-12) + 'V43H90V51',outerClass,s.headReady ? 'rfd4-arrow-outer' : 'rfd4-arrow-idle');
+      content += label(width/2,528,'外层推进 · 更新输入与 t','rf-small','middle');
+      content += label(width/2,547,'single / pair 清零','rf-small','middle');
+    }
+    const description = '第 ' + s.solverStep + ' 个示意求解步，t 为 ' + s.t.toFixed(2) + '。主干已运行 ' + s.pass + ' / ' + s.R + ' 轮。每轮使用相同的噪声坐标、潜变量、时间和条件，上一轮 single 与 pair 状态叠加到原始嵌入，主干权重共享。只有末轮之后运行输出头，预测坐标与潜变量的速度，图中短箭头为速度示意。求解器推进时更新输入并清空 single 与 pair 状态。';
+    diagram.innerHTML = '<svg viewBox="0 0 ' + width + ' ' + height + '" width="' + width + '" height="' + height + '" role="img" aria-labelledby="rfd4-diagram-title rfd4-diagram-description"><title id="rfd4-diagram-title">外层求解与内层共享主干循环</title><desc id="rfd4-diagram-description">' + description + '</desc>' + content + '</svg>';
+  }
+
+  function render() {
+    const s = snapshot();
+    if (Number(rounds.value) !== s.R) rounds.value = String(s.R);
+    root.querySelector('#rfd4-solver-count').textContent = String(s.solverUpdates);
+    root.querySelector('#rfd4-trunk-count').textContent = String(s.trunkCalls);
+    root.querySelector('#rfd4-head-count').textContent = String(s.headCalls);
+    root.querySelector('#rfd4-current-status').textContent = s.finished
+      ? 't = 1 · 演示完成'
+      : s.headReady ? '末轮完成 · 输出头已运行'
+      : s.pass === 0 ? '隐藏状态全零 · 等待第 1 轮'
+      : '隐藏状态已更新 · 输入与 t 保持固定';
+    runButton.disabled = s.headReady || s.finished;
+    runButton.textContent = s.finished ? '主干运行完成' : s.headReady ? '本步主干已完成' : '运行第 ' + (s.pass+1) + ' 轮主干';
+    advanceButton.disabled = !s.headReady && !s.finished;
+    advanceButton.textContent = s.finished ? '重新演示' : '推进求解器';
+    renderDiagram();
+  }
+
+  runButton.addEventListener('click', () => {
+    const before = snapshot();
+    if (before.headReady || before.finished) return;
+    state.pass += 1;
+    render();
+    announcement.textContent = state.pass === state.R
+      ? '第 ' + state.R + ' 轮主干完成，输出头已运行。当前 t 仍为 ' + before.t.toFixed(2) + '。可以推进求解器。'
+      : '第 ' + state.pass + ' 轮主干完成。single 与 pair 状态已更新；输入、条件与 t 保持固定。';
+    persist();
+  });
+
+  advanceButton.addEventListener('click', () => {
+    const before = snapshot();
+    if (before.finished) {
+      state = { R: state.R, solverUpdates: 0, pass: 0 };
+      announcement.textContent = '演示重新开始。求解步 1，t 为 0，single 与 pair 状态全零。';
+    } else {
+      if (!before.headReady) return;
+      state.solverUpdates += 1;
+      state.pass = 0;
+      announcement.textContent = '求解器已推进。输入与 t 已更新，single 与 pair 状态清零。' + (state.solverUpdates === totalSolverSteps ? '四个示意求解步完成。' : '进入第 ' + (state.solverUpdates + 1) + ' 个求解步。');
+    }
+    render();
+    persist();
+  });
+
+  rounds.addEventListener('change', () => {
+    state = { R: integer(Number(rounds.value),1,6,3), solverUpdates: 0, pass: 0 };
+    render();
+    announcement.textContent = '每个求解步设为 ' + state.R + ' 轮主干。演示回到第 1 步，所有调用计数归零。';
+    persist();
+  });
+
+  window.addEventListener('openai:set_globals', event => {
+    const globals = event.detail?.globals;
+    if (globals && 'widgetState' in globals) restore(globals.widgetState);
+  });
+  restore(window.openai?.widgetState);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(renderDiagram).observe(diagram);
+  else window.addEventListener('resize',renderDiagram);
+})();
+</script>

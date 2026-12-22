@@ -1,0 +1,17 @@
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[anchor=south,text=muted,font=\sffamily\footnotesize] (stereo) at (7.9,1.2) {理想立体几何与手性监督};
+\node[anchor=south,text=muted,font=\sffamily\footnotesize] (train) at (13.8,1.2) {训练：四候选联合损失};
+\node[card,text width=4cm,minimum height=1.2cm] (input) at (2.2,0) {带噪状态与分子条件\\$X_t,\ t,\ C$};
+\node[card,text width=4cm,minimum height=1.2cm] (pair) at (8,0) {Single / pair\\$s_i,\ z_{ij}$};
+\node[card,text width=4cm,minimum height=1.2cm] (rec) at (13.8,0) {固定输入，循环主干\\$r=1,\ldots,R_t$};
+\draw[arr] (input)--(pair);\draw[arr] (pair)--(rec);
+\draw[teal,dashed,->] (stereo.south)--(pair.north);
+\draw[teal,dashed,->] (train.south)--(rec.north);
+\node[card,text width=4cm,minimum height=1.2cm,fill=sand] (solver) at (8,-2.2) {求解器推进状态\\$X_t\longrightarrow X_{t+\Delta t}$};
+\node[card,text width=4cm,minimum height=1.2cm] (heads) at (13.8,-2.2) {最终隐藏特征 $\rightarrow$ 输出头\\坐标与潜变量速度};
+\draw[arr] (rec)--(heads);\draw[arr] (heads)--(solver);
+\draw[arr] (solver.west)-| (input.south);
+\node[anchor=north,text=muted,font=\sffamily\footnotesize] at (8,-3.15) {立体化学提供条件与监督；四候选选择用于训练。};
+\end{tikzpicture}
+\end{center}

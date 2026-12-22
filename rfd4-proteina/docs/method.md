@@ -1,5 +1,15 @@
 # 方法 / Method
 
+> **版本范围（2026-12-22 补充）：** 本页保留本仓库早期参考实现与其采用的
+> Diffusers 训练路径。原生 RFD4 后续公开的完整公式、双轨 recycling、
+> 立体化学与 best-of-four 训练，见 [模型解释与源码对照](model-explained.md)。
+> 本页提到“上游未公开”的内容反映当时复现条件，不代表当前上游状态；
+> 本地重构公式也不能当成原生实现的精确说明。
+>
+> This page records the earlier reference reconstruction and its Diffusers training
+> path. See the [current native-method guide](model-explained.md) for the published
+> equations and an explicit comparison with the local implementation.
+
 RFD4-Proteina 的训练目标、采样过程与架构，以及本复现对应的实现。
 The objective, the sampler and the architecture — and what this repository implements.
 
@@ -163,12 +173,13 @@ thinking_low = 120   <   thinking_medium = 180 (默认 default)   <   thinking_h
 正是「这 60 步的 recycle 深度之和」。
 are exactly that sum over the 60 steps.
 
-> **重要 / Important：** `--recycle` 和 `--steps` 只影响**耗时**，不影响**峰值显存**。
-> 它们是顺序执行的多次前向，每次的激活值算完就释放。
-> 推理 OOM 唯一有效的办法是**缩短设计长度**。
+> `--recycle` 和 `--steps` 主要增加顺序执行的前向计算次数，通常首先影响耗时。
+> 峰值显存还取决于 batch、设计长度、精度、后端、缓存与轨迹保存方式。
+> 排查推理 OOM 时先减小 batch，再检查长度及运行配置；不要把缩短长度视为唯一办法。
 >
-> They change runtime, not peak memory: sequential passes whose activations are
-> freed in between. The only lever on inference peak memory is design length.
+> These controls primarily change sequential compute. Peak memory also depends on
+> batch size, length, precision, backend, caching and trajectory retention. Reduce
+> batch size first and inspect the remaining settings when diagnosing an OOM.
 
 ---
 

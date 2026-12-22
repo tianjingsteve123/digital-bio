@@ -1,0 +1,361 @@
+<div id="rfd4-one-step" class="rf-stack">
+  <div class="rf-heading">
+    <h3>谁收到梯度？</h3>
+    <div class="text-small">一维教学示例 · 独立候选槽</div>
+  </div>
+
+  <div class="viz-controls">
+    <label class="form-label" for="rf-objective">训练目标
+      <select class="form-select" id="rf-objective">
+        <option value="best">仅最小损失候选</option>
+        <option value="mean">所有候选均受监督</option>
+      </select>
+    </label>
+    <label class="form-label" for="rf-k">候选数 K
+      <select class="form-select" id="rf-k">
+        <option value="1">1</option>
+        <option value="4" selected>4</option>
+        <option value="8">8</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="viz-controls">
+    <label class="form-label" for="rf-target">本次真值
+      <select class="form-select" id="rf-target">
+        <option value="-1">模式 A · −1</option>
+        <option value="1" selected>模式 B · +1</option>
+      </select>
+    </label>
+    <label class="form-label" for="rf-eta">学习率 η · <output id="rf-eta-value" class="tabular-nums">0.20</output>
+      <input class="form-range" id="rf-eta" type="range" min="0.05" max="0.4" step="0.05" value="0.2">
+    </label>
+  </div>
+
+  <div class="viz-row">
+    <button class="btn btn-primary" type="button" id="rf-step">训练一步</button>
+    <span class="text-small">固定起点 · 单步对照</span>
+  </div>
+
+  <div class="rf-readout" aria-live="polite" aria-atomic="true">
+    <div class="rf-result"><span id="rf-loss-label">最小损失</span><strong class="tabular-nums" id="rf-loss-value">0.1225</strong></div>
+    <div class="rf-details text-small"><span id="rf-active">参与更新 1 / 4</span><span id="rf-weight">梯度权重 · 胜者 1，其余 0</span></div>
+  </div>
+
+  <div class="rf-legend text-small" aria-label="图例">
+    <span><i class="rf-open" aria-hidden="true"></i>起点</span>
+    <span><i class="rf-filled" aria-hidden="true"></i>一步后</span>
+    <span><i class="rf-target-mark" aria-hidden="true"></i>本次真值</span>
+    <span><i class="rf-direction" aria-hidden="true">→</i>负梯度方向</span>
+  </div>
+
+  <div id="rf-chart" class="rf-chart"></div>
+  <div class="rf-loss-legend text-small">
+    <span><i class="rf-raw-bar" aria-hidden="true"></i>起点平方损失</span>
+    <span><i class="rf-used-bar" aria-hidden="true"></i>计入训练目标</span>
+  </div>
+  <div class="sr-only">
+    <table id="rf-accessible">
+      <caption>候选槽的单步训练数值</caption>
+      <thead><tr><th>候选</th><th>起点</th><th>一步后</th><th>起点平方损失</th><th>计入训练目标</th><th>起点梯度</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+<style>
+  #rfd4-one-step { color: var(--foreground); }
+  #rfd4-one-step.rf-stack { display: grid; gap: 18px; }
+  #rfd4-one-step .rf-heading { display: grid; gap: 5px; padding-right: 96px; min-height: 50px; }
+  #rfd4-one-step .rf-readout { display: grid; gap: 8px; padding-block: 12px; border-block: 1px solid var(--border); }
+  #rfd4-one-step .rf-result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+  #rfd4-one-step .rf-result strong { font-size: calc(var(--font-size-base) * 1.35); font-weight: 500; }
+  #rfd4-one-step .rf-details { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  #rfd4-one-step .rf-legend, #rfd4-one-step .rf-loss-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+  #rfd4-one-step .rf-legend > span, #rfd4-one-step .rf-loss-legend > span { display: inline-flex; gap: 6px; align-items: center; }
+  #rfd4-one-step .rf-open { width: 11px; height: 11px; border: 1.6px solid var(--foreground); border-radius: 50%; background: var(--background); }
+  #rfd4-one-step .rf-filled { width: 9px; height: 9px; border-radius: 50%; background: var(--viz-series-1); }
+  #rfd4-one-step .rf-target-mark { width: 9px; height: 9px; background: var(--viz-series-2); transform: rotate(45deg); }
+  #rfd4-one-step .rf-direction { color: var(--viz-series-1); font-style: normal; font-size: 18px; line-height: 12px; }
+  #rfd4-one-step .rf-raw-bar, #rfd4-one-step .rf-used-bar { width: 18px; height: 5px; }
+  #rfd4-one-step .rf-raw-bar { background: color-mix(in srgb, var(--foreground) 24%, var(--background)); }
+  #rfd4-one-step .rf-used-bar { background: var(--viz-series-1); }
+  #rfd4-one-step .rf-chart { min-width: 0; }
+  #rfd4-one-step .rf-chart svg { display: block; width: 100%; overflow: visible; }
+  #rfd4-one-step .rf-chart text { font-family: inherit; fill: var(--foreground); font-variant-numeric: tabular-nums; }
+  #rfd4-one-step .rf-chart .rf-axis { stroke: color-mix(in srgb, var(--foreground) 18%, var(--background)); }
+  #rfd4-one-step .rf-chart .rf-guide { stroke: color-mix(in srgb, var(--foreground) 14%, var(--background)); stroke-dasharray: 2 3; }
+  #rfd4-one-step .rf-chart .rf-truth { stroke: var(--viz-series-2); stroke-dasharray: 3 3; }
+  #rfd4-one-step .rf-chart .rf-selected-label { font-weight: 500; }
+  #rfd4-one-step .rf-chart .rf-start { fill: var(--background); stroke: var(--foreground); stroke-width: 1.5; }
+  #rfd4-one-step .rf-chart .rf-after { fill: var(--viz-series-1); }
+  #rfd4-one-step .rf-chart .rf-still { fill: var(--foreground); }
+  #rfd4-one-step .rf-chart .rf-update { fill: none; stroke: var(--viz-series-1); stroke-width: 1.7; }
+  #rfd4-one-step .rf-chart .rf-raw { fill: color-mix(in srgb, var(--foreground) 24%, var(--background)); }
+  #rfd4-one-step .rf-chart .rf-used { fill: var(--viz-series-1); }
+  #rfd4-one-step .rf-chart .rf-separator { stroke: var(--border); }
+  @media (max-width: 420px) {
+    #rfd4-one-step .rf-heading { padding-right: 90px; }
+  }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('rfd4-one-step');
+  if (!root) return;
+  const chart = root.querySelector('#rf-chart');
+  const objectiveInput = root.querySelector('#rf-objective');
+  const kInput = root.querySelector('#rf-k');
+  const targetInput = root.querySelector('#rf-target');
+  const etaInput = root.querySelector('#rf-eta');
+  const etaValue = root.querySelector('#rf-eta-value');
+  const stepButton = root.querySelector('#rf-step');
+  const lossLabel = root.querySelector('#rf-loss-label');
+  const lossValue = root.querySelector('#rf-loss-value');
+  const activeValue = root.querySelector('#rf-active');
+  const weightValue = root.querySelector('#rf-weight');
+  const tableBody = root.querySelector('#rf-accessible tbody');
+  const initialPool = [-0.30, 0.65, -0.85, 0.25, -1.20, 1.25, -0.55, 0.90];
+  const schema = 'rfd4-independent-slots-one-step-v1';
+  const ns = 'http://www.w3.org/2000/svg';
+  let state = { objective: 'best', k: 4, target: 1, eta: 0.2, applied: false };
+  let lastWidth = -1;
+  let redrawQueued = false;
+
+  function format(value, places = 3) {
+    const clean = Math.abs(value) < Math.pow(10, -places) / 2 ? 0 : value;
+    return clean.toFixed(places).replace('-', '−');
+  }
+
+  function compute() {
+    const start = initialPool.slice(0, state.k);
+    const losses = start.map(value => (value - state.target) ** 2);
+    const winner = losses.reduce((best, loss, i) => loss < losses[best] ? i : best, 0);
+    const weights = start.map((_, i) => state.objective === 'mean' ? 1 / state.k : Number(i === winner));
+    const gradients = start.map((value, i) => 2 * (value - state.target) * weights[i]);
+    const next = start.map((value, i) => value - state.eta * gradients[i]);
+    const contributions = losses.map((loss, i) => loss * weights[i]);
+    const before = contributions.reduce((sum, value) => sum + value, 0);
+    const nextLosses = next.map(value => (value - state.target) ** 2);
+    const after = state.objective === 'mean'
+      ? nextLosses.reduce((sum, value) => sum + value, 0) / state.k
+      : Math.min(...nextLosses);
+    return { start, losses, winner, weights, gradients, next, contributions, before, after };
+  }
+
+  function element(name, attributes = {}, parent) {
+    const node = document.createElementNS(ns, name);
+    Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, String(value)));
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function label(parent, value, x, y, options = {}) {
+    const node = element('text', { x, y, 'font-size': 12, ...options }, parent);
+    node.textContent = value;
+    return node;
+  }
+
+  function render() {
+    const data = compute();
+    objectiveInput.value = state.objective;
+    kInput.value = String(state.k);
+    targetInput.value = String(state.target);
+    if (etaInput.valueAsNumber !== state.eta) etaInput.value = String(state.eta);
+    etaValue.textContent = format(state.eta, 2);
+    stepButton.disabled = state.applied;
+    stepButton.textContent = state.applied ? '这一步已应用' : '训练一步';
+    lossLabel.textContent = state.objective === 'mean' ? '平均损失' : '最小损失';
+    lossValue.textContent = state.applied
+      ? `${format(data.before, 4)} → ${format(data.after, 4)}`
+      : format(data.before, 4);
+    activeValue.textContent = `参与更新 ${state.objective === 'mean' ? state.k : 1} / ${state.k}`;
+    weightValue.textContent = state.objective === 'mean'
+      ? `梯度按 K 平均 · 每项权重 ${format(1 / state.k)}`
+      : '梯度权重 · 胜者 1，其余 0';
+    root.dataset.objective = state.objective;
+    root.dataset.candidateCount = String(state.k);
+    root.dataset.target = String(state.target);
+    root.dataset.learningRate = String(state.eta);
+    root.dataset.stepApplied = String(state.applied);
+    root.dataset.lossBefore = String(data.before);
+    root.dataset.lossAfter = String(data.after);
+
+    tableBody.replaceChildren(...data.start.map((value, i) => {
+      const row = document.createElement('tr');
+      [`y${i + 1}`, format(value), state.applied ? format(data.next[i]) : '尚未更新', format(data.losses[i], 4), format(data.contributions[i], 4), format(data.gradients[i], 4)].forEach(text => {
+        const cell = document.createElement('td');
+        cell.textContent = text;
+        row.appendChild(cell);
+      });
+      return row;
+    }));
+
+    const width = Math.max(240, Math.round(chart.getBoundingClientRect().width || root.getBoundingClientRect().width || 320));
+    lastWidth = width;
+    const compact = width < 570;
+    const left = compact ? 32 : 42;
+    const right = compact ? width - 14 : Math.round(width * 0.49);
+    const plotWidth = right - left;
+    const lossLeft = compact ? left : Math.round(width * 0.55);
+    const lossWidth = compact ? Math.max(38, width * 0.32) : Math.max(50, width * 0.23);
+    const gradientRight = width - 8;
+    const rowHeight = compact ? 92 : 66;
+    const firstRow = 100;
+    const height = firstRow + (state.k - 1) * rowHeight + (compact ? 71 : 39);
+    const position = value => left + (value + 1.5) / 3 * plotWidth;
+    const svg = element('svg', {
+      viewBox: `0 0 ${width} ${height}`,
+      width,
+      height,
+      role: 'img',
+      'aria-labelledby': 'rf-chart-title rf-chart-desc'
+    });
+    const title = element('title', { id: 'rf-chart-title' }, svg);
+    title.textContent = '同一组独立候选槽的单步梯度更新';
+    const description = element('desc', { id: 'rf-chart-desc' }, svg);
+    description.textContent = `${state.k} 个候选，本次真值 ${state.target}，${state.objective === 'best' ? '仅最小损失候选' : '所有候选均受监督'}，学习率 ${state.eta}。空心圆是起点，实心点是单步更新位置。灰条是起点平方损失，蓝条是计入目标的贡献。箭头只表示负梯度方向，不表示更新距离。完整数值见紧随图表的表格。`;
+
+    const definitions = element('defs', {}, svg);
+    const arrow = element('marker', { id: 'rf-gradient-arrow', viewBox: '0 0 8 8', refX: 6.5, refY: 4, markerWidth: 7, markerHeight: 7, markerUnits: 'userSpaceOnUse', orient: 'auto' }, definitions);
+    element('path', { d: 'M1 1 L6.5 4 L1 7', fill: 'none', stroke: 'var(--viz-series-1)', 'stroke-width': 1.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, arrow);
+    label(svg, '候选位置', left, 16);
+    if (!compact) {
+      label(svg, '平方损失 → 计入目标', lossLeft, 16);
+      label(svg, '起点梯度', gradientRight, 16, { 'text-anchor': 'end' });
+    }
+    element('line', { x1: left, y1: 43, x2: right, y2: 43, class: 'rf-axis' }, svg);
+    [-1, 0, 1].forEach(value => {
+      const x = position(value);
+      if (value !== 0) {
+        const selected = value === state.target;
+        element('path', { d: `M${x} 36 L${x + 6} 43 L${x} 50 L${x - 6} 43 Z`, fill: selected ? 'var(--viz-series-2)' : 'var(--background)', stroke: selected ? 'var(--viz-series-2)' : 'var(--foreground)', 'stroke-width': 1.3 }, svg);
+      } else {
+        element('line', { x1: x, y1: 39, x2: x, y2: 47, class: 'rf-axis' }, svg);
+      }
+      label(svg, value === 0 ? '0' : value === -1 ? '−1' : '+1', x, 66, { 'text-anchor': 'middle', class: value === state.target ? 'rf-selected-label' : '' });
+    });
+
+    data.start.forEach((value, i) => {
+      const cy = firstRow + i * rowHeight;
+      const isActive = data.weights[i] !== 0;
+      const gradient = data.gradients[i];
+      const row = element('g', {
+        'data-candidate': i + 1,
+        'data-start': value,
+        'data-next': data.next[i],
+        'data-current': state.applied ? data.next[i] : value,
+        'data-loss': data.losses[i],
+        'data-contribution': data.contributions[i],
+        'data-gradient': gradient,
+        'data-weight': data.weights[i]
+      }, svg);
+      label(row, `y${i + 1}`, 2, cy + 4, { 'font-size': 13, 'font-weight': isActive ? 500 : 400 });
+      element('line', { x1: left, y1: cy, x2: right, y2: cy, class: 'rf-axis' }, row);
+      [-1, 1].forEach(mode => element('line', { x1: position(mode), y1: cy - 16, x2: position(mode), y2: cy + 15, class: mode === state.target ? 'rf-truth' : 'rf-guide' }, row));
+      const beforeX = position(value);
+      const afterX = position(data.next[i]);
+      if (state.applied && isActive) {
+        element('line', { x1: beforeX, y1: cy, x2: afterX, y2: cy, class: 'rf-update' }, row);
+      }
+      element('circle', { cx: beforeX, cy, r: 6, class: 'rf-start' }, row);
+      if (state.applied) {
+        element('circle', { cx: afterX, cy, r: 3.6, class: isActive ? 'rf-after' : 'rf-still' }, row);
+      }
+      label(row, state.applied ? `${format(value)} → ${format(data.next[i])}` : format(value), left, cy + 29, { 'font-size': 12 });
+
+      const barY = compact ? cy + 47 : cy - 8;
+      element('rect', { x: lossLeft, y: barY, width: Math.max(0, data.losses[i] / 5.0625 * lossWidth), height: 5, rx: 2.5, class: 'rf-raw' }, row);
+      element('rect', { x: lossLeft, y: barY + 8, width: Math.max(0, data.contributions[i] / 5.0625 * lossWidth), height: 5, rx: 2.5, class: 'rf-used' }, row);
+      const lossText = `${format(data.losses[i])} → ${format(data.contributions[i])}`;
+      label(row, lossText, compact ? gradientRight : lossLeft, compact ? cy + 58 : cy + 29, { 'font-size': 12, 'text-anchor': compact ? 'end' : 'start' });
+
+      const gradientY = compact ? cy + 29 : cy + 4;
+      label(row, compact ? `梯度 ${format(gradient)}` : format(gradient), gradientRight, gradientY, { 'font-size': 12, 'text-anchor': 'end' });
+      if (isActive && gradient !== 0) {
+        const xCenter = compact ? gradientRight - 89 : gradientRight - 64;
+        const direction = gradient < 0 ? 1 : -1;
+        const arrowY = gradientY - 4;
+        element('line', { x1: xCenter - direction * 11, y1: arrowY, x2: xCenter + direction * 11, y2: arrowY, class: 'rf-update', 'marker-end': 'url(#rf-gradient-arrow)', 'data-gradient-arrow': i + 1 }, row);
+      }
+      if (i < state.k - 1) {
+        const ruleY = cy + (compact ? 74 : 42);
+        element('line', { x1: 0, y1: ruleY, x2: width, y2: ruleY, class: 'rf-separator' }, row);
+      }
+    });
+    chart.replaceChildren(svg);
+  }
+
+  function save() {
+    const snapshot = {
+      modelContent: {
+        schema,
+        objective: state.objective,
+        candidateCount: state.k,
+        target: state.target,
+        learningRate: state.eta,
+        singleStepApplied: state.applied
+      },
+      privateContent: null
+    };
+    try {
+      const result = window.openai?.setWidgetState?.(snapshot);
+      if (result && typeof result.catch === 'function') result.catch(() => {});
+    } catch (_) {}
+  }
+
+  function restore(snapshot) {
+    const saved = snapshot?.modelContent;
+    if (!saved || saved.schema !== schema) {
+      state = { objective: 'best', k: 4, target: 1, eta: 0.2, applied: false };
+      return;
+    }
+    const eta = Number(saved.learningRate);
+    state = {
+      objective: saved.objective === 'mean' ? 'mean' : 'best',
+      k: [1, 4, 8].includes(saved.candidateCount) ? saved.candidateCount : 4,
+      target: saved.target === -1 ? -1 : 1,
+      eta: Number.isFinite(eta) && eta >= 0.05 && eta <= 0.4 ? Math.round(eta / 0.05) * 0.05 : 0.2,
+      applied: saved.singleStepApplied === true
+    };
+  }
+
+  objectiveInput.addEventListener('change', () => {
+    state.objective = objectiveInput.value === 'mean' ? 'mean' : 'best';
+    render(); save();
+  });
+  kInput.addEventListener('change', () => {
+    state.k = Number(kInput.value);
+    render(); save();
+  });
+  targetInput.addEventListener('change', () => {
+    state.target = Number(targetInput.value);
+    render(); save();
+  });
+  etaInput.addEventListener('input', () => {
+    const eta = etaInput.valueAsNumber;
+    if (!Number.isFinite(eta) || !etaInput.validity.valid) return;
+    state.eta = eta;
+    render(); save();
+  });
+  stepButton.addEventListener('click', () => {
+    state.applied = true;
+    render(); save();
+  });
+  window.addEventListener('openai:set_globals', event => {
+    const globals = event.detail?.globals;
+    if (!globals || !Object.prototype.hasOwnProperty.call(globals, 'widgetState')) return;
+    restore(globals.widgetState);
+    render();
+  });
+  if (typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(entries => {
+      const width = Math.round(entries[0].contentRect.width);
+      if (width < 1 || width === lastWidth || redrawQueued) return;
+      redrawQueued = true;
+      requestAnimationFrame(() => { redrawQueued = false; render(); });
+    });
+    observer.observe(chart);
+  }
+  restore(window.openai?.widgetState);
+  render();
+})();
+</script>

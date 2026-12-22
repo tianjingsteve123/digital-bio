@@ -44,7 +44,7 @@ autoresearch loop drive development.
 | **la-proteina** | All-atom protein structure generation | Partially Latent Flow Matching | Unconditional generation, motif scaffolding |
 | **RNAPro** | RNA 3D structure prediction | Protenix + RibonanzaNet2 | RNA folding, template-based modeling |
 | **CodonFM** | Codon-resolution language models | Transformer (80M-1B params) | Variant effect prediction, codon optimization |
-| **[RFD4-Proteina](rfd4-proteina/)** | De novo protein design reproduced on one 16 GB laptop GPU | Dual-modality flow matching (denoiser + autoencoder) | De novo backbone design, denoising-trajectory visualization |
+| **[RFD4-Proteina](rfd4-proteina/)** | De novo protein design reproduced on one 16 GB laptop GPU; [illustrated model guide](rfd4-proteina/docs/model-explained.md) | Dual-modality flow matching (denoiser + autoencoder) | De novo backbone design, denoising-trajectory visualization |
 
 ### Molecular Dynamics and Free Energy
 

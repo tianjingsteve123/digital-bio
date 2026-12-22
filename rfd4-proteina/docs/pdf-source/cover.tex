@@ -1,0 +1,37 @@
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\pagecolor{paper}
+\vspace*{5mm}
+{\sffamily\small\color{teal}MODEL NOTES / 2026.12}\par
+\vspace{18mm}
+{\sffamily\fontsize{37}{45}\selectfont\bfseries RFD4-Proteina}\par
+\vspace{7mm}
+{\sffamily\fontsize{24}{34}\selectfont 看懂分子设计中的\\关系、循环、手性与探索}\par
+\vspace{10mm}
+{\large 一份从几何直觉走到公式，再走回代码的图解。}\par
+\vspace{10mm}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[line,line width=0.8pt] (0,0)--(16,0);
+\foreach \x/\label/\num in {0/关系表示/01,4.1/内层循环/02,8.2/立体化学/03,12.3/探索训练/04}{
+\node[anchor=north west,text=teal,font=\sffamily\footnotesize] at (\x,-.3){\num};
+\node[anchor=north west,font=\sffamily\large] at (\x,-.85){\label};
+}
+\end{tikzpicture}\par
+\vspace{17mm}
+\begin{minipage}{.87\linewidth}
+这四个问题决定了模型怎样交换关系信息、怎样在每一步投入更多计算、怎样避免把镜像误认作同一构型，以及怎样在训练时给不同解留下空间。
+
+本文依据原论文补充材料和公开原生代码。公式描述的是原生方法；本仓库的缩放参考模型实现到哪一步，另以逐项对照说明。图中的数值都是教学计算，不是新的蛋白设计结果或实验成功率。
+\end{minipage}
+\vfill
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[line,line width=.8pt] (0,0)--(16,0);
+\end{tikzpicture}\par
+\vspace{4mm}
+{\sffamily Tianjing Zhang}\par
+{\small\color{muted}核对日期：2026 年 12 月 22 日\quad ·\quad 中文完整图解版}\par
+\vspace{3mm}
+\href{https://github.com/tianjingsteve123/digital-bio/tree/main/rfd4-proteina}{\small 查看项目源码与交互图解 $\nearrow$}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\nopagecolor

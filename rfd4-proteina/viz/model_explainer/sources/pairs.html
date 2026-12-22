@@ -1,0 +1,76 @@
+<div id="rfd-pair-lab">
+  <style>
+    #rfd-pair-lab { color:var(--foreground); display:grid; gap:16px; }
+    #rfd-pair-lab .pl-title { padding-right:92px; }
+    #rfd-pair-lab .pl-drawing { width:100%; display:block; }
+    #rfd-pair-lab .pl-value { font-variant-numeric:tabular-nums; font-weight:500; }
+    #rfd-pair-lab .pl-route { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    #rfd-pair-lab .pl-route > div { display:grid; gap:5px; }
+    #rfd-pair-lab .pl-track { height:12px; background:var(--muted); overflow:hidden; }
+    #rfd-pair-lab .pl-fill { height:100%; background:var(--viz-series-1); }
+    #rfd-pair-lab .pl-summary { display:grid; gap:8px; }
+    #rfd-pair-lab .pl-note { color:var(--muted-foreground); }
+    @media(max-width:440px) { #rfd-pair-lab .pl-route { grid-template-columns:1fr; gap:9px; } }
+  </style>
+  <div class="pl-title"><h3>通过第三个 token 更新一对关系</h3><span class="text-small pl-note">单通道教学示例</span></div>
+  <div class="viz-controls">
+    <label class="form-label">第三个 token k
+      <select class="form-select" id="pl-k"><option value="0">k = 2</option><option value="1">k = 3</option><option value="2">k = 5</option></select>
+    </label>
+    <label class="form-label"><span id="pl-a-name">投影特征 aᵢₖ</span> <output id="pl-a-label">0.80</output>
+      <input class="form-range" type="range" id="pl-a" aria-labelledby="pl-a-name" min="-1" max="1" step="0.05" value="0.8">
+    </label>
+  </div>
+  <svg class="pl-drawing" id="pl-graph" role="img" aria-label="目标 pair i j 通过相邻 pair i k 与 j k 获得更新"></svg>
+  <div class="pl-route" id="pl-routes"></div>
+  <div class="pl-summary" aria-live="polite"><span>所有 k 的通道贡献合计 <strong class="pl-value" id="pl-sum">0.06</strong></span></div>
+  <hr>
+  <h3>单个 pair 张量的存储量</h3>
+  <div class="viz-controls">
+    <label class="form-label">Token 数 N
+      <select class="form-select" id="pl-n"><option>256</option><option>512</option><option selected>1024</option><option>2048</option><option>4096</option></select>
+    </label>
+    <label class="form-label">Pair 通道数 cₚ
+      <select class="form-select" id="pl-c"><option>64</option><option>128</option><option>256</option><option selected>384</option><option>512</option></select>
+    </label>
+  </div>
+  <div class="pl-summary" aria-live="polite">
+    <span class="pl-value" id="pl-shape">1,024 × 1,024 × 384</span>
+    <span>BF16 <strong id="pl-memory">768 MiB</strong><span class="text-small pl-note"> · 每元素 2 字节</span></span>
+    <div class="pl-track" role="img" aria-label="相对于本控件最大设置 16 GiB 的占用" id="pl-meter"><div class="pl-fill" id="pl-fill"></div></div>
+    <span class="text-small pl-note">仅一个张量 · 不含其他激活、梯度与优化器状态 · 图条上限 16 GiB</span>
+  </div>
+</div>
+<script>
+(() => {
+ const root=document.getElementById('rfd-pair-lab'),q=s=>root.querySelector(s),svg=q('#pl-graph');
+ const rows=[{k:2,a:.8,b:.6},{k:3,a:-.3,b:.4},{k:5,a:.5,b:-.6}];
+ let selected=0;
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function txt(x,y,s,extra=''){return `<text x="${x}" y="${y}" fill="var(--foreground)" font-size="14" text-anchor="middle" ${extra}>${esc(s)}</text>`}
+ function circle(x,y,label,c){return `<circle cx="${x}" cy="${y}" r="25" fill="var(--background)" stroke="${c}" stroke-width="2"/>`+txt(x,y+5,label)}
+ function draw(){
+  const width=Math.max(260,root.clientWidth),height=268, r=rows[selected],i=[43,64],j=[width-43,64],k=[width/2,212];
+  svg.setAttribute('viewBox',`0 0 ${width} ${height}`);svg.style.height=height+'px';
+  const c1='var(--viz-series-1)',c2='var(--viz-series-2)';
+  svg.innerHTML=`<path d="M ${i[0]+29} ${i[1]} L ${j[0]-29} ${j[1]}" stroke="${c2}" stroke-width="3" fill="none"/>
+   <path d="M ${i[0]+10} ${i[1]+28} L ${k[0]-10} ${k[1]-28} M ${j[0]-10} ${j[1]+28} L ${k[0]+10} ${k[1]-28}" stroke="${c1}" stroke-width="2.5" fill="none"/>
+   ${txt(width/2,29,'更新 zᵢⱼ')}${txt(width/2,96,'贡献 '+(r.a*r.b).toFixed(2))}
+   ${circle(...i,'i = 1',c2)}${circle(...j,'j = 4',c2)}${circle(...k,'k = '+r.k,c1)}
+   ${txt(width*.24,153,'aᵢₖ '+r.a.toFixed(2))}${txt(width*.76,153,'bⱼₖ '+r.b.toFixed(2))}`;
+  q('#pl-routes').innerHTML=rows.map((d,n)=>`<div><span class="text-small">${n===selected?'● ':''}k = ${d.k}</span><span class="pl-value">${d.a.toFixed(2)} × ${d.b.toFixed(2)} → ${(d.a*d.b).toFixed(2)}</span></div>`).join('');
+  q('#pl-a-label').textContent=r.a.toFixed(2);q('#pl-sum').textContent=rows.reduce((s,d)=>s+d.a*d.b,0).toFixed(2);
+  const n=+q('#pl-n').value,c=+q('#pl-c').value,bytes=n*n*c*2;
+  q('#pl-shape').textContent=n.toLocaleString('en')+' × '+n.toLocaleString('en')+' × '+c;
+  q('#pl-memory').textContent=bytes<2**30?(bytes/2**20).toFixed(0)+' MiB':(bytes/2**30).toFixed(2)+' GiB';
+  q('#pl-fill').style.width=(100*bytes/2**34)+'%';q('#pl-meter').setAttribute('aria-label',q('#pl-memory').textContent+'，图条上限16 GiB');
+  root.rfdPairState={selectedK:r.k,contributions:rows.map(d=>d.a*d.b),sum:rows.reduce((s,d)=>s+d.a*d.b,0),n,c,bytes};
+ }
+ function save(){window.openai?.setWidgetState?.({modelContent:root.rfdPairState,privateContent:{a:rows.map(r=>r.a),selected,n:+q('#pl-n').value,c:+q('#pl-c').value}})?.catch(()=>{});}
+ function restore(state){const p=state?.privateContent;if(!p)return;if(Array.isArray(p.a)&&p.a.length===3&&p.a.every(x=>Number.isFinite(x)&&x>=-1&&x<=1))p.a.forEach((a,i)=>rows[i].a=a);if(Number.isInteger(p.selected)&&p.selected>=0&&p.selected<3)selected=p.selected;for(const [id,v] of [['#pl-n',p.n],['#pl-c',p.c]])if([...q(id).options].some(o=>o.value===String(v)))q(id).value=String(v);q('#pl-k').value=selected;q('#pl-a').value=rows[selected].a;draw();}
+ q('#pl-k').addEventListener('change',()=>{selected=+q('#pl-k').value;q('#pl-a').value=rows[selected].a;draw();save()});
+ q('#pl-a').addEventListener('input',()=>{rows[selected].a=+q('#pl-a').value;draw()});q('#pl-a').addEventListener('change',save);
+ for(const id of ['#pl-n','#pl-c'])q(id).addEventListener('change',()=>{draw();save()});
+ new ResizeObserver(draw).observe(root);window.addEventListener('openai:set_globals',e=>restore(e.detail?.globals?.widgetState));draw();restore(window.openai?.widgetState);
+})();
+</script>

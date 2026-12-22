@@ -1,0 +1,19 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[wash,rounded corners=4pt] (-.2,.6) rectangle (16,-3.3);
+\node[anchor=west,font=\sffamily\bfseries,text=teal] at (0,.2) {一个求解步内部：$X_t,t,C$ 保持不变};
+\node[card,fill=white,text width=2.5cm,minimum height=1cm] (embed) at (1.5,-1.25) {原始嵌入\\$s_0,z_0$};
+\node[card,fill=white,text width=2.5cm,minimum height=1cm] (one) at (5.2,-1.25) {第 1 轮主干\\$s^{(1)},z^{(1)}$};
+\node[card,fill=white,text width=2.5cm,minimum height=1cm] (two) at (9,-1.25) {第 2 轮主干\\$s^{(2)},z^{(2)}$};
+\node[card,fill=white,text width=2.5cm,minimum height=1cm] (last) at (13.1,-1.25) {第 $R_t$ 轮主干\\$s^{(R_t)},z^{(R_t)}$};
+\draw[arr] (embed)--(one);\draw[arr] (one)--node[above,font=\footnotesize] {$P_s,P_z$}(two);
+\draw[arr] (two)--node[above,font=\footnotesize] {$\cdots$}(last);
+\draw[teal,dashed,->] (embed.south)--(1.5,-2.5)-|(two.south);
+\draw[teal,dashed,->] (9,-2.5)-|([xshift=-6mm]last.south);
+\node[anchor=north,font=\sffamily\footnotesize,text=muted] at (7.7,-2.65) {每轮加回原始嵌入；共享同一组参数 $\theta$};
+\node[card,text width=3cm,minimum height=1cm] (head) at (13.1,-4.3) {输出头\\$v_x,v_\ell$};
+\node[card,fill=sand,text width=3.7cm,minimum height=1cm] (step) at (6.5,-4.3) {推进求解器\\$X_{t+\Delta t}$};
+\draw[arr] (last.south)--(head.north);\draw[arr] (head)--(step);
+\node[anchor=west,text width=3cm,align=left,font=\sffamily\footnotesize,text=muted] at (0,-4.3) {下一求解步：\newline 清零循环隐藏状态，\newline 重新计算嵌入。};
+\draw[arr] (step.west)--(3.3,-4.3);
+\node[anchor=north west,text width=15.8cm,align=left,font=\sffamily\footnotesize,text=copper] at (0,-5.3) {训练只从末轮主干反传，早期隐藏状态 detach。示意图省略 indicator、投影细节与真实采样器随机项。};
+\end{tikzpicture}

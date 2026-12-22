@@ -1,0 +1,354 @@
+<style>
+  #rfd4-chirality-visual { color: var(--foreground); font-size: var(--font-size-base); }
+  #rfd4-chirality-visual .chirality-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; padding-right: 90px; }
+  #rfd4-chirality-visual .chirality-scene { width: 100%; min-width: 0; margin: 12px 0 16px; }
+  #rfd4-chirality-visual .chirality-scene svg { display: block; width: 100%; overflow: visible; }
+  #rfd4-chirality-visual .chirality-metric { display: flex; flex-direction: column; gap: 5px; }
+  #rfd4-chirality-visual .chirality-number { font-size: 1.45em; font-weight: 500; line-height: 1.2; }
+  #rfd4-chirality-visual .chirality-control-label { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+  #rfd4-chirality-visual .chirality-controls { display: grid; gap: 15px; margin-top: 20px; }
+  #rfd4-chirality-visual .chirality-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 18px; margin-top: 14px; }
+  #rfd4-chirality-visual .chirality-legend { display: inline-flex; gap: 7px; align-items: center; }
+  #rfd4-chirality-visual .chirality-dot { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--foreground) 65%, var(--background)); }
+  #rfd4-chirality-visual .chirality-state { font-weight: 500; }
+  #rfd4-chirality-visual .chirality-label { fill: var(--foreground); font-family: inherit; font-size: 13px; font-weight: 500; }
+  #rfd4-chirality-visual .chirality-caption { fill: var(--muted-foreground); font-family: inherit; font-size: 12px; }
+  #rfd4-chirality-visual .chirality-edge { stroke: color-mix(in srgb, var(--foreground) 28%, var(--background)); stroke-width: 1; }
+  #rfd4-chirality-visual .chirality-bond { stroke: color-mix(in srgb, var(--foreground) 62%, var(--background)); stroke-linecap: round; }
+  #rfd4-chirality-visual .chirality-leader { stroke: color-mix(in srgb, var(--foreground) 40%, var(--background)); stroke-width: 0.8; }
+  #rfd4-chirality-visual .chirality-center { fill: color-mix(in srgb, var(--foreground) 75%, var(--background)); }
+  @media (max-width: 380px) {
+    #rfd4-chirality-visual .chirality-heading { padding-right: 90px; }
+    #rfd4-chirality-visual .chirality-number { font-size: 1.3em; }
+  }
+</style>
+
+<section id="rfd4-chirality-visual" aria-labelledby="rfd4-chirality-title">
+  <div class="chirality-heading">
+    <h3 id="rfd4-chirality-title">手性与有向体积</h3>
+    <span class="text-small text-muted">四邻域示意 · 非真实分子</span>
+  </div>
+
+  <div class="chirality-scene" id="rfd4-chirality-scene">
+    <svg id="rfd4-chirality-svg" role="img" aria-labelledby="rfd4-chirality-svg-title rfd4-chirality-svg-desc">
+      <title id="rfd4-chirality-svg-title">参考与当前四面体</title>
+      <desc id="rfd4-chirality-svg-desc">两个四面体各含中心和按 A、B、C、D 排序的四个邻点。视角旋转不改变几何。镜像沿一个坐标轴反射。压平沿另一个坐标轴缩放至共面。</desc>
+    </svg>
+  </div>
+
+  <div class="viz-grid">
+    <div class="chirality-metric">
+      <span class="text-small text-muted">归一化有向体积</span>
+      <output id="rfd4-chirality-volume" class="chirality-number tabular-nums">+0.70711</output>
+    </div>
+    <div class="chirality-metric">
+      <span class="text-small text-muted">6 对距离 · 最大差</span>
+      <output id="rfd4-chirality-distance" class="chirality-number tabular-nums">0.000000</output>
+    </div>
+    <div class="chirality-metric">
+      <span class="text-small text-muted">方向与余量惩罚</span>
+      <output id="rfd4-chirality-loss" class="chirality-number tabular-nums">0.000000</output>
+    </div>
+  </div>
+
+  <div class="chirality-controls">
+    <label class="form-label" for="rfd4-chirality-rotation">
+      <span class="chirality-control-label"><span>空间旋转 · 仅视角</span><output id="rfd4-chirality-rotation-value" class="tabular-nums">0°</output></span>
+      <input class="form-range" id="rfd4-chirality-rotation" type="range" min="0" max="360" step="1" value="0" aria-describedby="rfd4-chirality-rotation-hint">
+    </label>
+    <span id="rfd4-chirality-rotation-hint" class="sr-only">参考和当前模型共享视角；所有三维距离与有向体积保持不变。</span>
+
+    <div class="viz-row">
+      <button class="btn" type="button" id="rfd4-chirality-mirror" aria-pressed="false" aria-describedby="rfd4-chirality-exclusive-hint">镜像翻转</button>
+      <span class="chirality-state" id="rfd4-chirality-state">参考朝向</span>
+    </div>
+
+    <label class="form-label" for="rfd4-chirality-flatten">
+      <span class="chirality-control-label"><span>沿一轴压平</span><output id="rfd4-chirality-flatten-value" class="tabular-nums">0%</output></span>
+      <input class="form-range" id="rfd4-chirality-flatten" type="range" min="0" max="100" step="1" value="0" aria-describedby="rfd4-chirality-exclusive-hint">
+    </label>
+    <span id="rfd4-chirality-exclusive-hint" class="sr-only">镜像与压平互斥。压平归零后可镜像；返回参考朝向后可压平。</span>
+  </div>
+
+  <div class="chirality-footer text-small text-muted">
+    <span class="chirality-legend"><span class="chirality-dot" aria-hidden="true"></span>中心</span>
+    <span>邻点顺序 A · B · C · D</span>
+    <span id="rfd4-chirality-control-state">镜像 / 压平：单独比较</span>
+  </div>
+  <div class="sr-only" id="rfd4-chirality-announcement" aria-live="polite" aria-atomic="true"></div>
+</section>
+
+<script>
+(() => {
+  const root = document.getElementById("rfd4-chirality-visual");
+  const byId = id => root.querySelector("#rfd4-chirality-" + id);
+  const svg = byId("svg");
+  const scene = byId("scene");
+  const rotationInput = byId("rotation");
+  const flattenInput = byId("flatten");
+  const mirrorButton = byId("mirror");
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const reference = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
+  const names = ["A", "B", "C", "D"];
+  const pairs = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
+  const sub = (a, b) => a.map((x, i) => x - b[i]);
+  const norm = a => Math.hypot(...a);
+  const determinant = (a, b, c) => a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+  const tripleProduct = points => determinant(sub(points[0], points[3]), sub(points[1], points[3]), sub(points[2], points[3]));
+  const referenceDenominator = norm(sub(reference[0], reference[3])) * norm(sub(reference[1], reference[3])) * norm(sub(reference[2], reference[3]));
+  const referenceVolume = tripleProduct(reference) / referenceDenominator;
+  const referenceSign = Math.sign(referenceVolume);
+  const margin = Math.min(0.2, Math.abs(referenceVolume) / 2);
+  const referenceDistances = pairs.map(([a, b]) => norm(sub(reference[a], reference[b])));
+  const nearPlanarTolerance = 0.01;
+  let state = { rotation: 0, flatten: 0, mirrored: false };
+  let width = 736;
+
+  const clamp = (value, low, high, fallback) => {
+    const n = Number(value);
+    return Number.isFinite(n) ? Math.max(low, Math.min(high, n)) : fallback;
+  };
+
+  function validateState(candidate) {
+    const next = {
+      rotation: clamp(candidate?.rotation, 0, 360, 0),
+      flatten: clamp(candidate?.flatten, 0, 100, 0),
+      mirrored: candidate?.mirrored === true
+    };
+    if (next.mirrored) next.flatten = 0;
+    return next;
+  }
+
+  function calculate(candidate) {
+    const input = validateState(candidate);
+    const points = reference.map(([x, y, z]) => [x * (input.mirrored ? -1 : 1), y, z * (1 - input.flatten / 100)]);
+    const rawTripleProduct = tripleProduct(points);
+    const normalizedVolume = rawTripleProduct / referenceDenominator;
+    const distances = pairs.map(([a, b]) => norm(sub(points[a], points[b])));
+    const distanceDifferences = distances.map((d, i) => Math.abs(d - referenceDistances[i]));
+    const maximumDistanceDifference = Math.max(...distanceDifferences);
+    const loss = Math.max(0, margin - referenceSign * normalizedVolume) ** 2;
+    const handedness = Math.abs(normalizedVolume) < nearPlanarTolerance ? "近乎共面" : referenceSign * normalizedVolume < 0 ? "镜像" : "参考朝向";
+    return {
+      ...input,
+      points,
+      center: [0, 0, 0],
+      pairs: pairs.map(([a, b], index) => ({ name: names[a] + names[b], reference: referenceDistances[index], current: distances[index], difference: distanceDifferences[index] })),
+      rawTripleProduct,
+      normalizedVolume,
+      referenceVolume,
+      referenceDenominator,
+      referenceSign,
+      margin,
+      loss,
+      maximumDistanceDifference,
+      nearPlanarTolerance,
+      handedness
+    };
+  }
+
+  function element(tag, attributes = {}, text) {
+    const item = document.createElementNS(SVG_NS, tag);
+    for (const [name, value] of Object.entries(attributes)) item.setAttribute(name, String(value));
+    if (text !== undefined) item.textContent = text;
+    return item;
+  }
+
+  function camera(point) {
+    const yaw = state.rotation * Math.PI / 180 + 0.46;
+    const pitch = -0.31;
+    const x = point[0] * Math.cos(yaw) + point[2] * Math.sin(yaw);
+    const z = -point[0] * Math.sin(yaw) + point[2] * Math.cos(yaw);
+    return [x, point[1] * Math.cos(pitch) - z * Math.sin(pitch), point[1] * Math.sin(pitch) + z * Math.cos(pitch)];
+  }
+
+  function drawModel(group, points, box, label, prefix) {
+    const centerX = box.x + box.w / 2;
+    const centerY = box.y + box.h / 2 + 5;
+    const scale = Math.min(box.w * 0.25, box.h * 0.25);
+    const atomSize = Math.min(12.5, Math.max(7.5, box.w * 0.041));
+    const project = point => {
+      const view = camera(point);
+      const perspective = 6.2 / (6.2 - view[2]);
+      return { x: centerX + view[0] * scale * perspective, y: centerY - view[1] * scale * perspective, z: view[2], perspective };
+    };
+    const centerPoint = project([0, 0, 0]);
+    const projected = points.map(project);
+    const drawables = [];
+    const defs = element("defs");
+
+    names.forEach((name, index) => {
+      const gradient = element("radialGradient", { id: prefix + "-atom-" + index, cx: "31%", cy: "27%", r: "76%" });
+      gradient.append(
+        element("stop", { offset: "0%", "stop-color": "color-mix(in srgb, var(--viz-series-" + (index + 1) + ") 58%, var(--background))" }),
+        element("stop", { offset: "69%", "stop-color": "var(--viz-series-" + (index + 1) + ")" }),
+        element("stop", { offset: "100%", "stop-color": "color-mix(in srgb, var(--viz-series-" + (index + 1) + ") 78%, var(--foreground))" })
+      );
+      defs.append(gradient);
+    });
+    group.append(defs);
+    group.append(element("text", { x: centerX, y: box.y + 13, "text-anchor": "middle", class: "chirality-caption" }, label));
+
+    function addSegmentedLine(a, b, isBond) {
+      const count = isBond ? 24 : 20;
+      const direction = sub(b, a);
+      const length = norm(direction);
+      const atomRadius = atomSize / scale;
+      const startRadius = atomRadius * (isBond ? 0.61 : 1);
+      const lineStart = a.map((v, i) => v + direction[i] * startRadius / length);
+      const lineEnd = b.map((v, i) => v - direction[i] * atomRadius / length);
+      for (let n = 0; n < count; n++) {
+        const start = lineStart.map((v, i) => v + (lineEnd[i] - v) * n / count);
+        const end = lineStart.map((v, i) => v + (lineEnd[i] - v) * (n + 1) / count);
+        const p = project(start);
+        const q = project(end);
+        const line = element("line", { x1: p.x, y1: p.y, x2: q.x, y2: q.y, class: isBond ? "chirality-bond" : "chirality-edge" });
+        if (isBond) line.setAttribute("stroke-width", String(Math.max(2, atomSize * 0.32) * (p.perspective + q.perspective) / 2));
+        drawables.push({ z: (p.z + q.z) / 2, element: line, rank: 0 });
+      }
+    }
+
+    for (const [a, b] of pairs) addSegmentedLine(points[a], points[b], false);
+    for (const point of points) addSegmentedLine([0, 0, 0], point, true);
+    drawables.push({ z: centerPoint.z + 0.018, rank: 1, element: element("circle", { cx: centerPoint.x, cy: centerPoint.y, r: atomSize * 0.61, class: "chirality-center" }) });
+    projected.forEach((point, index) => {
+      drawables.push({ z: point.z + 0.025, rank: 1, element: element("circle", { cx: point.x, cy: point.y, r: atomSize * point.perspective, fill: "url(#" + prefix + "-atom-" + index + ")" }) });
+    });
+    drawables.sort((a, b) => a.z - b.z || a.rank - b.rank).forEach(item => group.append(item.element));
+
+    const labelRects = [];
+    const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    projected.forEach((point, index) => {
+      const radial = Math.atan2(point.y - centerY, point.x - centerX);
+      let best = null;
+      const radii = [atomSize * point.perspective + 12, atomSize * point.perspective + 24, atomSize * point.perspective + 35];
+      radii.forEach((radius, ring) => {
+        [0, 0.55, -0.55, 1.1, -1.1, 1.8, -1.8, Math.PI].forEach((offset, position) => {
+          const x = point.x + Math.cos(radial + offset) * radius;
+          const y = point.y + Math.sin(radial + offset) * radius;
+          const rect = { x: x - 8, y: y - 8, w: 16, h: 16 };
+          let score = ring * 12 + position;
+          if (rect.x < box.x + 3 || rect.x + rect.w > box.x + box.w - 3 || rect.y < box.y + 24 || rect.y + rect.h > box.y + box.h - 2) score += 10000;
+          for (const other of labelRects) if (overlaps(rect, other)) score += 2000;
+          projected.forEach(p => {
+            const r = atomSize * p.perspective + 3;
+            if (overlaps(rect, { x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r })) score += 400;
+          });
+          if (!best || score < best.score) best = { x, y, rect, score, ring };
+        });
+      });
+      labelRects.push(best.rect);
+      if (best.ring > 0) {
+        const dx = best.x - point.x;
+        const dy = best.y - point.y;
+        const distance = Math.hypot(dx, dy);
+        const from = atomSize * point.perspective + 3;
+        group.append(element("line", { x1: point.x + dx / distance * from, y1: point.y + dy / distance * from, x2: best.x - dx / distance * 9, y2: best.y - dy / distance * 9, class: "chirality-leader" }));
+      }
+      group.append(element("text", { x: best.x, y: best.y + 4.5, "text-anchor": "middle", class: "chirality-label", "data-neighbor": names[index] }, names[index]));
+    });
+  }
+
+  function drawScene(metrics) {
+    const old = svg.querySelector("[data-drawing]");
+    if (old) old.remove();
+    const height = width < 480 ? 203 : 276;
+    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+    svg.setAttribute("height", String(height));
+    const drawing = element("g", { "data-drawing": "true" });
+    const gap = width < 480 ? 6 : 24;
+    const panelWidth = (width - gap) / 2;
+    drawModel(drawing, reference, { x: 0, y: 0, w: panelWidth, h: height }, "参考", "rfd4-chirality-ref");
+    drawModel(drawing, metrics.points, { x: panelWidth + gap, y: 0, w: panelWidth, h: height }, "当前 · " + metrics.handedness, "rfd4-chirality-now");
+    svg.append(drawing);
+  }
+
+  function displayNumber(n, digits, signed = false) {
+    const clean = Math.abs(n) < 0.5 * 10 ** -digits ? 0 : n;
+    return (signed && clean > 0 ? "+" : "") + clean.toFixed(digits);
+  }
+
+  function update(announce = false) {
+    const metrics = calculate(state);
+    if (rotationInput.valueAsNumber !== state.rotation) rotationInput.value = String(state.rotation);
+    if (flattenInput.valueAsNumber !== state.flatten) flattenInput.value = String(state.flatten);
+    byId("rotation-value").textContent = state.rotation + "°";
+    byId("flatten-value").textContent = state.flatten + "%";
+    byId("volume").textContent = displayNumber(metrics.normalizedVolume, 5, true);
+    byId("distance").textContent = displayNumber(metrics.maximumDistanceDifference, 6);
+    byId("loss").textContent = displayNumber(metrics.loss, 6);
+    byId("state").textContent = metrics.handedness;
+    mirrorButton.setAttribute("aria-pressed", String(state.mirrored));
+    mirrorButton.textContent = state.mirrored ? "返回参考" : "镜像翻转";
+    mirrorButton.disabled = state.flatten > 0;
+    flattenInput.disabled = state.mirrored;
+    byId("control-state").textContent = state.mirrored ? "压平：返回参考后可用" : state.flatten > 0 ? "镜像：压平归零后可用" : "镜像 / 压平：单独比较";
+    root.dataset.handedness = metrics.handedness;
+    root.dataset.normalizedVolume = String(metrics.normalizedVolume);
+    root.dataset.loss = String(metrics.loss);
+    root.dataset.maximumDistanceDifference = String(metrics.maximumDistanceDifference);
+    byId("svg-desc").textContent = "四邻点依次为 A、B、C、D，中心位于原点。当前状态：" + metrics.handedness + "。归一化有向体积 " + displayNumber(metrics.normalizedVolume, 5, true) + "；六对距离相对参考的最大差 " + displayNumber(metrics.maximumDistanceDifference, 6) + "。";
+    drawScene(metrics);
+    if (announce) byId("announcement").textContent = metrics.handedness + "；有向体积 " + displayNumber(metrics.normalizedVolume, 5, true) + "；最大距离差 " + displayNumber(metrics.maximumDistanceDifference, 6) + "；惩罚 " + displayNumber(metrics.loss, 6) + "。";
+    return metrics;
+  }
+
+  function persist() {
+    if (!window.openai?.setWidgetState) return;
+    const metrics = calculate(state);
+    try {
+      const saved = window.openai.setWidgetState({
+        modelContent: { visualization: "rfd4-chirality", handedness: metrics.handedness, viewRotationDegrees: state.rotation, flattenedPercent: state.flatten, mirrored: state.mirrored, normalizedSignedVolume: metrics.normalizedVolume, maximumDistanceDifference: metrics.maximumDistanceDifference, loss: metrics.loss },
+        privateContent: { visualization: "rfd4-chirality", state: { ...state } }
+      });
+      if (saved?.catch) saved.catch(() => {});
+    } catch (_) {}
+  }
+
+  function restore(saved) {
+    const privateState = saved?.privateContent;
+    if (privateState?.visualization !== "rfd4-chirality" || !privateState.state) return false;
+    state = validateState(privateState.state);
+    return true;
+  }
+
+  rotationInput.addEventListener("input", () => { state.rotation = clamp(rotationInput.valueAsNumber, 0, 360, 0); update(); });
+  flattenInput.addEventListener("input", () => {
+    if (state.mirrored) return;
+    state.flatten = clamp(flattenInput.valueAsNumber, 0, 100, 0);
+    update();
+  });
+  [rotationInput, flattenInput].forEach(input => input.addEventListener("change", () => { update(true); persist(); }));
+  mirrorButton.addEventListener("click", () => {
+    if (state.flatten > 0) return;
+    state.mirrored = !state.mirrored;
+    update(true);
+    persist();
+  });
+  window.addEventListener("openai:set_globals", event => {
+    if (restore(event.detail?.globals?.widgetState)) update();
+  });
+
+  restore(window.openai?.widgetState);
+  const observer = new ResizeObserver(entries => {
+    const measuredWidth = entries[0]?.contentRect.width;
+    if (measuredWidth > 0) {
+      width = measuredWidth;
+      drawScene(calculate(state));
+    }
+  });
+  observer.observe(scene);
+  width = scene.getBoundingClientRect().width || width;
+  update();
+  window.__rfd4Chirality = Object.freeze({
+    getState: () => ({ ...state }),
+    getMetrics: () => calculate(state),
+    calculate,
+    setState: next => { state = validateState({ ...state, ...next }); return update(); },
+    referencePoints: reference.map(point => Object.freeze([...point])),
+    referenceVolume,
+    referenceDenominator,
+    margin
+  });
+})();
+</script>

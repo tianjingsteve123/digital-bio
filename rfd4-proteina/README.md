@@ -5,6 +5,18 @@
 **A reproduction of RFD4-Proteina that actually runs de novo design on one 16 GB
 laptop GPU — and shows you the result.**
 
+## 模型解释 / Understand the model
+
+**[四个机制的公式与图解](docs/model-explained.md)** · **[下载 PDF](docs/rfd4-proteina-explained.pdf)** · [交互图解](viz/model_explainer/index.html)
+
+从 single/pair 关系表示、recycling、立体化学到 best-of-four 探索训练，
+逐步解释计算过程，并对照本仓库代码标明已实现与尚未实现的部分。
+GitHub 可直接阅读公式和静态图；交互版下载仓库后用浏览器打开。
+
+Equations, diagrams, and browser experiments for four model mechanisms, with a
+source-linked comparison between the official method and this reference implementation.
+GitHub renders the written guide and figures; open the interactive HTML locally after downloading.
+
 > ### ▶ 先看结果 / see the result first
 > **[`viz/denovo_design/index.html`](viz/denovo_design/index.html)** —— 一次真实 GPU 运行的结果页：
 > 可旋转、可播放去噪轨迹、可存图。**入库的单文件，克隆下来双击即开**，零网络、零依赖、零安装。

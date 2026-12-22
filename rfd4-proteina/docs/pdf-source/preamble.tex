@@ -1,0 +1,59 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=22mm,bottom=23mm,headheight=14pt,headsep=8mm,footskip=10mm]{geometry}
+\usepackage{fontspec,xeCJK}
+\setmainfont{STIXGeneral}
+\setsansfont{Arial}
+\setmonofont{Menlo}[Scale=0.83]
+\setCJKmainfont{Songti SC}
+\setCJKsansfont{Hiragino Sans GB}
+\setCJKmonofont{Hiragino Sans GB}
+\usepackage{amsmath,amssymb,unicode-math}
+\setmathfont{STIX Two Math}
+\usepackage{xcolor,graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\definecolor{ink}{HTML}{162B31}
+\definecolor{muted}{HTML}{53666B}
+\definecolor{teal}{HTML}{087B78}
+\definecolor{copper}{HTML}{A85937}
+\definecolor{paper}{HTML}{FCFBF7}
+\definecolor{wash}{HTML}{ECF4F2}
+\definecolor{sand}{HTML}{F5EDE0}
+\definecolor{line}{HTML}{CEDBD7}
+\color{ink}
+\usepackage{booktabs,array,longtable}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.4em,topsep=4pt,itemsep=5pt}
+\usepackage{titlesec}
+\titleformat{\section}{\sffamily\LARGE\bfseries\color{ink}}{}{0pt}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{16pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+\usepackage{caption}
+\usepackage{float}
+\captionsetup{font=small,labelfont=bf,skip=7pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}RFD4-PROTEINA / VISUAL FIELD NOTES}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}\nouppercase{\rightmark}}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Tianjing Zhang · 2026.12}
+\fancyfoot[R]{\sffamily\footnotesize\color{muted}\thepage\ /\ \pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\subsectionmark}[1]{}
+\usepackage[unicode,colorlinks=true,linkcolor=teal,urlcolor=teal,bookmarksopen=true,pdfborder={0 0 0}]{hyperref}
+\hypersetup{pdftitle={看懂 RFD4-Proteina：关系、循环、手性与探索},pdfauthor={Tianjing Zhang},pdfsubject={原生方法、公式图解与本地代码实现边界},pdfkeywords={RFD4-Proteina, recycling, chirality, flow matching, Chinese}}
+\usepackage{needspace}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\linespread{1.14}
+\setlength{\abovedisplayskip}{9pt}
+\setlength{\belowdisplayskip}{9pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\emergencystretch=2em
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\tikzset{>=Latex, every node/.style={font=\sffamily\small,text=ink}, card/.style={draw=line,fill=wash,rounded corners=3pt,inner sep=8pt,align=center}, arr/.style={->,line width=1pt,draw=teal}, faint/.style={draw=line,line width=0.7pt}}

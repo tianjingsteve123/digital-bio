@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23176b60'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='white' font-family='sans-serif' font-size='19'%3ER%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="用四个交互实验理解 RFD4-Proteina 的关系表示、recycling、立体化学和探索训练。含公式与原始参考资料。">
+  <title>看懂 RFD4-Proteina · Interactive model notes</title>
+  <style>
+    :root{color-scheme:light dark;--paper:#fbfaf7;--ink:#202928;--sub:#53625f;--rule:#d6dfda;--accent:#176b60;--tint:#eaf1ed;--focus:#a34b24}
+    @media(prefers-color-scheme:dark){:root{--paper:#171d1c;--ink:#eef3f0;--sub:#b2c2bc;--rule:#3b4d46;--accent:#92d8c8;--tint:#25362f;--focus:#ffb18e}}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+    a{color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}a:focus-visible{outline:3px solid var(--focus);outline-offset:5px}a,code{overflow-wrap:anywhere}
+    .skip{position:absolute;top:8px;left:16px;transform:translateY(-150%);background:var(--paper);padding:8px 14px;z-index:5}.skip:focus{transform:none}
+    header,main,footer{width:min(100% - 48px,900px);margin-inline:auto}header{padding-block:64px 36px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,6vw,54px);font-weight:600;letter-spacing:-.04em;line-height:1.25;max-width:800px}h2{font-size:clamp(24px,4vw,34px);font-weight:600;line-height:1.35;letter-spacing:-.025em}h3{font-size:20px;line-height:1.45}
+    .eyebrow{color:var(--accent);font-size:13px;letter-spacing:.11em;margin-bottom:18px}.lede{font-size:19px;color:var(--sub);max-width:760px;margin-top:22px}.actions{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:25px}.actions a{display:inline-flex;align-items:center;min-height:44px}.primary{padding:6px 18px;background:var(--accent);color:var(--paper);text-decoration:none;border-radius:4px}
+    nav{display:flex;flex-wrap:wrap;gap:8px 22px;padding-block:22px;border-block:1px solid var(--rule);margin-top:32px}nav a{min-height:44px;display:flex;align-items:center;text-decoration:none}.scope{font-size:14px;color:var(--sub);margin-top:20px}
+    section{padding-block:38px 50px;border-bottom:1px solid var(--rule);scroll-margin-top:24px}section>p{margin-top:18px;max-width:800px}.topic{font-size:13px;color:var(--accent);margin-bottom:10px}.equation{margin-block:24px;padding:18px 8px;text-align:center;background:var(--tint);border-radius:4px;font-size:clamp(15px,2.6vw,20px)}math{font-family:"STIX Two Math","Cambria Math",serif}figure{margin:28px 0 0;background:var(--paper)}figcaption{font-size:14px;color:var(--sub);padding-top:14px;line-height:1.7}.lab-frame{display:block;width:100%;border:0;background:transparent;min-height:300px;height:900px}.open-lab{font-size:14px;display:inline-flex;align-items:center;min-height:44px;margin-top:12px}.note{padding:16px 20px;margin-top:20px;background:var(--tint);border-left:3px solid var(--accent);font-size:15px}.refs{margin-top:18px;padding-left:22px}.refs li{margin-block:8px}footer{padding-block:32px 48px;font-size:14px;color:var(--sub)}footer p+p{margin-top:10px}
+    @media(max-width:540px){body{font-size:16px}header,main,footer{width:calc(100% - 32px)}header{padding-top:32px}.lede{font-size:17px}nav{gap:4px 18px}section{padding-block:28px 36px}.equation{padding:16px 4px}.note{padding:12px 14px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+    @media print{header{padding-top:0}nav,.actions,.open-lab{display:none}.lab-frame{break-inside:avoid}body{font-size:11pt}a{color:inherit}}
+  </style>
+</head>
+<body>
+<a class="skip" href="#content">跳到图解</a>
+<header>
+  <p class="eyebrow">TIANJING ZHANG · DIGITAL BIOLOGY NOTES</p>
+  <h1>看懂 RFD4-Proteina</h1>
+  <p class="lede">关系如何表示，计算怎样循环，手性如何保持，训练怎样探索。用四个可操作的实验，把公式对应到看得见的变化。</p>
+  <div class="actions">
+    <a class="primary" href="../../docs/rfd4-proteina-explained.pdf" download>下载完整 PDF</a>
+    <a href="https://github.com/tianjingsteve123/digital-bio/blob/main/rfd4-proteina/docs/model-explained.md">阅读全文与公式</a>
+    <a href="../../README.md">返回项目说明</a>
+  </div>
+  <nav aria-label="四个模型机制">
+    <a href="#pairs">关系表示</a><a href="#recycling">循环计算</a><a href="#chirality">立体化学</a><a href="#exploration">探索训练</a>
+  </nav>
+  <p class="scope">依据原论文与公开实现。图中为教学计算，未加载模型或生成蛋白结构。完整说明另列本仓库参考实现与官方方法的差异。</p>
+</header>
+<main id="content">
+  <section id="pairs" aria-labelledby="pairs-heading">
+    <p class="topic">SINGLE / PAIR COMMUNICATION</p>
+    <h2 id="pairs-heading">通过第三个位置，理解一对关系</h2>
+    <p>Single 特征描述每个位置的状态，pair 特征描述两个位置的关系。Triangle multiplication 更新一对关系时，会汇总双方与第三个位置的联系。改变下面的投影特征，观察每条路径的贡献。</p>
+    <div class="equation" aria-label="pair 更新的单通道核心：对所有第三个位置 k 的 a i k 与 b j k 乘积求和">
+      <math display="block"><mrow><mi>Δ</mi><msub><mi>z</mi><mrow><mi>i</mi><mi>j</mi><mo>,</mo><mi>c</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>a</mi><mrow><mi>i</mi><mi>k</mi><mo>,</mo><mi>c</mi></mrow></msub><msub><mi>b</mi><mrow><mi>j</mi><mi>k</mi><mo>,</mo><mi>c</mi></mrow></msub></mrow></math>
+    </div>
+    <p>这里省略了门控、归一化和投影。它提供三方关系的信息通路，不会自动满足全部几何约束。下面同时计算单个 pair 张量的存储量：长度翻倍，占用变成四倍。</p>
+    <figure>
+      <iframe class="lab-frame" data-lab="pairs" src="pairs.html" title="Pair 三角更新和张量存储计算" loading="lazy"></iframe>
+      <figcaption>单通道教学数值；存储计算仅含一个 BF16 张量，未计入 batch、梯度和其他运行内存。</figcaption>
+    </figure>
+    <a class="open-lab" href="pairs.html">单独打开关系实验 →</a>
+  </section>
+  <section id="recycling" aria-labelledby="recycling-heading">
+    <p class="topic">WITHIN-STEP RECYCLING</p>
+    <h2 id="recycling-heading">输入不动，隐藏特征再处理几轮</h2>
+    <p>在一个求解步里，带噪坐标、潜变量和分子条件保持固定。模型反复使用同一组主干权重，把上一轮的 single 与 pair 特征投影后加回原始嵌入。最后一轮完成，输出头才给出速度，求解器随后推进。</p>
+    <div class="equation" aria-label="下一生成状态等于当前状态加生成时间增量乘预测速度">
+      <math display="block"><mrow><msub><mi>X</mi><mrow><mi>t</mi><mo>+</mo><mi>Δ</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>X</mi><mi>t</mi></msub><mo>+</mo><mi>Δ</mi><mi>t</mi><mo>·</mo><msub><mi>v</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>X</mi><mi>t</mi></msub><mo>,</mo><mi>t</mi><mo>,</mo><mi>C</mi><mo>)</mo></mrow></math>
+    </div>
+    <p>逐轮点击主干按钮，再推进求解器。注意哪一层状态在变，以及输入何时才更新。公式是解释推进关系的欧拉示例；生成时间不是分子动力学的物理时间。</p>
+    <figure>
+      <iframe class="lab-frame" data-lab="recycling" src="recycling.html" title="固定输入与共享主干循环实验" loading="lazy"></iframe>
+      <figcaption>四步教学示意。原生训练只通过末轮主干反传；跨求解步传递干净预测的 self-conditioning 是另一种反馈。</figcaption>
+    </figure>
+    <a class="open-lab" href="recycling.html">单独打开循环实验 →</a>
+  </section>
+  <section id="chirality" aria-labelledby="chirality-heading">
+    <p class="topic">STEREOCHEMISTRY</p>
+    <h2 id="chirality-heading">距离不变，朝向可以翻转</h2>
+    <p>整体镜像保留所有两点距离，却翻转固定顺序四点的有向体积符号。旋转只改变朝向，压平则让三重积趋近于零。用下面的控制分别观察这三件事。</p>
+    <div class="equation" aria-label="有向体积的标量三重积为三条边的点积与叉积">
+      <math display="block"><mrow><mi>T</mi><mo>=</mo><msub><mi>e</mi><mn>1</mn></msub><mo>·</mo><mo>(</mo><msub><mi>e</mi><mn>2</mn></msub><mo>×</mo><msub><mi>e</mi><mn>3</mn></msub><mo>)</mo><mo>,</mo><mspace width=".7em"/><msub><mi>e</mi><mi>a</mi></msub><mo>=</mo><msub><mi>r</mi><mi>a</mi></msub><mo>−</mo><msub><mi>r</mi><mn>4</mn></msub></mrow></math>
+    </div>
+    <p>RFD4 还把理想立体几何旋转对齐到当前带噪坐标，作为原子级条件。Signed-volume loss 惩罚错误朝向与过度压平，但不能单独保证全部化学正确性。</p>
+    <figure>
+      <iframe class="lab-frame" data-lab="chirality" src="chirality.html" title="旋转镜像与压平的手性实验" loading="lazy"></iframe>
+      <figcaption>四邻点教学模型，不是真实分子。符号依赖邻点排序，不能直接等同于 R/S、L/D 或旋光方向。只镜像配体而固定口袋，通常会改变跨分子的距离。</figcaption>
+    </figure>
+    <a class="open-lab" href="chirality.html">单独打开手性实验 →</a>
+  </section>
+  <section id="exploration" aria-labelledby="exploration-heading">
+    <p class="topic">BEST-OF-FOUR TRAINING</p>
+    <h2 id="exploration-heading">选择一个联合候选，观察梯度去向</h2>
+    <p>正式发布模型对同一个训练样本生成四份独立加噪候选。四份候选共享本次时间设置，选择坐标与潜变量合计损失最低者。坐标时间和潜变量时间本身可以不同。</p>
+    <div class="equation" aria-label="选择坐标损失与潜变量损失之和最小的同一个候选">
+      <math display="block"><mrow><msup><mi>k</mi><mo>*</mo></msup><mo>=</mo><munder><mi mathvariant="normal">arg min</mi><mi>k</mi></munder><mo>(</mo><msubsup><mi>L</mi><mi>x</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msubsup><mo>+</mo><msubsup><mi>L</mi><mi>ℓ</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msubsup><mo>)</mo></mrow></math>
+    </div>
+    <p>下面用标量平方误差展示“所有候选平均受监督”和“只选择最小损失候选”的差别。切换目标后点击训练一步，观察目标贡献、梯度方向和候选位置。</p>
+    <figure>
+      <iframe class="lab-frame" data-lab="exploration" src="exploration.html" title="最小候选损失与平均损失的梯度实验" loading="lazy"></iframe>
+      <figcaption>独立候选槽与单步梯度下降是教学简化；K=8 只是教学选项，正式发布使用 K=4。真实候选共享权重，非胜者的后续预测仍可能被参数更新间接改变。</figcaption>
+    </figure>
+    <a class="open-lab" href="exploration.html">单独打开梯度实验 →</a>
+  </section>
+  <section aria-labelledby="references-heading">
+    <p class="topic">METHOD / IMPLEMENTATION / EVIDENCE</p>
+    <h2 id="references-heading">继续读公式与代码</h2>
+    <p>以上解释原生方法。本仓库的缩放参考模型实现了 pair-bias attention、single → pair 乘法和重建损失，但没有完整实现 triangle multiplication、双轨 recycling、原子级手性条件及 best-of-four 训练。</p>
+    <p class="note">这份图解不改变现有训练或采样代码。每个机制的本地入口、差异和公式推导见 <a href="https://github.com/tianjingsteve123/digital-bio/blob/main/rfd4-proteina/docs/model-explained.md">模型解释全文</a>。</p>
+    <ul class="refs">
+      <li><a href="https://doi.org/10.64898/2026.11.12.766037">RFD4-Proteina 原论文</a></li>
+      <li><a href="https://www.biorxiv.org/content/biorxiv/early/2026/11/15/2026.11.12.766037/DC1/embed/media-1.pdf?download=true">补充材料：S2.1.3、S3.1、Algorithm S1、S4.2、Table S13</a></li>
+      <li><a href="https://rfd4-proteina.org/latest/architecture/index.html">官方交互架构图</a></li>
+      <li><a href="https://github.com/RosettaCommons/RFD4-Proteina/blob/f9c7483ecdb9057bd0d54b0ee6acc38c1903cc36/src/rfproteina/flow_matching/signed_volume_loss.py">固定版本：signed-volume loss 源码</a></li>
+      <li><a href="https://arxiv.org/html/2210.02747v2#S3.SS1">Flow Matching：条件路径与边际向量场</a></li>
+    </ul>
+  </section>
+</main>
+<footer><p>Tianjing Zhang · RFD4-Proteina model notes · 2026-12-22</p><p>交互计算在本地浏览器执行，无需模型权重或 GPU。完整资料随仓库提供。</p></footer>
+<script>
+(() => {
+  const frames = [...document.querySelectorAll('iframe[data-lab]')];
+  window.addEventListener('message', event => {
+    const data = event.data;
+    if (!data || data.type !== 'rfd4-explainer-size') return;
+    const frame = frames.find(el => el.contentWindow === event.source && el.dataset.lab === data.name);
+    if (!frame || !Number.isFinite(data.height)) return;
+    const height = Math.min(3600, Math.max(300, Math.ceil(data.height)));
+    if (Math.abs(frame.getBoundingClientRect().height - height) > 1) frame.style.height = height + 'px';
+  });
+})();
+</script>
+</body>
+</html>
