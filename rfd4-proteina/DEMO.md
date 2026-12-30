@@ -9,11 +9,10 @@
 A tracked single-file page from one real GPU run — clone it and double-click.
 No network, no install; it works offline.
 
-> 作者手上另有一份托管副本（同样的内容），**默认私有，不随本项目交付**。
-> 需要一条可分享的在线链接时，由作者在那个页面自己的 Share 菜单里开权限。
-> 这里不放那条链接：给拿到项目的人一条打不开的 URL 没有意义。
-> A hosted copy of the same page exists but is private by default and is not part of
-> this hand-over, so no dead link is printed here.
+[在线回放 / Public replay](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0) · [完整查看器](https://tianjingsteve123.github.io/demos/rfd4/) · [环肽证据图 / Cyclic peptide evidence](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0#cyclic-evidence)
+
+点击“环肽研究”可查看独立的[汇总分析](docs/cyclic-peptide-evidence.md)。三维回放与实验观察来自不同记录。
+The six replay trajectories are separate from the activity case in the reader.
 
 ## 本地打开 / Open locally
 

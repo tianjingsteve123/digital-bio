@@ -8,6 +8,8 @@ GitHub 可直接阅读下文的公式和配图。下载仓库后，用浏览器�
 
 **English overview.** Follow a pair of tokens through attention, tensor contractions and repeated trunk calls. The diagrams also explain which information distances discard and how a joint loss routes gradients. The final code map distinguishes the published RFD4-Proteina method from the smaller reference model in this repository.
 
+**延伸阅读** · [接触数上升，闭环率也会提高吗？](cyclic-peptide-evidence.md) 这篇独立附记讨论环肽微调、代理评分和实验活性的区别。
+
 ## 从一次前向计算读起
 
 一次前向计算从带噪状态开始。模型为每个位置和每对位置建立特征，在同一个时间点反复更新它们，最后输出速度。**生成时**，求解器根据速度推进状态。**训练时**，预测值参与损失计算。

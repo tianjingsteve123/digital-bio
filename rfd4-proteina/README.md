@@ -22,9 +22,15 @@ The illustrated guide links the published method to specific lines in the refere
 > 想先看懂它在说什么，读 [`DEMO.md`](DEMO.md)。
 > The tracked single-file page: clone it, double-click it. No network, no install.
 >
-> （作者手上另有一份托管副本，**默认私有、不在交付范围内** —— 内容和上面这一页完全相同，
-> 所以这里不放那个链接：给你一条打不开的链接没有意义。)
-> (A hosted copy exists but is private and not part of this hand-over; it is the same page.)
+> [在线回放 / Public replay](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0) · [完整查看器](https://tianjingsteve123.github.io/demos/rfd4/)
+
+## 环肽微调的结果怎么看？ / Reading the evidence
+
+[中英交互图](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0#cyclic-evidence) · [公开文献与案例](docs/cyclic-peptide-evidence.md) · [复算汇总数字](scripts/cyclic_summary.py)
+
+二硫键组的接触数中位数上升，闭环数却从 12/16 降到 6/16。对照阅读 Diffusers 的微调记录与另一组独立的实验观察，看看哪些数字可以比较。
+
+The public LoRA results, an independent activity report and the six replay trajectories are separate records.
 
 ---
 

@@ -278,6 +278,103 @@ header .stamp b{color:var(--ink);font-weight:400}
   #strip{grid-template-columns:repeat(2,1fr)} #strip figure:nth-child(3){display:none} }
 @media (max-width:1040px){ main{grid-template-columns:230px 1fr} .rail.right{display:none}
   header .stamp{display:none} }
+/* Standalone evidence reader. No images, remote scripts or fonts. */
+[data-open-evidence]{
+  min-height:38px;font:600 12px/1.35 var(--sans);color:#b5dcff;
+  border-color:#39536d;background:#112131;letter-spacing:.015em
+}
+.rail [data-open-evidence]{width:100%;margin-top:10px}
+.preview-description [data-open-evidence]{margin:0 0 0 12px;vertical-align:middle}
+html:has(#evidence[open]) body{overflow:hidden}
+#evidence{
+  --paper:#101923;--quiet:#b1c5d8;--blue:#8ad4ff;--mint:#abdfb7;
+  color-scheme:dark;position:fixed;margin:auto;padding:0;
+  width:min(680px,calc(100% - 20px));max-width:none;
+  max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;
+  border:1px solid #384c60;border-radius:15px;
+  background:var(--paper);color:#d8e4ee;font:14px/1.65 var(--sans);
+  font-variant-numeric:tabular-nums;box-shadow:0 22px 70px #0008
+}
+#evidence::backdrop{background:#03080ec7}
+#evidence .e-head,#evidence .e-keys,#evidence .e-links{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap
+}
+#evidence .e-head{
+  position:sticky;top:0;z-index:2;padding:8px 18px;background:var(--paper);
+  border-bottom:1px solid #304356;color:var(--blue);font:600 12px/1.45 var(--sans)
+}
+.e-head>span{margin-right:auto}
+#evidence button{background:#162739;color:#ddecfc;border:1px solid #46637e;min-height:38px;font:600 13px/1.2 var(--sans);border-radius:7px;padding:6px 12px}
+#evidence button:hover,[data-open-evidence]:hover{border-color:var(--blue,#9ae0ff)}
+#evidence :focus-visible,[data-open-evidence]:focus-visible{outline:2px solid #afe47a;outline-offset:2px}
+#evidence .e-text{padding:18px clamp(15px,4vw,30px) 15px}
+#evidence h2,#evidence h3{margin:0;color:#f3f9ff;font:600 23px/1.35 var(--sans);text-wrap:balance}
+#evidence h3{font-size:17px}
+#evidence p{margin:7px 0 0}
+#evidence .e-meta,#evidence .e-keys{font-size:13px;color:var(--quiet)}
+#evidence .e-keys{margin:14px 0 3px;gap:12px}
+.e-keys span:before{display:inline-block;content:"";width:.7em;height:.7em;background:#849bb4;border-radius:2px;margin-right:6px}
+.e-keys span+span:before{background:var(--blue)}
+.e-keys button{margin-left:auto}
+#evidence table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:14px;line-height:1.35}
+#evidence th,#evidence td{text-align:left;vertical-align:middle;padding:10px 0 10px 22px;border-bottom:1px solid #304356}
+#evidence th:first-child{padding-left:0;width:24%;overflow-wrap:anywhere}
+#evidence th{color:#e4edf8;font-weight:600}
+#evidence thead th{font-size:13px;color:var(--quiet)}
+#evidence td span{display:block;white-space:nowrap}
+#evidence td b{font-weight:600;color:var(--blue)}
+#evidence td i{display:block;background:#849bb4;border-radius:1px;height:4px;margin-top:5px}
+#evidence td i+i{background:var(--blue);margin-top:3px}
+#evidence .e-insight{color:#f7dcac;margin-top:12px}
+#evidence .e-case{border-left:3px solid var(--mint);padding:2px 0 2px 14px;margin:19px 0}
+#evidence .e-case h3{color:var(--mint)}
+#evidence .e-links{margin-top:14px;border-top:1px solid #304356;gap:0 24px}
+#evidence a{color:#9edaff;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:42px}
+@media(max-width:650px){
+  .preview-description [data-open-evidence]{margin:4px 0 0;display:block;min-height:40px}
+  #evidence .e-head{padding:7px 12px;gap:6px}
+  #evidence h2{font-size:20px}
+  #evidence th,#evidence td{padding-left:9px;font-size:13px}
+  #evidence th:first-child{width:25%;hyphens:auto}
+  #evidence .e-keys{gap:8px}
+  #evidence .e-links{gap:0 14px}
+  #evidence button{min-height:40px;padding:5px 8px}
+}
+@media(max-width:380px){
+  #evidence td span,#evidence th,#evidence thead th{font-size:12px}
+  #evidence .e-text{padding-inline:11px}
+  #evidence .e-keys,#evidence .e-head,#evidence button{font-size:12px}
+  #evidence th:first-child{width:23%}
+  #evidence td,#evidence th{padding-left:6px}
+}
+/* Keep the full viewer usable when returning from the reader on a phone. */
+@media(max-width:730px){
+  html:not(.preview-mode):not(:has(#evidence[open])) body{overflow:auto}
+  html:not(.preview-mode) #app{height:auto;display:block;--dim:#93a9bb}
+  html:not(.preview-mode) #app>header{gap:6px;flex-wrap:wrap;padding:9px 12px}
+  #app>header h1{font-size:12.5px;white-space:normal}
+  html:not(.preview-mode) main{display:flex;flex-direction:column}
+  html:not(.preview-mode) #stage{order:-1;grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(260px,44svh,460px) auto auto auto}
+  .rail:not(.right){overflow:visible;border-right:0}
+  .rail .sec:first-child{display:flex;flex-direction:column}
+  .rail [data-open-evidence]{order:-1;margin:0 0 18px;min-height:42px;font-size:14px}
+  .dz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .d-item{padding:8px 6px;gap:6px 3px}
+  #transport{padding:8px 10px;gap:7px;grid-template-columns:auto auto minmax(0,1fr) auto}
+  #transport .tl:not(#frameLabel){display:none}
+  #transport button{min-height:38px} #scrub{min-width:0}
+  #strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #strip figure{padding:7px 9px}
+  #strip canvas{height:58px}
+  #strip figcaption{display:block;letter-spacing:.3px;line-height:1.2}
+  #strip figcaption span{display:block;margin-top:3px}
+  #hud{top:9px;left:10px;max-width:calc(100% - 130px);font-size:10px}
+  #tbadge{right:9px;top:9px;font-size:17px}
+  #legend{left:9px;bottom:12px;gap:7px;font-size:10px}
+  #legend i{width:8px;margin-right:3px}
+  #shot{bottom:6px;right:7px}
+  #sstrip{padding-inline:10px}
+}
 </style>
 </head>
 <body>
@@ -298,6 +395,7 @@ header .stamp b{color:var(--ink);font-weight:400}
       <section class="sec">
         <h2>设计 / designs</h2>
         <div class="dz" id="designs" role="listbox"></div>
+        <button type="button" aria-haspopup="dialog" aria-controls="evidence" data-open-evidence>环肽研究 · Cyclic peptides</button>
       </section>
       <section class="sec">
         <h2>显示 / display</h2>
@@ -460,6 +558,131 @@ header .stamp b{color:var(--ink);font-weight:400}
   </main>
 </div>
 
+<dialog id="evidence" lang="zh-CN" aria-labelledby="e-title">
+  <div class="e-head"><span>RFD4 · <span id="e-label"></span></span>
+    <button type="button" id="e-lang"></button>
+    <button type="button" autofocus id="e-close"></button>
+  </div>
+  <div class="e-text">
+    <h2 id="e-title"></h2>
+    <p id="e-intro" class="e-meta"></p>
+    <div class="e-keys"><span id="e-before"></span><span id="e-after"></span>
+      <button type="button" id="e-switch" aria-controls="e-table"></button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <table id="e-table" aria-describedby="e-intro"><thead><tr>
+        <th scope="col" id="e-kind"></th><th scope="col" id="e-contact"></th><th scope="col" id="e-closed"></th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+    <p class="e-insight" id="e-example"></p>
+    <div class="e-case"><h3 id="e-observation"></h3><p id="e-case-text"></p></div>
+    <h3 id="e-question"></h3><p id="e-answer"></p>
+    <div class="e-links"><a id="e-note" href="../../docs/cyclic-peptide-evidence.md" target="_blank" rel="noopener"></a></div>
+  </div>
+</dialog>
+<script type="application/json" id="cyclic-summary">{
+  "case": {"selected_tested": 6, "reported_above_reference": 3},
+  "diffusers": {
+    "revision": "b41f85a31da535637d19cdaf9b6edc22bfd1785f",
+    "paired_seeds_per_group": 16,
+    "groups": [
+      {"name": "Head-to-tail", "zh": "首尾相连", "median_contacts": [187.5, 229.5], "closed": [16, 16]},
+      {"name": "Disulfide", "zh": "二硫键", "median_contacts": [150.5, 262], "closed": [12, 6]},
+      {"name": "Isopeptide", "zh": "异肽键", "median_contacts": [160.5, 220], "closed": [5, 1]}
+    ]
+  }
+}</script>
+<script>
+const evidenceReader = document.getElementById("evidence");
+(() => {
+  const panel = evidenceReader;
+  const tag = "#cyclic-evidence";
+  const summary = JSON.parse(document.getElementById("cyclic-summary").textContent);
+  const study = summary.diffusers, n = study.paired_seeds_per_group;
+  const item = summary.case, ratio = item.reported_above_reference + "/" + item.selected_tested;
+  let english = false, rates = false;
+  const at = key => panel.querySelector("#e-" + key);
+  const say = (key, zh, en) => { at(key).textContent = english ? en : zh; };
+  const value = x => rates ? (x * 100 / n) + "%" : x + "/" + n;
+
+  // Separate linear scales for contacts and closure. Both start at zero.
+  function pair(cell, counts, ceiling, label) {
+    const line = document.createElement("span"), strong = document.createElement("b");
+    strong.textContent = label(counts[1]);
+    line.append(label(counts[0]), " → ", strong);
+    cell.append(line);
+    for (const count of counts) {
+      const bar = document.createElement("i");
+      bar.setAttribute("aria-hidden","true");
+      bar.style.width = count * 100 / ceiling + "%";
+      cell.append(bar);
+    }
+  }
+  function chart() {
+    say("switch", rates ? "查看闭环数" : "查看闭环率", rates ? "Show counts" : "Show rates");
+    say("closed", rates ? "闭环率" : "闭环数", rates ? "Closure rate" : "Rings closed");
+    const body = at("table").tBodies[0];
+    body.replaceChildren();
+    for (const g of study.groups) {
+      const row = body.insertRow(), name = document.createElement("th");
+      name.scope = "row";
+      name.textContent = english ? g.name : g.zh;
+      row.append(name);
+      pair(row.insertCell(), g.median_contacts, 300, String);
+      pair(row.insertCell(), g.closed, n, value);
+    }
+    say("example",
+      rates ? "二硫键组的闭环率从 75% 降至 37.5%，下降了 37.5 个百分点。" : "二硫键组的接触数中位数增加了 111.5，闭环数却净少了 6 个。",
+      rates ? "Disulfide closure fell from 75% to 37.5%, a drop of 37.5 percentage points." : "Median contacts rose by 111.5 in the disulfide group, yet six fewer rings closed.");
+  }
+  function translate() {
+    panel.lang = english ? "en" : "zh-CN";
+    say("label","环肽研究","Cyclic peptides");
+    say("lang","English","中文");
+    at("lang").lang = english ? "zh-CN" : "en";
+    say("close","关闭","Close");
+    say("title","接触更多，环却未必闭合","More contacts, fewer closed rings");
+    say("intro","Diffusers 的一次 LoRA 微调。测试仅覆盖 PD-1，每组前后使用相同的 16 个随机种子。接触数为 5 Å 内的重原子对数。","Diffusers evaluated one LoRA run on a single held-out target, PD-1. Each group used the same 16 seeds before and after. Contacts count heavy-atom pairs within 5 Å.");
+    say("before","微调前","Before");
+    say("after","微调后","After");
+    say("kind","环化方式","Linkage");
+    say("contact","接触数中位数","Median contacts");
+    chart();
+    say("observation","独立实验记录 · " + ratio + " 活性高于参照","Separate assay report · " + ratio + " above reference");
+    say("case-text","这组环肽含非天然氨基酸替换。研究者参考了 CADD 界面评分和分子动力学估算的结合自由能。据报告，送测样本中有一半的活性超过参照肽，增幅未知。记录未经独立核验，与回放中的 6 条轨迹无关。","The case involved noncanonical amino acid substitutions, CADD interface scores and MD-based binding estimates. Three of six selected peptides reportedly exceeded the reference in activity. The size of the gain is unknown. This unverified report is separate from the six replay trajectories.");
+    say("question","这能证明强化学习有效吗？","Does this show an RL benefit?");
+    say("answer","目前不能。计算评分可以作为代理奖励。公开示例只报告了结构指标，实验记录也没有提供奖励训练与对照之间的活性比较。","The scores are potential proxy rewards. The public example reports structural metrics. The assay report offers no controlled comparison of activity with and without reward training.");
+    say("note","文献与统计复算","Studies and calculations");
+    if (at("source")) say("source","Diffusers 原始记录 ↗","Diffusers report ↗");
+  }
+  at("lang").onclick = () => { english = !english; translate(); panel.scrollTop = 0; };
+  at("switch").onclick = () => { rates = !rates; chart(); };
+  at("close").onclick = () => panel.close();
+  function syncPanel() {
+    if (location.hash === tag && !panel.open) {
+      translate();
+      panel.showModal();
+      panel.scrollTop = 0;
+      panel.dispatchEvent(new Event("readeropen"));
+    } else if (location.hash !== tag && panel.open) panel.close();
+  }
+  document.addEventListener("click", event => {
+    if (!event.target.closest("[data-open-evidence]") || panel.open) return;
+    history.pushState({fromReplay:true},"",tag);
+    syncPanel();
+  });
+  panel.addEventListener("close", () => {
+    if (location.hash === tag && !panel.open) {
+      if (history.state?.fromReplay) history.back();
+      else history.replaceState(history.state,"",location.href.split("#")[0]);
+    }
+    if (document.activeElement === document.body)
+      Array.from(document.querySelectorAll("[data-open-evidence]")).find(b => b.offsetWidth)?.focus({preventScroll:true});
+  });
+  window.addEventListener("hashchange",syncPanel);
+  window.addEventListener("pageshow",syncPanel);
+})();
+</script>
 <script type="application/json" id="rfd4-data">__RFD4_DATA__</script>
 <script>
 "use strict";
@@ -748,7 +971,7 @@ function prep(cv){
 }
 function chart(cv,series,o={}){
   const g=prep(cv); if(!g) return; const {c,w,h}=g;
-  const pad={l:32,r:8,t:8,b:15}, xs=o.x;
+  const pad={l:o.yunit ? 48 : 36,r:8,t:8,b:15}, xs=o.x;
   const all=series.flatMap(s=>s.y).filter(Number.isFinite);
   if(!all.length||!xs||xs.length<2) return;
   let lo=o.min!==undefined?o.min:Math.min(...all), hi=o.max!==undefined?o.max:Math.max(...all);
@@ -772,7 +995,7 @@ function chart(cv,series,o={}){
   if(o.xlabel){
     c.textAlign="left";   c.fillText(fmt(xs[0],o.xdp??2),pad.l,h-3);
     c.textAlign="right";  c.fillText(fmt(xs[xs.length-1],o.xdp??2),w-pad.r,h-3);
-    c.textAlign="center"; c.fillText(o.xlabel,(pad.l+w-pad.r)/2,h-3);
+    c.textAlign="center"; c.fillText(w<236 && o.xlabel.includes("flow time") ? "t" : o.xlabel,(pad.l+w-pad.r)/2,h-3);
   }
   for(const s of series){
     if(s.fill){
@@ -1363,6 +1586,7 @@ $("#dlCif").onclick=()=>saveBlob(`${dg().id}.cif`,
   new Blob([toCIF(dg())],{type:"chemical/x-cif"}));
 window.addEventListener("resize",()=>{charts();contacts();ssStrip();S.dirty=true;});
 document.addEventListener("keydown",e=>{
+  if(evidenceReader.open || e.target.closest("[data-open-evidence]"))return;
   const n=dg().coords.length;
   if(e.key==="ArrowRight"){S.frame=clamp(S.frame+1,0,n-1);syncFrame();}
   else if(e.key==="ArrowLeft"){S.frame=clamp(S.frame-1,0,n-1);syncFrame();}
@@ -1374,6 +1598,7 @@ document.addEventListener("keydown",e=>{
 let acc=0,last=performance.now();
 function tick(now){
   const dt=Math.min(now-last,80); last=now;
+  if(evidenceReader.open){requestAnimationFrame(tick);return;}
   if(S.autoSpin&&!S.drag){S.yaw+=dt*.00020;S.dirty=true;}
   else if(!S.drag&&(Math.abs(S.vx)>1e-4||Math.abs(S.vy)>1e-4)){
     S.yaw+=S.vx; S.pitch=clamp(S.pitch+S.vy,-1.45,1.45);

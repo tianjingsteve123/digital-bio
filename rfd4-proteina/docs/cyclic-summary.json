@@ -1,0 +1,12 @@
+{
+  "case": {"selected_tested": 6, "reported_above_reference": 3},
+  "diffusers": {
+    "revision": "b41f85a31da535637d19cdaf9b6edc22bfd1785f",
+    "paired_seeds_per_group": 16,
+    "groups": [
+      {"name": "Head-to-tail", "zh": "首尾相连", "median_contacts": [187.5, 229.5], "closed": [16, 16]},
+      {"name": "Disulfide", "zh": "二硫键", "median_contacts": [150.5, 262], "closed": [12, 6]},
+      {"name": "Isopeptide", "zh": "异肽键", "median_contacts": [160.5, 220], "closed": [5, 1]}
+    ]
+  }
+}
