@@ -3,7 +3,7 @@
 | 文件 | 内容 |
 |---|---|
 | [model-explained.md](model-explained.md) | **模型计算图** · 张量形状、运算量、循环计数、镜像几何与梯度路径 · [15 页 PDF](rfd4-proteina-explained.pdf) |
-| [cyclic-peptide-evidence.md](cyclic-peptide-evidence.md) | 本轮 CADD 筛选、下一轮 SARP 计划及公开结构数据的[统计复算](../scripts/cyclic_summary.py) |
+| [cyclic-peptide-evidence.md](cyclic-peptide-evidence.md) | 本轮 CADD 筛选结果、下一轮 SARP 研究计划及公开结构数据的[统计复算](../scripts/cyclic_summary.py) |
 | `demo_summary.md` | ★ **从这里开始** —— 一页纸讲完 demo：输入 · 权重 · 产物 · 结果 · 验证判决（6/36 通过）· 复现命令 · 诚实边界 |
 | `method.md` | 流匹配时间约定的**推导**（从官方损失函数反推）、两条模态、调度器、架构图、LoRA 的两套目标名陷阱 |
 | `laptop_16gb.md` | **官方模型**在 16 GB 笔记本 GPU 上的运行手册：推理/训练旋钮、OOM 决策顺序、自定义数据集格式、排查速查表 |

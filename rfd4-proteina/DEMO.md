@@ -1,82 +1,68 @@
 # Demo / 在线演示
 
-## ▶ 打开结果页 / open the result page
+## 交互式回放 / Interactive replay
 
-**[`viz/denovo_design/index.html`](viz/denovo_design/index.html)**
+[离线查看器](viz/denovo_design/index.html)记录了一次 GPU 运行，支持旋转结构、回放去噪轨迹和保存图像。
 
-这是一次**真实 GPU 运行**的结果页，**已经入库**：克隆下来双击就能转、能播去噪轨迹、
-能存图。零网络、零依赖、零安装，离线也能开。
-A tracked single-file page from one real GPU run — clone it and double-click.
-No network, no install; it works offline.
+The offline viewer displays a recorded GPU run and supports interactive rotation, trajectory playback and image export.
 
 [在线回放 / Public replay](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0) · [完整查看器](https://tianjingsteve123.github.io/demos/rfd4/) · [环肽证据图 / Cyclic peptide evidence](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0#cyclic-evidence)
 
-点击“环肽研究”，可以阅读[本轮 CADD 筛选的结果和下一轮尝试 SARP 的计划](docs/cyclic-peptide-evidence.md)。送测的环肽与三维回放中的 6 条轨迹来自不同研究。
+“环肽研究”收录[本轮 CADD 筛选结果与下一轮 SARP 研究计划](docs/cyclic-peptide-evidence.md)。受测环肽与三维回放中的 6 条轨迹来自不同研究。
 
-Open “Cyclic peptides” for our CADD results and plans to try SARP. The six trajectories in the replay are separate from the six peptides we tested.
+The cyclic peptide study reports the CADD screening results and outlines a proposed study using SARP. The six replay trajectories come from a separate study.
 
-## 本地打开 / Open locally
-
-不想依赖链接，仓库里就有同一页：
-The same page ships in the repo:
+## 本地查看 / Offline access
 
 ```
 viz/denovo_design/index.html      ← 双击 / double-click
 ```
 
-**单文件 · 零网络 · 零依赖**：没有 CDN、没有 npm、没有外部字体。离线也能开，
-在 Cursor 的 Simple Browser 里也能开。
+浏览器和 Cursor 的 Simple Browser 均可打开该文件，无需联网、安装 npm 或加载外部字体。
 
-Single file, no network, no dependencies.
+Open the self-contained HTML file in a browser or in Cursor’s Simple Browser. All required resources are available offline.
 
-## 页面上能做什么 / What you can do on it
+## 交互功能 / Viewer controls
 
 | 操作 / action | 效果 / effect |
 |---|---|
 | 拖拽 / drag | 旋转（松手有惯性）/ rotate, with inertia |
 | 滚轮 / wheel | 缩放 / zoom |
-| **拖滑块 / 空格** | ★ 看链从 t=0 的高斯噪声凝聚成 t=1 的折叠主链 |
+| **拖滑块 / 空格** | 回放从 t=0 的高斯噪声到 t=1 的主链结构的变化 |
 | `←` `→` | 上一帧 / 下一帧 |
 | 左栏点击 | 切换 6 个设计 / switch between the six designs |
 | 悬停残基 | 高亮 + 坐标，接触图与序列条同步 / linked highlight |
 | 表示 / repr | Cartoon（缎带+箭头+管）· 统一管状 · 主链线 · 球棍 |
 | 着色 / color | 二级结构 · 残基序号 N→C · 深度 |
 | 存 PNG | 导出当前视角 / export the current view |
-| **下载 PDB / mmCIF** | ★ 从内联坐标直接生成结构文件，离线可用，格式与 `outputs/designs/` 逐列一致 |
-| 左栏 · **验证** | ★ 6 条判据的 PASS/FAIL，以及每条相对**模型自己训练分布**的位置 |
-| 左栏 · **未检验** | 本页没有检查的四项，以及为什么 CA-only 坐标做不到 |
-| 右栏 · **本次运行** | ★ 输入 · 采样预算（并排显示官方默认）· 权重文件与大小 · 结构产物 · 复现命令 |
-| 右栏 · **等价请求** | ★ 这一次运行照官方 `DesignRequest` 的字段名写出来的样子；对不上的字段**空着并说明**，不编 |
-| 右栏 · **官方模型** | RFD4-Proteina 1.1.0 的版本 / 许可 / 长度上限 / recycle 三档，以及官方 7 个任务里本页只做哪一个 |
-| 右栏 · **参数量** | ★ 两份权重产物各自精确却差 **21,609**，并排显示，不合成一个数 |
+| **下载 PDB / mmCIF** | 从内联坐标直接生成结构文件，离线可用，格式与 `outputs/designs/` 逐列一致 |
+| 左栏 · **验证** | 6 条判据的 PASS/FAIL 结果及各指标在训练分布中的位置 |
+| 左栏 · **未检验** | 仅凭 CA 坐标无法检验的四个项目及其原因 |
+| 右栏 · **本次运行** | 输入 · 采样预算（并排显示官方默认）· 权重文件与大小 · 结构产物 · 复现命令 |
+| 右栏 · **等价请求** | 本次运行与官方 `DesignRequest` 字段的对应关系，无法对应的字段留空并注明原因 |
+| 右栏 · **官方模型** | RFD4-Proteina 1.1.0 的版本 / 许可 / 长度上限 / recycle 三档，以及本次运行对应的官方任务（共 7 项） |
+| 右栏 · **参数量** | 分别列出两份权重的参数量，差值为 **21,609** |
 
-## 这一页展示的是什么 / What it shows
+## 运行记录 / Run record
 
-一次在 **RTX 5000 Ada Laptop (16 GB, sm_89)** 上的真实运行：
+本次运行使用 **RTX 5000 Ada Laptop (16 GB, sm_89)**。
 
 - 从零训练 **285.7 s**（1500 步，loss **13.45 → 0.554**，峰值 5.25 GB）
 - 从**纯高斯噪声**采出 6 个 96 残基主链设计
 - 完整去噪轨迹、两条流匹配噪声调度、接触图、每帧几何指标
 - 上游官方数字 + 两条精确复现的恒等式
 
-> ⚠️ 设计应读作「**几何上像蛋白**」，不是可折叠的真实蛋白 —— 而且按页面自己的
-> 验证面板，**连这一点也只做到了一部分**：36 项判据过了 6 项，唯一全过的是紧致度。
-> 模型是在**声明过的合成分布**上从零训练的，**没有**加载官方 435M 权重。
+> 参考模型使用合成数据从零训练，未加载官方 435M 权重。6 个设计共接受 36 项几何检查，其中 6 项通过，均为紧致度指标。现有结果不足以判断这些设计能否实际折叠。
 >
-> **一页纸看懂这个 demo：** [`docs/demo_summary.md`](docs/demo_summary.md)
-> （输入 · 权重 · 产物 · 结果 · 验证判决 · 复现命令 · 诚实边界）。
-> 完整的诚实边界见 [`docs/reproduction_notes.md`](docs/reproduction_notes.md)，
-> 全部实测数字见 [`docs/results.md`](docs/results.md)。
+> [演示摘要](docs/demo_summary.md)列出输入、权重、输出、验证结果和复现命令。适用范围见[复现说明](docs/reproduction_notes.md)，完整数据见[实测结果](docs/results.md)。
 
-## 自己重跑一遍 / Reproduce it
+## 复现说明 / Reproduction
 
 ```powershell
 wsl.exe -- bash scripts/wsl_gpu.sh run_demo.py      # 训练 + 采样 + 重建这一页
 python scripts/build_viz.py                          # 只重建页面（需要上一条产出的 outputs/run.json）
 ```
 
-> 第二条**不能单独跑在一个新克隆的仓库上**：`outputs/run.json` 不入库，得先跑一次
-> 第一条把它生成出来。没有它时 `build_viz.py` 不会崩，会打印「先跑 python run_demo.py」
-> 并以退出码 2 结束。已入库的 `index.html` 本身是完整的，双击即可看，不需要重建。
-> The second command needs `outputs/run.json`, which is not tracked — run the first once
-> to produce it. Without it `build_viz.py` exits 2 with a hint instead of failing messily.
+> 第二条命令依赖第一条命令生成的 `outputs/run.json`。仓库未收录该文件。若文件缺失，`build_viz.py` 将显示提示并以状态码 2 退出。查看仓库中的 `index.html` 无需重新构建。
+>
+> The second command requires `outputs/run.json` from the first run. If the file is absent, `build_viz.py` displays a hint and exits with status 2. The included HTML file can be viewed without rebuilding.

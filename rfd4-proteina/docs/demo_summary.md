@@ -1,39 +1,30 @@
-# Demo 总结 / Demo summary
+# 参考模型演示摘要 / Reference model summary
 
-`viz/denovo_design/index.html` 这一页到底跑了什么、用了哪份权重、产出了什么、
-结果算不算过关 —— 一页纸讲完。
-What the page actually ran, which weights it used, what it wrote to disk, and whether
-the result passes — on one page.
+[三维回放](../viz/denovo_design/index.html)展示了 41.6 M 参数参考模型生成的 6 条 CA 主链，每条含 96 个残基。模型在 RTX 5000 Ada 上使用合成数据从零训练 1500 步，随后从高斯噪声采样。36 项几何检查中有 6 项通过。
 
-> **一句话 / In one line.**
-> 一个 41.6 M 参数的 RFD4-Proteina 缩放复现，在 RTX 5000 Ada 上从零训练 1500 步，
-> 然后从纯高斯噪声采出 6 条 96 残基的 CA 主链。**坐标是真实的模型推理**；
-> **权重是本地训练的，不是官方 435 M**；**训练数据是合成的，不是 PDB**。
-> 按本仓库自己的验收线，36 项判据里过了 6 项。
-> Real model inference, locally trained weights, synthetic training data, 6/36 criteria passed.
+The 41.6 M reference model produced six 96-residue CA backbones after 1,500 training steps on synthetic data. Six of 36 geometric checks passed.
 
 ---
 
-## 1. 这是不是模型推理的结果 / Is this real inference?
-
-**是**，但有三层必须一起说的限定。混淆任何一层，这一页就会被读成它不是的东西。
-**Yes** — with three qualifiers that have to travel together.
+## 1. 坐标、权重与数据来源 / Coordinates, weights and training data
 
 | 层次 / layer | 结论 | 证据 / evidence |
 |---|---|---|
-| 坐标 coordinates | **真实前向推理** | `sampler.py` 在每个网格节点调用 `model(...)` 取速度场，再用它做 Euler/SDE 积分。不是回放，不是插值，不是合成数据直通 |
+| 坐标 coordinates | **真实前向推理** | `sampler.py` 在每个网格节点调用 `model(...)` 取速度场，再用它做 Euler/SDE 积分。模型推理生成的坐标保存在回放文件中 |
 | 权重 weights | **本地训练的 41.6 M**，非官方 435 M | `transformer.pt` 100,741,513 B = 25,169,491 参数 × 4 B + 63,549 B 容器开销（见下表）。官方权重从未加载 |
-| 训练数据 data | **合成主链**，不是 PDB/AFDB | `synthetic.py` 用 numpy 贪心摆放 + 约束弛豫造「像蛋白质」的链。上游在真实结构上训练 |
+| 训练数据 data | **合成主链**，不是 PDB/AFDB | `synthetic.py` 通过 NumPy 贪心放置与约束弛豫生成合成主链。上游在真实结构上训练 |
 
-所以这一页展示的是**管线与方法的复现**，不是**结果的复现**。
-It reproduces the pipeline and the method, not upstream's results.
+本项目复现了运行流程和方法。原研究的结果尚未在本项目中复现。
+
+The reproduction covers the pipeline and method. The original study’s results remain unverified in this implementation.
 
 ---
 
 ## 2. 输入 / Inputs
 
-全部来自 payload 的 `run` 块，由 `run_demo.py` 在运行时**实测**写下，不是常数表。
-Everything below is measured at run time into the payload's `run` block.
+下列数据由 `run_demo.py` 在运行时记录于 `run` 字段中。
+
+The `run` field contains the measurements recorded during the run.
 
 | 项 | 值 |
 |---|---|
@@ -133,7 +124,7 @@ this run counts 3.0 per INTERVAL, and the extra 30 passes are what tail refineme
 | `outputs/designs/design_0{1..6}.pdb` | 6 × 8,505 B — CA-only，带 `REMARK 999` 声明 N/C/O **缺失而非编造** | ✅ |
 | `outputs/designs/design_0{1..6}.cif` | 6 × 10,701 B — mmCIF | ✅ |
 | `outputs/run.json` | 1,380,150 B = **1.38 MB** — 页面的全部数据，其中 92.1% 是 62,208 个逐帧坐标浮点 | ❌ |
-| `viz/denovo_design/index.html` | 562,434 B = **0.56 MB** — 单文件、零网络、零依赖 | ✅ |
+| `viz/denovo_design/index.html` | 562,562 B = **0.56 MB** — 单文件、零网络、零依赖 | ✅ |
 
 > **为什么唯独 `run.json` 不入库。** 它是单行 JSON，92.1% 的字节是每跑一次就全部改写的
 > 坐标浮点 —— 入库等于每次重跑都往 git 历史里压一份 1.38 MB 的不可压缩增量。

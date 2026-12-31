@@ -1,26 +1,21 @@
 # RFD4-Proteina 复现 / reproduction
 
-**在一块 16 GB 笔记本 GPU 上，把 RFD4-Proteina 复现到能真正跑出从头设计结果。**
+本项目记录了 RFD4-Proteina 在单张 16 GB 笔记本 GPU 上的复现结果。三维回放采用本地训练的参考模型，官方 435M 模型的单卡测试另行记录。
 
-**A reproduction of RFD4-Proteina that actually runs de novo design on one 16 GB
-laptop GPU — and shows you the result.**
+This repository documents a reproduction of RFD4-Proteina on a single 16 GB laptop GPU. The 3D replay uses a locally trained reference model. Separate run records cover the official 435M model.
 
-## 模型解释 / Understand the model
+## 模型解释 / Model overview
 
-**[看懂 RFD4-Proteina 的计算图](docs/model-explained.md)** · **[PDF 图解 · 15 页](docs/rfd4-proteina-explained.pdf)** · [交互实验](viz/model_explainer/index.html#tensor-cost)
+**[RFD4-Proteina 计算图](docs/model-explained.md)** · **[PDF 图解 · 15 页](docs/rfd4-proteina-explained.pdf)** · [交互实验](viz/model_explainer/index.html#tensor-cost)
 
-从矩阵的一个格子读起，看看长度翻倍为何让关系张量占用四倍空间、稠密三角收缩需要八倍运算。
-再沿着代码数清楚，参考模型的 60 个名义步如何对应 216 次主干计算。
-图解也讨论镜像几何、联合损失与梯度去向。下载仓库后，用浏览器打开交互实验即可离线操作。
+序列长度翻倍时，关系张量的存储需求增至四倍，稠密三角收缩的计算量增至八倍。图解从矩阵中的单个元素推导这两个比例，并结合源码说明参考模型的 60 个名义步为何对应 216 次主干计算。后续章节讨论镜像几何、联合损失与梯度传播。
 
-Trace one matrix entry through a tensor contraction, count repeated trunk calls and follow the gradients.
-The illustrated guide links the published method to specific lines in the reference code. Open the interactive HTML locally after downloading the repository.
+The illustrated guide traces a matrix entry through a tensor contraction, accounts for repeated trunk calls and follows gradients through the reference implementation. The interactive HTML runs offline.
 
-> ### ▶ 先看结果 / see the result first
-> **[`viz/denovo_design/index.html`](viz/denovo_design/index.html)** —— 一次真实 GPU 运行的结果页：
-> 可旋转、可播放去噪轨迹、可存图。**入库的单文件，克隆下来双击即开**，零网络、零依赖、零安装。
-> 想先看懂它在说什么，读 [`DEMO.md`](DEMO.md)。
-> The tracked single-file page: clone it, double-click it. No network, no install.
+> ### 三维回放 / 3D replay
+> [离线查看器](viz/denovo_design/index.html)记录了一次 GPU 运行，支持旋转结构、回放去噪轨迹和导出图像。[演示说明](DEMO.md)列出了操作方式和结果的适用范围。
+>
+> The offline viewer displays a recorded GPU run and supports interactive rotation, trajectory playback and image export.
 >
 > [在线回放 / Public replay](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0) · [完整查看器](https://tianjingsteve123.github.io/demos/rfd4/)
 
@@ -28,38 +23,31 @@ The illustrated guide links the published method to specific lines in the refere
 
 [中英图解](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0#cyclic-evidence) · [研究笔记](docs/cyclic-peptide-evidence.md) · [统计复算](scripts/cyclic_summary.py) · [工具参考 · BioNeMo 技能目录](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit/tree/main/skills/bionemo-agent-toolkit/skills)
 
-本轮设计以 CADD 为主，AI 模型只起了辅助作用。送测的 6 条环肽中，3 条的生物活性高于参照肽。下一轮，我们计划试用 [Li 等人的 SARP 框架](https://arxiv.org/abs/2612.33788v1)，把本轮的 CADD 评分作为强化学习的奖励信号。
+本轮环肽设计以计算机辅助药物设计（CADD）为主，AI 模型仅起辅助作用。6 条受测环肽中，3 条的生物活性高于参照肽。下一轮研究拟采用 [Li 等人提出的 SARP 框架](https://arxiv.org/abs/2612.33788v1)，以本轮建立的 CADD 评分作为强化学习的奖励信号。该方法对生物活性的影响尚待验证。Diffusers 的结构评估与三维回放均独立于本轮活性测定。
 
-We relied mainly on CADD, with limited help from AI models. Three of the six cyclic peptides we tested showed higher activity than the reference. Next round, we plan to try SARP with our CADD scores as reinforcement learning rewards. The public Diffusers study and the six replay trajectories are separate from this assay.
+Three of the six cyclic peptides tested showed higher biological activity than the reference peptide. Computer-aided drug design (CADD) was the primary method. AI models played a limited role. The proposed study would use the current CADD scores as reinforcement learning rewards within SARP. The effect on biological activity remains untested. The Diffusers structural evaluation and the six recorded trajectories are independent of this assay.
 
 ---
 
 ## 交付速览 / Delivery at a glance
 
-**按你手头的时间选一条路。五条都给出了「成功长什么样」，照着比对就知道跑对没有。**
-Pick by time budget. Each path states what success looks like, so you can tell.
-
-| 时间 | 你要做什么 | 需要 GPU？ | 命令 |
+| 预计用时 | 任务 | 需要 GPU | 命令 |
 |---|---|---|---|
-| **10 秒** | 看一次真实运行的结果 | ❌ | 双击 [`viz/denovo_design/index.html`](viz/denovo_design/index.html) |
-| **1 分钟** | 确认**工具箱层**在你的机器上能跑 | ❌ | `pip install -e . && python -m rfd4lab selfcheck` |
-| **+ 下载 torch** | 端到端验完**全部六层**（CPU 就够） | ❌ | `pip install -e ".[model]" && python -m rfd4lab selfcheck` |
-| **约 6 分钟** | 自己跑出一套全新的设计 | ✅ | `wsl.exe -- bash scripts/wsl_gpu.sh run_demo.py` |
+| **10 秒** | 查看已记录的运行结果 | ❌ | 双击 [`viz/denovo_design/index.html`](viz/denovo_design/index.html) |
+| **1 分钟** | 验证本地工具箱环境 | ❌ | `pip install -e . && python -m rfd4lab selfcheck` |
+| **+ 下载 torch** | 在 CPU 上验证全部六层 | ❌ | `pip install -e ".[model]" && python -m rfd4lab selfcheck` |
+| **约 6 分钟** | 运行参考模型演示 | ✅ | `wsl.exe -- bash scripts/wsl_gpu.sh run_demo.py` |
 | **约 45 秒** | 用**官方 435M 权重**生成一个设计 | ✅ | `wsl.exe -- bash scripts/run_official_435m.sh` |
 
-> **最省事的一条：第一条。** `viz/denovo_design/index.html` 是**入库的交付物**，
-> 562,434 B 单文件，**零网络、零依赖、零安装** —— 克隆下来双击就能旋转结构、
-> 播放去噪轨迹、导出 PDB。不需要 GPU，不需要 Python，离线也能开。
-> 想先看懂这一页在说什么，读 [`DEMO.md`](DEMO.md) 和 [`docs/demo_summary.md`](docs/demo_summary.md)。
+> [离线查看器](viz/denovo_design/index.html)为独立 HTML 文件（562,562 B），可在浏览器中直接打开，支持导出 PDB 文件，无需联网、安装 Python 或使用 GPU。运行数据见[演示摘要](docs/demo_summary.md)。
 >
-> **The easiest path is the first one.** The page is a tracked deliverable: one
-> self-contained file, no network, no npm, no install. Clone and double-click.
+> The self-contained viewer supports PDB export and runs in a browser without a network connection, Python or a GPU.
 
 ### 前置条件 / Prerequisites
 
-只有**第四、五条**路径需要这些；前三条在任何装了 Python 的机器上都能跑
-（第一条连 Python 都不用 —— 双击那个 HTML 就行）。
-Only the GPU paths need these.
+以下硬件与运行环境要求仅适用于表中最后两项 GPU 任务。两项自检任务可在 CPU 上运行。
+
+The requirements below apply only to the two GPU tasks. Both self-checks run on a CPU.
 
 | | 要求 / requirement | 本仓库实测用的 / what was measured here |
 |---|---|---|
@@ -70,20 +58,18 @@ Only the GPU paths need these.
 | 磁盘 / disk | 本仓库约 1 GB；官方权重另需 **4.7 GB** | — |
 | 网络 / network | 只有下载官方权重时需要 | — |
 
-> ⚠️ **Windows 侧的 torch 是 `+cpu` 版本，跑不了 GPU。** 所有真实 GPU 的路径都要进
-> WSL —— 这不是偏好，是因为带 CUDA 的 torch 装在 WSL 里。`scripts/wsl_gpu.sh`
-> 是那一层包装，它同时处理了 WSL interop 的 `ld.so` 坑（见脚本注释）。
+> 本机 Windows 环境安装的是 `+cpu` 版 PyTorch。GPU 测试在安装了 CUDA 版 PyTorch 的 WSL 环境中完成。`scripts/wsl_gpu.sh` 处理 WSL 互操作环境中的 `ld.so` 兼容性问题，详见脚本注释。
 
-### 这个交付物里有什么 / What you are getting
+### 项目范围 / Project scope
 
 | | |
 |---|---|
-| ✅ 一个**能跑的**从头设计复现 | 训练 + 采样 + 打分 + 可视化，一条命令 |
-| ✅ 一页**入库的**交互式结果 | 单文件，零依赖，双击即开 |
-| ✅ **835 个测试**（本机 830 通过 · 5 跳过） | `pip install -e ".[dev]" && python scripts/check.py` 跑 ruff + mypy + pytest |
-| ✅ 官方 435M 权重的**本机可行性实测** | **10 次运行**（9 次重复套件 + 1 次单跑），见下文 §4 |
-| ✅ 逐条**诚实边界** | 做到了什么、没做到什么、哪些数字是抄的，全部写明 |
-| ❌ **不是**可投产的蛋白设计工具 | 设计结果读作「几何上像蛋白」，见下文「诚实边界」 |
+| 从头设计复现 | 训练、采样、评分与可视化 |
+| 交互式运行记录 | 单文件 HTML，可离线查看 |
+| **835 个测试**（本机 830 通过 · 5 跳过） | `pip install -e ".[dev]" && python scripts/check.py` 执行 ruff、mypy 和 pytest |
+| 官方 435M 权重的单卡测试 | **10 次运行**（9 次重复测试和 1 次独立运行），见下文 §4 |
+| 证据来源 | 区分本地测量、尚未验证的项目和公开数据 |
+| 适用范围 | 参考模型仅用于方法复现和几何评估，尚未验证生产适用性，见下文「诚实边界」 |
 
 ---
 
