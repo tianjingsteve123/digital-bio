@@ -23,9 +23,9 @@ The illustrated guide traces a matrix entry through a tensor contraction, accoun
 
 [中英图解](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0#cyclic-evidence) · [研究笔记](docs/cyclic-peptide-evidence.md) · [统计复算](scripts/cyclic_summary.py) · [工具参考 · BioNeMo 技能目录](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit/tree/main/skills/bionemo-agent-toolkit/skills)
 
-本轮环肽设计以计算机辅助药物设计（CADD）为主，AI 模型仅起辅助作用。6 条受测环肽中，3 条的生物活性高于参照肽。下一轮研究拟采用 [Li 等人提出的 SARP 框架](https://arxiv.org/abs/2612.33788v1)，以本轮建立的 CADD 评分作为强化学习的奖励信号。该方法对生物活性的影响尚待验证。Diffusers 的结构评估与三维回放均独立于本轮活性测定。
+本轮工作以计算机辅助药物设计（CADD）为主，AI 模型仅起辅助作用。6 条受测环肽中，3 条的生物活性高于参照肽。相关文献包括 [Li 等人的 SARP 预印本](https://arxiv.org/abs/2612.33788v1)和 Diffusers 的公开结构评估。三维回放来自独立研究。
 
-Three of the six cyclic peptides tested showed higher biological activity than the reference peptide. Computer-aided drug design (CADD) was the primary method. AI models played a limited role. The proposed study would use the current CADD scores as reinforcement learning rewards within SARP. The effect on biological activity remains untested. The Diffusers structural evaluation and the six recorded trajectories are independent of this assay.
+This work relied primarily on computer-aided drug design (CADD), with limited use of AI models. Three of the six cyclic peptides tested showed higher biological activity than the reference peptide. The research notes also review the SARP preprint and the public Diffusers structural evaluation. The six replay trajectories come from a separate study.
 
 ---
 
@@ -39,7 +39,7 @@ Three of the six cyclic peptides tested showed higher biological activity than t
 | **约 6 分钟** | 运行参考模型演示 | ✅ | `wsl.exe -- bash scripts/wsl_gpu.sh run_demo.py` |
 | **约 45 秒** | 用**官方 435M 权重**生成一个设计 | ✅ | `wsl.exe -- bash scripts/run_official_435m.sh` |
 
-> [离线查看器](viz/denovo_design/index.html)为独立 HTML 文件（562,562 B），可在浏览器中直接打开，支持导出 PDB 文件，无需联网、安装 Python 或使用 GPU。运行数据见[演示摘要](docs/demo_summary.md)。
+> [离线查看器](viz/denovo_design/index.html)为独立 HTML 文件（562,107 B），可在浏览器中直接打开，支持导出 PDB 文件，无需联网、安装 Python 或使用 GPU。运行数据见[演示摘要](docs/demo_summary.md)。
 >
 > The self-contained viewer supports PDB export and runs in a browser without a network connection, Python or a GPU.
 

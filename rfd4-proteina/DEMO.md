@@ -8,9 +8,9 @@ The offline viewer displays a recorded GPU run and supports interactive rotation
 
 [在线回放 / Public replay](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0) · [完整查看器](https://tianjingsteve123.github.io/demos/rfd4/) · [环肽证据图 / Cyclic peptide evidence](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0#cyclic-evidence)
 
-“环肽研究”收录[本轮 CADD 筛选结果与下一轮 SARP 研究计划](docs/cyclic-peptide-evidence.md)。受测环肽与三维回放中的 6 条轨迹来自不同研究。
+“环肽研究”收录[研究进展与相关公开文献](docs/cyclic-peptide-evidence.md)。受测环肽与三维回放中的 6 条轨迹来自不同研究。
 
-The cyclic peptide study reports the CADD screening results and outlines a proposed study using SARP. The six replay trajectories come from a separate study.
+The cyclic peptide notes summarize research progress and related publications. The six replay trajectories come from a separate study.
 
 ## 本地查看 / Offline access
 

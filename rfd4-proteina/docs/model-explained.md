@@ -8,7 +8,7 @@ GitHub 可直接阅读下文的公式和配图。下载仓库后，用浏览器�
 
 **English overview.** Follow a pair of tokens through attention, tensor contractions and repeated trunk calls. The diagrams also explain which information distances discard and how a joint loss routes gradients. The final code map distinguishes the published RFD4-Proteina method from the smaller reference model in this repository.
 
-**延伸阅读** · [环肽筛选与生物活性评估](cyclic-peptide-evidence.md)汇总了本轮 CADD 筛选结果、下一轮 SARP 研究计划和 Diffusers 独立发布的结构评估数据。
+**延伸阅读** · [环肽研究概览](cyclic-peptide-evidence.md)汇总了研究进展、相关文献和 Diffusers 独立发布的结构评估数据。
 
 ## 从一次前向计算读起
 

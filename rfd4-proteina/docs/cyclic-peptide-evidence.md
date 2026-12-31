@@ -1,22 +1,22 @@
-# 环肽筛选与生物活性评估
+# 环肽研究概览
 
 [中英交互图](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0#cyclic-evidence) · [汇总数据](cyclic-summary.json) · [统计复算](../scripts/cyclic_summary.py) · [模型图解](model-explained.md)
 
-## 本轮研究 · CADD 筛选与活性测定
+## 研究进展
 
-**6 条受测环肽中，3 条的生物活性高于参照肽。** 本轮研究的对象为含非天然氨基酸替换的环肽。设计以计算机辅助药物设计（CADD）为主，AI 模型仅起辅助作用。筛选依据包括界面评分和分子动力学（MD）模拟估算的结合自由能。
+**6 条受测环肽中，3 条的生物活性高于参照肽。** 本轮工作以计算机辅助药物设计（CADD）为主，AI 模型仅起辅助作用。
 
-3/6 仅描述这组受测样本。汇总数据未列出各条环肽的活性测量值、重复测量结果及未入选样本的实验结果，因此无法估计活性提高的幅度，也无法判断 CADD 评分对生物活性的预测能力。[三维回放](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0)中的 6 条轨迹来自另一项研究。
+3/6 仅描述这组受测样本。汇总数据未列出各条环肽的活性测量值、重复测量结果及未入选样本的实验结果，因此无法估计活性提高的幅度。[三维回放](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0)中的 6 条轨迹来自另一项研究。
 
-**Assay results.** Three of the six cyclic peptides tested showed higher biological activity than the reference peptide. The study relied primarily on computer-aided drug design (CADD). AI models played a limited role. The summary lacks individual measurements and replicate data. The six trajectories in the 3D replay come from a separate study.
+**Assay results.** Three of the six cyclic peptides tested showed higher biological activity than the reference peptide. This work relied primarily on computer-aided drug design (CADD), with limited use of AI models. The summary lacks individual measurements and replicate data. The six trajectories in the 3D replay come from a separate study.
 
-## 下一轮研究计划 · SARP
+## 相关文献 · SARP
 
-下一轮研究拟采用 Li 等人提出的 SARP 框架，以本轮建立的 CADD 评分作为强化学习（RL）的奖励信号。计算评分与实测生物活性是否同步提高，尚待实验验证。
+Li 等人的 SARP 预印本讨论了全原子蛋白设计的强化后训练方法。
 
-**Proposed study.** In the proposed application of SARP, the current CADD scores would serve as rewards for reinforcement learning. Whether higher scores correspond to higher activity in the assay remains untested.
+The SARP preprint by Li et al. describes reinforcement post-training for all-atom protein design.
 
-**方法出处** · Yanjing Li, Shayaan Uddin, Kieran Didi et al. [*Online Search-Augmented Reinforcement Post-Training for All-Atom Protein Design*](https://arxiv.org/abs/2612.33788v1). arXiv:2612.33788v1，2026 年 12 月 21 日，预印本。SARP 是 Search-Augmented Reinforcement Post-Training 的缩写。本轮 6 条环肽的活性数据来自独立实验。
+**文献来源** · Yanjing Li, Shayaan Uddin, Kieran Didi et al. [*Online Search-Augmented Reinforcement Post-Training for All-Atom Protein Design*](https://arxiv.org/abs/2612.33788v1). arXiv:2612.33788v1，2026 年 12 月 21 日，预印本。SARP 是 Search-Augmented Reinforcement Post-Training 的缩写。
 
 ## 公开研究 · Diffusers 的 RFD4 结构评估
 
@@ -53,13 +53,13 @@ $$\max(0,a-b) \le L \le \min(a,n-b).$$
 
 ## 相关研究与评价终点
 
-| 公开记录 | 研究终点 | 与本轮活性测定的可比性 |
+| 公开记录 | 研究终点 | 解读范围 |
 |---|---|---|
-| [Diffusers · RFD4-Proteina](https://github.com/huggingface/diffusers/blob/b41f85a31da535637d19cdaf9b6edc22bfd1785f/examples/rfd4_proteina/README.md#cyclic-peptide-check) | RFD4 环肽的接触数与闭环数 | 记录了 LoRA 微调，未报告 CADD 奖励驱动的 RL 或活性实验 |
+| [Diffusers · RFD4-Proteina](https://github.com/huggingface/diffusers/blob/b41f85a31da535637d19cdaf9b6edc22bfd1785f/examples/rfd4_proteina/README.md#cyclic-peptide-check) | RFD4 环肽的接触数与闭环数 | 记录了 LoRA 微调与结构指标，未报告活性实验 |
 | [Wang 等 · J. Med. Chem., 2025](https://pubmed.ncbi.nlm.nih.gov/40824037/) | 该强化学习研究报告，9 条受测环肽中有 4 条表现出较强的结合能力和细胞活性 | 4/9 的判定条件与“超过参照肽”不同，两个比例不能直接比较 |
 | [HighPlay · J. Med. Chem., 2025](https://pubmed.ncbi.nlm.nih.gov/40406858/) | 环肽强化学习研究报告了微摩尔级亲和力 | 结合亲和力与功能活性属于不同的评价终点 |
 | [Neopep · 2026 年预印本](https://doi.org/10.64898/2026.10.22.760799) | 含非天然氨基酸的肽结构预测，作者用与参考结构的偏差评估结果 | 结构偏差减小本身不足以证明活性提高 |
-| [Novo Nordisk · CycPepBenchmark](https://github.com/novonordisk-research/CycPepBenchmark) | 公开的环肽构象预测与排序基准，包含参考结构和预测偏差 | 用于解释几何指标，未提供本轮 6 条环肽的活性数据 |
+| [Novo Nordisk · CycPepBenchmark](https://github.com/novonordisk-research/CycPepBenchmark) | 公开的环肽构象预测与排序基准，包含参考结构和预测偏差 | 用于解释几何指标及构象预测误差 |
 
 ## 复算范围
 
