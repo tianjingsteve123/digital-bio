@@ -662,7 +662,7 @@ const evidenceReader = document.getElementById("evidence");
     say("kind","环化方式","Linkage");
     say("contact","接触数中位数","Median contacts");
     chart();
-    say("note","研究笔记与统计复算","Study notes and calculations");
+    say("note","研究笔记、统计复算与 BioNeMo 工具参考","Study notes, calculations and BioNeMo references");
     if (at("source")) say("source","Diffusers 原始记录 ↗","Diffusers report ↗");
   }
   at("lang").onclick = () => { english = !english; translate(); panel.scrollTop = 0; };

@@ -26,7 +26,7 @@ The illustrated guide links the published method to specific lines in the refere
 
 ## 环肽研究 / Cyclic peptide study
 
-[中英图解](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0#cyclic-evidence) · [研究笔记](docs/cyclic-peptide-evidence.md) · [统计复算](scripts/cyclic_summary.py)
+[中英图解](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0#cyclic-evidence) · [研究笔记](docs/cyclic-peptide-evidence.md) · [统计复算](scripts/cyclic_summary.py) · [工具参考 · BioNeMo 技能目录](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit/tree/main/skills/bionemo-agent-toolkit/skills)
 
 本轮设计以 CADD 为主，AI 模型只起了辅助作用。送测的 6 条环肽中，3 条的生物活性高于参照肽。下一轮，我们计划试用 [Li 等人的 SARP 框架](https://arxiv.org/abs/2612.33788v1)，把本轮的 CADD 评分作为强化学习的奖励信号。
 
@@ -48,7 +48,7 @@ Pick by time budget. Each path states what success looks like, so you can tell.
 | **约 45 秒** | 用**官方 435M 权重**生成一个设计 | ✅ | `wsl.exe -- bash scripts/run_official_435m.sh` |
 
 > **最省事的一条：第一条。** `viz/denovo_design/index.html` 是**入库的交付物**，
-> 562,390 B 单文件，**零网络、零依赖、零安装** —— 克隆下来双击就能旋转结构、
+> 562,434 B 单文件，**零网络、零依赖、零安装** —— 克隆下来双击就能旋转结构、
 > 播放去噪轨迹、导出 PDB。不需要 GPU，不需要 Python，离线也能开。
 > 想先看懂这一页在说什么，读 [`DEMO.md`](DEMO.md) 和 [`docs/demo_summary.md`](docs/demo_summary.md)。
 >

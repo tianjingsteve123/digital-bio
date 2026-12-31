@@ -42,6 +42,12 @@ $$\max(0,a-b) \le L \le \min(a,n-b).$$
 
 这是汇总计数允许的取值范围。确定实际数目需要逐个种子的配对记录。这里没有估计统计显著性，也没有把同一次运行当作多次独立实验。
 
+## 工具参考 · NVIDIA BioNeMo Agent Toolkit
+
+[NVIDIA 的技能目录](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit/tree/main/skills/bionemo-agent-toolkit/skills)把 RFD4-Proteina 的开放模型和 NIM 托管服务分开列出。按[本次查阅的版本](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit/blob/1798daf62dab6a8187c033bcd9564f9c7759e366/README.md#L182-L194)，开放模型有 9 项技能，各有配套评测。这里的评测关注智能体使用工具的表现。上文的 3/6 来自我们自己的环肽活性实验。
+
+**Tool reference.** NVIDIA lists nine open-model skills for RFD4-Proteina separately from its hosted NIM service. The toolkit evaluations assess how agents use the tools. The activity results come from our own assays.
+
 ## 哪些公开研究回答了相近的问题？
 
 | 公开记录 | 作者实际报告的终点 | 与这组实验的区别 |
