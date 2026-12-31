@@ -24,13 +24,13 @@ The illustrated guide links the published method to specific lines in the refere
 >
 > [在线回放 / Public replay](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0) · [完整查看器](https://tianjingsteve123.github.io/demos/rfd4/)
 
-## 环肽微调的结果怎么看？ / Reading the evidence
+## 环肽研究 / Cyclic peptide study
 
-[中英交互图](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0#cyclic-evidence) · [公开文献与案例](docs/cyclic-peptide-evidence.md) · [复算汇总数字](scripts/cyclic_summary.py)
+[中英图解](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0#cyclic-evidence) · [研究笔记](docs/cyclic-peptide-evidence.md) · [统计复算](scripts/cyclic_summary.py)
 
-二硫键组的接触数中位数上升，闭环数却从 12/16 降到 6/16。对照阅读 Diffusers 的微调记录与另一组独立的实验观察，看看哪些数字可以比较。
+本轮设计以 CADD 为主，AI 模型只起了辅助作用。送测的 6 条环肽中，3 条的生物活性高于参照肽。下一轮，我们计划试用 [Li 等人的 SARP 框架](https://arxiv.org/abs/2612.33788v1)，把本轮的 CADD 评分作为强化学习的奖励信号。
 
-The public LoRA results, an independent activity report and the six replay trajectories are separate records.
+We relied mainly on CADD, with limited help from AI models. Three of the six cyclic peptides we tested showed higher activity than the reference. Next round, we plan to try SARP with our CADD scores as reinforcement learning rewards. The public Diffusers study and the six replay trajectories are separate from this assay.
 
 ---
 
@@ -48,7 +48,7 @@ Pick by time budget. Each path states what success looks like, so you can tell.
 | **约 45 秒** | 用**官方 435M 权重**生成一个设计 | ✅ | `wsl.exe -- bash scripts/run_official_435m.sh` |
 
 > **最省事的一条：第一条。** `viz/denovo_design/index.html` 是**入库的交付物**，
-> 548,620 B 单文件，**零网络、零依赖、零安装** —— 克隆下来双击就能旋转结构、
+> 562,390 B 单文件，**零网络、零依赖、零安装** —— 克隆下来双击就能旋转结构、
 > 播放去噪轨迹、导出 PDB。不需要 GPU，不需要 Python，离线也能开。
 > 想先看懂这一页在说什么，读 [`DEMO.md`](DEMO.md) 和 [`docs/demo_summary.md`](docs/demo_summary.md)。
 >

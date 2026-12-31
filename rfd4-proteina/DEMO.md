@@ -11,8 +11,9 @@ No network, no install; it works offline.
 
 [在线回放 / Public replay](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0) · [完整查看器](https://tianjingsteve123.github.io/demos/rfd4/) · [环肽证据图 / Cyclic peptide evidence](https://tianjingsteve123.github.io/demos/rfd4/?embed=1&autoplay=0#cyclic-evidence)
 
-点击“环肽研究”可查看独立的[汇总分析](docs/cyclic-peptide-evidence.md)。三维回放与实验观察来自不同记录。
-The six replay trajectories are separate from the activity case in the reader.
+点击“环肽研究”，可以阅读[本轮 CADD 筛选的结果和下一轮尝试 SARP 的计划](docs/cyclic-peptide-evidence.md)。送测的环肽与三维回放中的 6 条轨迹来自不同研究。
+
+Open “Cyclic peptides” for our CADD results and plans to try SARP. The six trajectories in the replay are separate from the six peptides we tested.
 
 ## 本地打开 / Open locally
 

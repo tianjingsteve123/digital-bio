@@ -133,7 +133,7 @@ this run counts 3.0 per INTERVAL, and the extra 30 passes are what tail refineme
 | `outputs/designs/design_0{1..6}.pdb` | 6 × 8,505 B — CA-only，带 `REMARK 999` 声明 N/C/O **缺失而非编造** | ✅ |
 | `outputs/designs/design_0{1..6}.cif` | 6 × 10,701 B — mmCIF | ✅ |
 | `outputs/run.json` | 1,380,150 B = **1.38 MB** — 页面的全部数据，其中 92.1% 是 62,208 个逐帧坐标浮点 | ❌ |
-| `viz/denovo_design/index.html` | 548,620 B = **0.55 MB** — 单文件、零网络、零依赖 | ✅ |
+| `viz/denovo_design/index.html` | 562,390 B = **0.56 MB** — 单文件、零网络、零依赖 | ✅ |
 
 > **为什么唯独 `run.json` 不入库。** 它是单行 JSON，92.1% 的字节是每跑一次就全部改写的
 > 坐标浮点 —— 入库等于每次重跑都往 git 历史里压一份 1.38 MB 的不可压缩增量。
